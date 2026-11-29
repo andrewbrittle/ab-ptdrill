@@ -11,7 +11,8 @@
 // put away) it notes, for each area the app names, how many of its items
 // have been tested, how many are solid and how many are weak - from the
 // scores as they stand, not faded by time (they only move when drilled, so
-// the history is of the drilling). The sentence builder's areas note its
+// the history is of the drilling) - and, beside that, the solid count with
+// the scores faded by time. The sentence builder's areas note its
 // part scores instead: the average of the parts with five or more answers,
 // building and reading kept apart. Today's note is rewritten through the
 // day; earlier days are left alone. The notes go in backups and come back
@@ -33,14 +34,19 @@ function progressToday() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+// f: how many would count as solid with the scores faded by time (the
+// app's 50-day half-life) - added the same day (29 Nov, Andrew): raw shows
+// what the drilling did, faded what's likely still known; the gap between
+// them may say "go back over Level 1".
 function progressCount(keys) {
-  const c = { n: keys.length, t: 0, s: 0, w: 0 };
+  const c = { n: keys.length, t: 0, s: 0, w: 0, f: 0 };
   keys.forEach(k => {
     const e = kanaScores[k];
     if (!e || typeof e !== 'object') return;
     c.t++;
     if (e.score >= PROGRESS_SOLID) c.s++;
     else if (e.score <= PROGRESS_WEAK) c.w++;
+    if (decayedScore(e) >= PROGRESS_SOLID) c.f++;
   });
   return c;
 }
@@ -89,7 +95,8 @@ function progressCell(a, v) {
     return `<td><span class="pg-main">${v.avg}%</span><span class="pg-sub">${tx('progress.answers', { n: v.answers })}</span></td>`;
   }
   const sub = v.n != null ? tx('progress.testedOf', { t: v.t, n: v.n }) : tx('progress.tested', { t: v.t });
-  return `<td><span class="pg-main">${v.s}</span><span class="pg-sub">${sub}</span>${v.w ? `<span class="pg-sub pg-weak">${tx('progress.weak', { w: v.w })}</span>` : ''}</td>`;
+  const faded = v.f != null && v.f !== v.s ? `<span class="pg-sub pg-faded">${tx('progress.faded', { f: v.f })}</span>` : '';
+  return `<td><span class="pg-main">${v.s}</span>${faded}<span class="pg-sub">${sub}</span>${v.w ? `<span class="pg-sub pg-weak">${tx('progress.weak', { w: v.w })}</span>` : ''}</td>`;
 }
 
 function progressDayLabel(d) {

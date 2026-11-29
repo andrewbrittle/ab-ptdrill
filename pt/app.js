@@ -10,7 +10,7 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-11-29b',
+  latestChangelog: '2026-11-29c',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
@@ -36,6 +36,9 @@ window.APP = {
     'desk-sheets': { home: 'build', pill: 'nav-build' },
     sb: { home: 'build', pill: 'nav-build' },
     reading: { home: 'build', pill: 'nav-build' },
+    // Settings' own pages (30 Nov 2026).
+    'settings-files': { home: 'settings' },
+    'settings-more': { home: 'settings' },
   },
 
   // Hooks the core calls (2026-11-07): at start-up, on Back, and the extra

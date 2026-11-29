@@ -2244,11 +2244,14 @@ async function shareScoresBackup() {
 //     (going back to an earlier state on purpose).
 // The builder's part scores keep the record with more answers; progress
 // notes add the days this device doesn't have; extra stores (APP.backupExtra,
-// below) follow their own rule. The confirm() is the same pattern used for
-// the interrupted-session prompt.
-let restoreMode = 'merge';
+// below) follow their own rule.
+// One Restore button (30 Nov 2026, the Settings tidy-up): the file is
+// picked first, then a small choice - Merge (keep the newer of each score),
+// Replace everything, or Cancel. triggerRestoreFilePicker('merge' /
+// 'replace') still skips the choice.
+let restoreMode = null;
 function triggerRestoreFilePicker(mode) {
-  restoreMode = mode === 'replace' ? 'replace' : 'merge';
+  restoreMode = mode === 'replace' || mode === 'merge' ? mode : null;
   const input = document.getElementById('restore-file-input');
   if (input) input.click();
 }
@@ -2298,7 +2301,6 @@ function handleRestoreFileSelected(event) {
   const file = event.target.files && event.target.files[0];
   event.target.value = ''; // allow re-selecting the same file next time
   if (!file) return;
-  const replace = restoreMode === 'replace';
   const reader = new FileReader();
   reader.onload = () => {
     let parsed;
@@ -2312,7 +2314,48 @@ function handleRestoreFileSelected(event) {
       showBackupStatus(tx('backup.notValid'), true);
       return;
     }
-    if (!window.confirm(tx(replace ? 'backup.confirmRestore' : 'backup.confirmMerge', { name: file.name }))) return;
+    if (restoreMode) {
+      if (window.confirm(tx(restoreMode === 'replace' ? 'backup.confirmRestore' : 'backup.confirmMerge', { name: file.name }))) applyRestore(parsed, restoreMode === 'replace');
+      return;
+    }
+    restoreChoice(file.name, replace => applyRestore(parsed, replace));
+  };
+  reader.onerror = () => showBackupStatus(tx('file.cantRead'), true);
+  reader.readAsText(file);
+}
+
+// The choice after picking a backup: a popup in the page's own popup style
+// (.proverb-overlay / .proverb-card, which every core app styles).
+function restoreChoice(name, done) {
+  let ov = document.getElementById('restore-choice');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'restore-choice';
+    ov.className = 'proverb-overlay';
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="proverb-card restore-choice-card">
+      <div class="group-name">${escapeHtmlText(tx('backup.chooseTitle'))}</div>
+      <div class="group-count restore-choice-file">${escapeHtmlText(name)}</div>
+      <button type="button" class="start-btn" data-c="merge">${escapeHtmlText(tx('backup.chooseMerge'))}</button>
+      <div class="group-count">${escapeHtmlText(tx('backup.chooseMergeNote'))}</div>
+      <button type="button" class="start-btn" data-c="replace">${escapeHtmlText(tx('backup.chooseReplace'))}</button>
+      <div class="group-count">${escapeHtmlText(tx('backup.chooseReplaceNote'))}</div>
+      <button type="button" class="btn-secondary" data-c="cancel">${escapeHtmlText(tx('backup.chooseCancel'))}</button>
+    </div>`;
+  const close = () => ov.classList.remove('show');
+  ov.onclick = e => {
+    const c = e.target.closest && e.target.closest('[data-c]');
+    if (e.target === ov) return close();
+    if (!c) return;
+    close();
+    if (c.dataset.c !== 'cancel') done(c.dataset.c === 'replace');
+  };
+  ov.classList.add('show');
+}
+
+function applyRestore(parsed, replace) {
+  {
     // The builder's part scores: replaced, or on a merge the record with
     // more answers behind it (they keep no dates).
     if (typeof sbParts !== 'undefined') {
@@ -2358,9 +2401,7 @@ function handleRestoreFileSelected(event) {
     }
     saveKanaScores();
     showBackupStatus(tx(replace ? 'backup.restored' : 'backup.merged'), false);
-  };
-  reader.onerror = () => showBackupStatus(tx('file.cantRead'), true);
-  reader.readAsText(file);
+  }
 }
 
 function showBackupStatus(text, isError) {
