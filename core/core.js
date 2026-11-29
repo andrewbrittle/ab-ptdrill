@@ -245,7 +245,7 @@ function getThemePool(themeKey) {
         })
         .map(({ item, groupIndex }) => Object.assign({ dividerGroup: groupIndex }, item));
     }
-    return sortItemsAlphabetically(items);
+    return theme.pairOpposites ? pairOpposites(sortItemsAlphabetically(items)) : sortItemsAlphabetically(items);
   }
 
   if (theme.noSort) {
@@ -286,6 +286,60 @@ function getThemePool(themeKey) {
 // hand in the data - cheap at this scale, and removes the maintenance chore
 // of manually re-alphabetizing VOCAB every time a word gets added or edited
 // (which is how lists used to end up out of order).
+// OPPOSITES (29 Nov 2026, Andrew: big / small, new / old... the pairs make
+// the words easier to remember). A word can name its opposite: opp is the
+// opposite's word ('ちいさい'), word|meaning where the word alone is
+// ambiguous ('あつい|hot (weather)' - two あつい), or a list where there are
+// two (たかい: やすい and ひくい).
+function oppRefs(item) { return item && item.opp ? (Array.isArray(item.opp) ? item.opp : [item.opp]) : []; }
+// The word an opp reference names, from every list (shown or not).
+function findVocabWord(ref) {
+  const [w, en] = String(ref).split('|');
+  for (const k of Object.keys(VOCAB)) {
+    const hit = (VOCAB[k].items || []).find(i => i.jp === w && (!en || i.en === en));
+    if (hit) return hit;
+  }
+  return null;
+}
+// A list with pairOpposites set shows each pair side by side, the pairs in
+// the order the words were added (lesson order: いい before わるい, おおきい
+// before ちいさい), a word's opposite(s) straight after it - and their
+// opposites too, so たかい brings やすい and ひくい - then the words with no
+// opposite in the list, alphabetically as before.
+function pairOpposites(items) {
+  // Ties (a batch added the same day) keep the order they're written in.
+  const dataOrder = new Map();
+  Object.keys(VOCAB).forEach(k => (VOCAB[k].items || []).forEach(i => { if (!dataOrder.has(i.jp + '|' + i.en)) dataOrder.set(i.jp + '|' + i.en, dataOrder.size); }));
+  const pos = i => { const n = dataOrder.get(i.jp + '|' + i.en); return n === undefined ? 1e9 : n; };
+  const byAdded = items.slice()
+    .sort((a, b) => (a.dateAdded || '').localeCompare(b.dateAdded || '') || pos(a) - pos(b));
+  const find = ref => { const [w, en] = String(ref).split('|'); return items.find(i => i.jp === w && (!en || i.en === en)); };
+  const mates = item => {
+    const out = oppRefs(item).map(find).filter(Boolean);
+    items.forEach(o => { if (o !== item && oppRefs(o).some(r => find(r) === item) && !out.includes(o)) out.push(o); });
+    return out;
+  };
+  const placed = new Set(), paired = [];
+  byAdded.forEach(item => {
+    if (placed.has(item) || !mates(item).length) return;
+    const queue = [item];
+    while (queue.length) {
+      const w = queue.shift();
+      if (placed.has(w)) continue;
+      placed.add(w); paired.push(w);
+      mates(w).forEach(m => { if (!placed.has(m)) queue.push(m); });
+    }
+  });
+  return paired.concat(items.filter(i => !placed.has(i)));
+}
+// The note under an answer: "Opposite: ちいさい (small)".
+function oppositeNote(q) {
+  const refs = q && q.opp ? (Array.isArray(q.opp) ? q.opp : [q.opp]) : [];
+  if (!refs.length) return '';
+  const words = refs.map(r => { const w = findVocabWord(r); const jp = String(r).split('|')[0]; return w ? `${jp} (${w.en})` : jp; });
+  return tx('drill.opposite', { w: words.join(', ') });
+}
+
 function sortItemsAlphabetically(items) {
   return items
     .map((item, idx) => ({ item, idx }))
@@ -342,7 +396,8 @@ function resolveVocabCategory(key) {
         });
       });
       if (cat.ordinalOrder) return Object.assign({}, cat, { items });
-      return Object.assign({}, cat, { items: sortItemsAlphabetically(items) });
+      const sorted = sortItemsAlphabetically(items);
+      return Object.assign({}, cat, { items: cat.pairOpposites ? pairOpposites(sorted) : sorted });
     }
     // includeItems lets a category display a word it doesn't actually store -
     // the word stays a single entry, kept in whichever category is its real
@@ -376,7 +431,8 @@ function resolveVocabCategory(key) {
     // care about display order, but do care that dateAdded/source stay in
     // their original entry order.
     if (cat.ordinalOrder) return cat;
-    return Object.assign({}, cat, { items: sortItemsAlphabetically(cat.items) });
+    const sorted = sortItemsAlphabetically(cat.items);
+    return Object.assign({}, cat, { items: cat.pairOpposites ? pairOpposites(sorted) : sorted });
   }
   if (key === VOCAB_SEARCH_KEY) {
     // Not a real category or a theme - a one-off pool built fresh by
