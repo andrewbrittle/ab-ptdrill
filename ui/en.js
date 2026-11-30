@@ -35,6 +35,7 @@ window.UI_TEXT = {
   "progress.faded": "{f} faded",
   "progress.since": "Noted once a day since {d} ({n} days so far). A trial: after a month, see whether it tells you anything.",
   "drill.opposite": "Opposite: {w}",
+  "tiles.noOpposite": "No clear opposite",
   "play.through": "Play through",
   "play.prev": "Previous word",
   "play.next": "Next word",

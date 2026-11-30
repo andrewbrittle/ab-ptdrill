@@ -374,7 +374,7 @@ window.PT_DRILL_VOCAB = {
     ],
   },
   "vocab-adjectives": {
-    pairOpposites: true,   // opposite pairs side by side (core: pairOpposites)
+    rows: 'opposites',   // one row per pair of opposites (core: ROWS)
     level: 1,
     section: "basics",
     hasReference: true,
