@@ -185,7 +185,7 @@ function renderQuestion() {
     speakBtn.style.display = SPEECH_SUPPORTED ? 'inline-flex' : 'none';
     speakBtn.disabled = !soundAllowed();
   }
-  if (SPEECH_SUPPORTED) window.speechSynthesis.cancel();
+  if (SPEECH_SUPPORTED) { speechEpoch++; window.speechSynthesis.cancel(); }
 
   const charDisplay = document.getElementById('q-char');
   charDisplay.onclick = null; charDisplay.style.cursor = '';

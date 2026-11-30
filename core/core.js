@@ -1778,8 +1778,10 @@ if (SPEECH_SUPPORTED) {
   ['touchend', 'click', 'keydown'].forEach(t =>
     document.addEventListener(t, unlockSpeech, { capture: true, passive: true }));
 }
+let speechEpoch = 0;   // see SAID IN PARTS below
 function cancelSpeechIfBusy() {
   if (!SPEECH_SUPPORTED) return;
+  speechEpoch++;   // a second form waiting in its gap is dropped (speakChain)
   const ss = window.speechSynthesis;
   if (ss.paused) ss.resume();
   if (ss.speaking || ss.pending) ss.cancel();
@@ -1838,11 +1840,37 @@ let speakGeneration = 0;
 // the two, which otherwise ran together like one word).
 function speechText(text) { return LANG.forSpeech ? LANG.forSpeech(text) : text; }
 
+// SAID IN PARTS (30 Nov 2026, Andrew): two forms of a word ("obrigado /
+// obrigada") are said as two utterances with a real gap between, not one
+// with a full stop in the middle - that paused on Android but hardly at all
+// on the Mac. A language says how its text splits (LANG.speechParts;
+// Portuguese: at " / "); without one, a text is said whole. speakChain
+// queues the rest after each one ends; anything that speaks or cancels in
+// the meantime (cancelSpeechIfBusy bumps speechEpoch) drops what's left.
+const SPEECH_PART_GAP = 350;
+function speechParts(text) {
+  const parts = LANG.speechParts ? LANG.speechParts(text).filter(p => p && p.trim()) : [];
+  return (parts.length ? parts : [text]).map(speechText);
+}
+function speakChain(utters, alive) {
+  const epoch = speechEpoch;
+  utters.forEach((u, i) => {
+    const next = utters[i + 1];
+    if (!next) return;
+    let gone = false;
+    u.addEventListener('end', () => {
+      if (gone) return; gone = true;
+      setTimeout(() => { if (epoch === speechEpoch && soundAllowed() && (!alive || alive())) window.speechSynthesis.speak(next); }, SPEECH_PART_GAP);
+    });
+  });
+}
+
 function speakTarget(text) {
   if (!soundAllowed()) return null;
   unlockSpeech();
   cancelSpeechIfBusy();
-  text = speechText(text);
+  const parts = speechParts(text);
+  text = parts[0];
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = LANG.code;
   utter.rate = LANG.rate || 0.9; // a language can ask for a slower voice (Japanese: 0.85)
@@ -1850,6 +1878,9 @@ function speakTarget(text) {
   const v = LANG.pickVoice(voices);
   const desc = document.getElementById('vocab-tile-speak-desc');
   if (v.voice) utter.voice = v.voice;
+  // The other parts, said after it (the last is returned, so a caller
+  // waiting for the end hears all of them).
+  const rest = parts.slice(1).map(p => { const u = new SpeechSynthesisUtterance(p); u.lang = utter.lang; u.rate = utter.rate; if (utter.voice) u.voice = utter.voice; return u; });
   if (v.voice && v.fallback) {
     if (desc) desc.textContent = APP.voiceNotes.fallback;
   } else if (!v.voice && voices.length > 0 && desc) {
@@ -1861,6 +1892,7 @@ function speakTarget(text) {
   const gen = ++speakGeneration;
   let started = false;
   utter.addEventListener('start', () => { started = true; });
+  speakChain([utter, ...rest], () => gen === speakGeneration);
   window.speechSynthesis.speak(utter);
   setTimeout(() => {
     if (started || gen !== speakGeneration || !soundAllowed()) return;
@@ -1870,10 +1902,11 @@ function speakTarget(text) {
       ss.cancel(); ss.resume();
       const again = new SpeechSynthesisUtterance(text);
       again.lang = utter.lang; again.rate = utter.rate; if (utter.voice) again.voice = utter.voice;
+      speakChain([again, ...rest], () => gen === speakGeneration);
       ss.speak(again);
     } catch (e) { /* speech unavailable */ }
   }, 1500);
-  return utter;
+  return rest.length ? rest[rest.length - 1] : utter;
 }
 
 /* ---------- App settings (on-device only, no sync) ----------------------- */
@@ -1892,14 +1925,15 @@ let appSettings = Object.assign({ theme: 'dark', hintPenalty: false, strictAccen
 //      someone would care, not an internal diff. Curated, not automatic -
 //      routine fixes/tidying don't get their own line, only things
 //      actually worth telling someone about.
-//   2. Bump the app's latestChangelog (APP, in <app>/app.js) to match that entry's date (or
-//      some other value that changes - the only requirement is that it's
-//      different from whatever it was before). This is the ONLY thing that
+//   2. Nothing else: since 30 Nov 2026 the app's latestChangelog (APP, in
+//      <app>/app.js) is a placeholder publish.sh fills in from the
+//      top entry's date (2026-11-30, then 2026-11-30b for a second entry
+//      that day; Japanese adds -L4). This value is the ONLY thing that
 //      triggers the green settings-cog flag (.settings-btn.has-update) -
 //      it deliberately does NOT track the version stamp in the footer,
 //      which bumps on every small edit, far more often than there's
 //      anything worth announcing.
-// That's it - two edits, always together. Anyone whose stored
+// So the entry is the one edit. Anyone whose stored
 // lastSeenChangelog doesn't match this value sees the flag until they open
 // Settings, which clears it (see showSettingsScreen()) - reading the
 // changelog itself is optional, opening Settings is what counts as "noticed".

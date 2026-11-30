@@ -164,22 +164,29 @@ function tpSay(item, done) {
   if (!SPEECH_SUPPORTED || !soundAllowed()) { if (done) setTimeout(done, 600); return; }
   const gen = tp.gen;
   cancelSpeechIfBusy();
-  const u = new SpeechSynthesisUtterance(speechText(item.speakAs || item.jp));
-  u.lang = LANG.code;
   const v = LANG.pickVoice(window.speechSynthesis.getVoices()).voice;
-  if (v) { u.voice = v; u.lang = v.lang || LANG.code; }
-  u.rate = LANG.rate || 0.9;
-  tp.utter = u;   // kept, or some browsers lose its end event
+  // Two forms ("obrigado / obrigada") as two utterances with a gap (core's
+  // speechParts / speakChain); the next word waits for the last of them.
+  const us = speechParts(item.speakAs || item.jp).map(p => {
+    const u = new SpeechSynthesisUtterance(p);
+    u.lang = LANG.code;
+    if (v) { u.voice = v; u.lang = v.lang || LANG.code; }
+    u.rate = LANG.rate || 0.9;
+    return u;
+  });
+  const u = us[0], last = us[us.length - 1];
+  tp.utter = us;   // kept, or some browsers lose their end events
   let fin = false;
   const finish = () => { if (fin) return; fin = true; clearTimeout(cap); if (done && tp && gen === tp.gen) done(); };
-  u.onend = finish;
-  u.onerror = e => {
+  last.onend = finish;
+  us.forEach(x => { x.onerror = e => {
     // Cut off by holding a word (its own bubble speaks it): stop here.
     if (e && (e.error === 'interrupted' || e.error === 'canceled')) { fin = true; clearTimeout(cap); if (tp && gen === tp.gen) tpPause(); return; }
     finish();
-  };
+  }; });
+  speakChain(us, () => tp && gen === tp.gen);
   // Never wait forever on a lost end event.
-  const cap = setTimeout(finish, 5000);
+  const cap = setTimeout(finish, 5000 * us.length);
   // Safari can drop speech queued straight after cancel().
   setTimeout(() => { if (tp && gen === tp.gen) window.speechSynthesis.speak(u); }, 60);
 }

@@ -5,14 +5,15 @@
 // users always get the freshest version; the cache is only used when the
 // network request actually fails, i.e. genuinely offline.
 //
-// IMPORTANT: bump CACHE_VERSION every time the app's own version stamp (in
-// index.html) is bumped, so old cached files get cleared out.
+// CACHE_VERSION changes with every release, so old cached files get cleared
+// out: publish.sh fills in the version below from pt/VERSION (30 Nov 2026) -
+// nothing to bump here.
 //
 // The prefix is 'pt-drill-' (not the Japanese apps' 'jp-drill-') on purpose:
 // on activate this deletes every OTHER cache with its own prefix, and apps
 // published under the same github.io address share one cache store - a
 // shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v261130-001';
+const CACHE_VERSION = 'pt-drill-v261130-004';
 
 const PRECACHE_URLS = [
   './',

@@ -165,8 +165,11 @@ function compareTyped(accepted, given) {
 // and the app says so. iPhone/iPad: Joana or Catarina (pt-PT) can be added
 // in Settings > Accessibility > Spoken Content > Voices.
 // Two forms written with a slash ("obrigado / obrigada", "o tio / a tia")
-// are said as two, with a stop between (26 Nov 2026, Andrew: they ran
-// together like a single word).
+// are said as two (26 Nov 2026, Andrew: they ran together like a single
+// word). Since 30 Nov as two utterances with a gap (speechParts, in the
+// core), which pauses on the Mac too; forSpeech keeps the stop for anything
+// said in one go.
+function speechParts(text) { return text.split(/\s*\/\s*/); }
 function forSpeech(text) { return text.replace(/\s*\/\s*/g, '. '); }
 
 function pickVoice(voices) {
@@ -181,6 +184,7 @@ export default {
   code: 'pt-PT',
   pickVoice,           // (device voices) -> { voice, fallback }: Portugal first, Brazil with a note
   forSpeech,           // a word as the voice is given it: two forms with a stop between
+  speechParts,         // a word said in parts: "obrigado / obrigada" -> two, with a gap
   numberToWords,       // 0-999 999: "mil duzentos e cinquenta"
   belowThousand,       // 0-999, feminine optional: "duas", "duzentas"
   numberToBrazilian,   // the Brazilian teens: dezesseis, dezenove
