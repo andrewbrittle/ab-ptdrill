@@ -67,7 +67,7 @@ function rpPassage() {
   const it = sPick(things);
   if (it) {
     const a = sPick(it.adj), pl = nounPlural(it), g = nounGender(it);
-    const be = vForm(a[2], 'imp', pl ? 4 : 2), adj = ptAgree(a[0], g, pl), very = sChance(0.35);
+    const be = vForm(a[2], 'imp', pl ? 4 : 2), adj = ptAgree(a[0], g, pl), very = !SENT.noVery.includes(a[0]) && sChance(0.35);
     const was = pl ? 'were' : 'was';
     lines.push({ pt: sCap(`${ptArticle(it)} ${be} ${very ? 'muito ' : ''}${adj}.`), en: sCap(`${it.en} ${was} ${very ? 'very ' : ''}${a[1]}.`) });
     const opp = RP_OPPOSITE_EN[a[0]];

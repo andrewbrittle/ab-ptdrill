@@ -245,7 +245,7 @@ function sDescribe() {
     const a = sPick(it.adj);
     const g = nounGender(it), pl = nounPlural(it);
     const be = a[2] === 'ser' ? (pl ? 'são' : 'é') : (pl ? 'estão' : 'está');
-    const muito = a[0] !== 'ótimo' && sChance(0.35);
+    const muito = a[0] !== 'ótimo' && !SENT.noVery.includes(a[0]) && sChance(0.35);
     return { pt: ptArticle(it) + ' ' + be + ' ' + (muito ? 'muito ' : '') + ptAgree(a[0], g, pl), en: it.en + ' ' + (pl ? 'are' : 'is') + ' ' + (muito ? 'very ' : '') + a[1], good: a[3], estar: a[2] === 'estar' };
   });
   if (halves.length === 1) {

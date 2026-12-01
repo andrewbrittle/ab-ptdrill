@@ -27,6 +27,7 @@ const SB_MODES = {
   go: { label: tx('sb.going'), slots: [['who', tx('part.who')], ['verb', tx('part.goIr')], ['whereTo', tx('part.whereTo')], ['how', tx('part.how')], ['with', tx('part.with')], ['when', tx('part.when')]] },
   being: { label: tx('sb.being'), slots: [['who', tx('part.whoWhat')], ['verb', tx('part.serEstarLower')], ['adj', tx('part.adj')]] },
   give: { label: tx('sb.giving'), slots: [['who', tx('part.who')], ['verb', tx('part.verb')], ['what', tx('part.what')], ['toWhom', tx('part.toWhom')], ['when', tx('part.when')]] },
+  like: { label: tx('sb.liking'), slots: [['who', tx('part.who')], ['not', tx('part.not')], ['verb', tx('part.verb')], ['much', tx('part.howMuch')], ['what', tx('part.what')]] },
 };
 // Already / not yet (2026-11-05, from the Japanese app's もう / まだ): já and
 // ainda não sit in the When column but go BEFORE the verb, with the past:
@@ -134,6 +135,116 @@ function sbBeFormsFor(p) {
   return [['ser', p], ['estar', p], ['ser', q], ['estar', q]].map(([v, pp]) => ({ pt: vForm(v, 'pres', pp), tense: 'pres', p: pp, verb: v }));
 }
 
+// ==== LIKING (1 Dec 2026, from the Japanese app's Lesson 4) ====
+// "(Eu) (não) gosto (muito / nada) de café": who · não · gostar / adorar /
+// detestar (pick the form) · muito / nada · the thing (pick its form: de
+// café, do mar, da praia - or, after adorar and detestar, no de at all:
+// adoro café, detesto o inverno). The thing's form is the agree step, so
+// de + o = do is what's tested there. Things: SENT.likes (generic - no
+// article), a few with the article (o mar, a cidade, o verão - the
+// contractions), and food, animals and pastimes the sentences hadn't used.
+const SB_LIKE_VERBS = [{ pt: 'gostar', en: 'like (+ de)' }, { pt: 'adorar', en: 'love' }, { pt: 'detestar', en: 'hate' }];
+const SB_LIKE_EN = { gostar: ['like', 'likes'], adorar: ['love', 'loves'], detestar: ['hate', 'hates'] };
+const SB_NAO = { pt: 'não', en: "not (don't)" };
+const SB_MUCH = [{ pt: 'muito', en: 'really / a lot' }, { pt: 'nada', en: 'at all (with não)' }];
+// [pt, en, kind]: gen = no article (de café), inf = a verb (de nadar),
+// o / a / os / as = with that article (do mar, da praia).
+const SB_LIKE_EXTRA = [
+  ['o mar', 'the sea', 'o'], ['a montanha', 'the mountains', 'a'], ['o campo', 'the countryside', 'o'], ['a cidade', 'the city', 'a'],
+  ['o verão', 'summer', 'o'], ['o inverno', 'winter', 'o'], ['a praia', 'the beach', 'a'], ['o Porto', 'Porto', 'o'],
+  ['queijo', 'cheese', 'gen'], ['frango', 'chicken', 'gen'], ['batatas fritas', 'chips', 'gen'], ['peixe', 'fish', 'gen'], ['carne', 'meat', 'gen'],
+  ['chocolate', 'chocolate', 'gen'], ['gatos', 'cats', 'gen'], ['cães', 'dogs', 'gen'], ['música', 'music', 'gen'], ['desporto', 'sport', 'gen'],
+  ['caminhar', 'walking', 'inf'], ['tirar fotografias', 'taking photos', 'inf'], ['ver televisão', 'watching TV', 'inf'],
+];
+const SB_INF = /^(ir|andar|acordar|tirar|ver|sair|ficar|[a-zç]+[aei]r)( |$)/;
+function sbLikeThings() {
+  const out = [];
+  const add = (pt, en, kind) => { const card = { pt, en, kind }; if (!out.some(c => c.pt === pt)) out.push(card); };
+  (SENT.likes || []).forEach(([pt, en]) => add(pt, en, SB_INF.test(pt) && !/^(marisco|futebol|fado|café|chá)$/.test(pt) ? 'inf' : 'gen'));
+  SB_LIKE_EXTRA.forEach(([pt, en, k]) => add(pt, en, k));
+  return out;
+}
+const sbLikeBare = c => /^(o|a|os|as) /.test(c.pt) ? c.pt.slice(c.pt.indexOf(' ') + 1) : c.pt;
+// The thing's forms: with de (contracted where there's an article), and without.
+function sbLikeDeForms(c) {
+  if (!c) return [];
+  if (c.kind === 'gen' || c.kind === 'inf') return (c.kind === 'gen' ? [{ pt: 'de ' + c.pt }, { pt: 'do ' + c.pt }] : [{ pt: 'de ' + c.pt }]).concat([{ pt: c.pt }]);
+  const bare = sbLikeBare(c);
+  return [{ pt: PT_PREP_JOIN.de[c.kind] + ' ' + bare }, { pt: 'de ' + c.pt }, { pt: c.pt }];
+}
+// The right form: gostar takes de; adorar and detestar don't.
+const sbLikeRight = (c, verb) => verb === 'gostar' ? sbLikeDeForms(c)[0].pt : c.pt;
+function sbLikeFormsFor(inf, p) {
+  const q = SB_DECOY[p];
+  return [p, q].map(pp => ({ pt: vForm(inf, 'pres', pp), tense: 'pres', p: pp, verb: inf }));
+}
+function sbLikeEn(sel, p) {
+  const subj = sel.who ? sel.who.en : (sel.form ? SB_PERSON_EN[p] : '');
+  const verb = sel.verb ? sel.verb.pt : null;
+  const he = p === 2;
+  const base = verb ? SB_LIKE_EN[verb][he ? 1 : 0] : '(like)';
+  const neg = !!sel.not, much = sel.much ? sel.much.pt : null;
+  const v = neg ? (he ? "doesn't " : "don't ") + SB_LIKE_EN[verb || 'gostar'][0] : (much === 'muito' && verb === 'gostar' ? 'really ' : '') + base;
+  const tail = neg && much === 'muito' ? 'much' : neg && much === 'nada' ? 'at all' : '';
+  return enTidy(sCap([subj, v, sel.what ? sel.what.en : '', tail].filter(Boolean).join(' '))) + '.';
+}
+function sbLikeNotes(sel) {
+  const notes = [], f = sel.form, verb = sel.verb && sel.verb.pt, a = sel.agree && sel.agree.pt;
+  if (f && sel.who && f.p !== sel.who.p) notes.push(tx('sbNote.wrongPerson', { form: f.pt, person: SB_PERSON_LABEL[f.p], who: sel.who.pt, right: vForm(f.verb, 'pres', sel.who.p) }));
+  if (a && verb && sel.what) {
+    const right = sbLikeRight(sel.what, verb);
+    if (a !== right) notes.push(verb === 'gostar' ? tx('sbNote.likeDe', { right }) : tx('sbNote.likeNoDe', { verb, right }));
+  }
+  if (sel.much && sel.much.pt === 'nada' && !sel.not) notes.push(tx('sbNote.nadaNao'));
+  if (sel.not && verb && verb !== 'gostar') notes.push(tx('sbNote.naoGostar'));
+  return notes;
+}
+// A challenge: "My sister really likes the sea" -> A minha irmã gosta muito do mar.
+const SB_LIKE_LEVELS = [['gostar', false, null], ['gostar', false, 'muito'], ['gostar', true, null], ['gostar', true, 'muito'], ['gostar', true, 'nada'], ['adorar', false, null], ['detestar', false, null]];
+function sbLikeSel(who, thing, [verb, neg, much]) {
+  const sel = { who, verb: SB_LIKE_VERBS.find(v => v.pt === verb), form: { pt: vForm(verb, 'pres', who.p), tense: 'pres', p: who.p, verb }, what: thing, agree: { pt: sbLikeRight(thing, verb) } };
+  if (neg) sel.not = SB_NAO;
+  if (much) sel.much = SB_MUCH.find(m => m.pt === much);
+  return sel;
+}
+function sbNewTargetLike() {
+  const who = sPick(sbWhoPool().filter(x => x.pt !== 'tu'));
+  const thing = sPick(sbLikeThings());
+  if (!who || !thing) return null;
+  const sel = sbLikeSel(who, thing, sPick(SB_LIKE_LEVELS));
+  return { sel, pt: sbPtOf(sel), en: sbEnOf(sel), whoOptional: !sbReverse && (sel.who.p === 0 || sel.who.p === 3) };
+}
+// Answer it: "Gostas de café?" - answer it your way (Sim, gosto muito. /
+// Não, não gosto nada. / Adoro!), with or without the thing again. The
+// picks are read as the answer before marking (sbLikeAdopt): the verb you
+// pick is right, and what doesn't go with it is what's marked.
+function sbNewAnswerTargetLike() {
+  const me = SENT.people.find(x => x.kind === 'me');
+  const thing = sPick(sbLikeThings());
+  const who = sbWhoCard(me);
+  if (!who || !thing) return null;
+  const t = sbLikeAnswer(who, thing, sPick(SB_LIKE_LEVELS), false);
+  t.question = { pt: '— Gostas ' + sbLikeDeForms(thing)[0].pt + '?', en: 'Do you like ' + thing.en + '?', slot: null };
+  return t;
+}
+function sbLikeAnswer(who, thing, level, withThing) {
+  const sel = sbLikeSel(who, thing, level);
+  if (!withThing) { delete sel.what; delete sel.agree; }
+  const yes = level[0] !== 'detestar' && !level[1];
+  const body = sbDropEu(sbPtOf(sel));
+  return { sel, pt: (yes ? 'Sim, ' : 'Não, ') + sLowerStart(body), en: (yes ? 'Yes, ' : 'No, ') + sbEnOf(Object.assign({}, sel, { what: { pt: '', en: 'it' } })).replace(/^(?!I )./, c => c.toLowerCase()), whoOptional: true, likeThing: thing, likeWho: who };
+}
+function sbLikeAdopt(S) {
+  if (!sbAnswer || sbMode !== 'like' || !sbTarget || !sbTarget.likeThing || sbReverse) return;
+  const verb = S.verb && S.verb.pt;
+  if (!SB_LIKE_EN[verb]) return;
+  const neg = verb === 'gostar' && !!S.not;
+  const much = verb === 'gostar' && S.much ? (S.much.pt === 'nada' ? (neg ? 'nada' : null) : 'muito') : null;
+  const withThing = !!(S.what && S.what.pt === sbTarget.likeThing.pt);
+  const q = sbTarget.question;
+  Object.assign(sbTarget, sbLikeAnswer(sbTarget.likeWho, sbTarget.likeThing, [verb, neg, much], withThing), { question: q });
+}
+
 // --- the sentence, in Portuguese and English ------------------------------
 function sbPersonOf(sel) {
   if (sel.who) return sel.who.p;
@@ -172,6 +283,11 @@ function sbChunks(sel) {
       else if (sel.verb && sbMode !== 'go') out.push({ slot, id, pt: sel.verb.pt, verbOnly: true });
       return;
     }
+    if (id === 'what' && sbMode === 'like') {
+      if (sel.agree) out.push({ slot, id, pt: sel.agree.pt });
+      else if (sel.what) out.push({ slot, id, pt: sel.what.pt, verbOnly: true });
+      return;
+    }
     if (id === 'adj') {
       if (sel.agree) out.push({ slot, id, pt: sel.agree.pt });
       else if (sel.adj) out.push({ slot, id, pt: sel.adj.pt, verbOnly: true });
@@ -188,6 +304,7 @@ function sbPtOf(sel) {
 function sbEnOf(sel) {
   if (!Object.keys(sel).some(k => sel[k])) return '';
   const p = sbPersonOf(sel);
+  if (sbMode === 'like') return sbLikeEn(sel, p);
   if (sbMode === 'being') {
     const subj = sel.who ? sel.who.en : '';
     const adjEn = sel.adj ? (sel.adj.job ? ((sel.who && sel.who.g === 'f' && sel.adj.enF) || sel.adj.en) : sel.adj.en) : '';
@@ -221,6 +338,7 @@ function sbEnOf(sel) {
 function sbNotes(sel) {
   const notes = [];
   const f = sel.form;
+  if (sbMode === 'like') return sbLikeNotes(sel);
   if (sbMode === 'being') {
     if (sel.adj && sel.verb && sel.adj.be !== sel.verb.pt) notes.push(sel.adj.be === 'estar' ? tx('sbNote.isEstar', { w: sel.adj.pt }) : tx('sbNote.isSer', { w: sel.adj.pt }));
     if (f && sel.who && f.p !== sel.who.p) notes.push(tx('sbNote.wrongPerson', { form: f.pt, person: SB_PERSON_LABEL[f.p], who: sel.who.pt, right: vForm(f.verb, 'pres', sel.who.p) }));
@@ -253,6 +371,7 @@ function sbNotes(sel) {
 
 // --- challenges: a sentence from the generator, as cards -----------------
 function sbNewTarget() {
+  if (sbMode === 'like') { for (let i = 0; i < 20; i++) { const t = sbNewTargetLike(); if (t) return t; } return null; }
   for (let i = 0; i < 40; i++) {
     let sel;
     if (sbMode === 'being') {
@@ -310,6 +429,7 @@ function sbNewTarget() {
 // sentences' own Q&A pieces (sentences.js: askWho, sQ, enQV, enQ).
 const sbDropEu = t => t.replace(/^Eu (\S)/, (m, c) => c.toUpperCase());
 function sbNewAnswerTarget() {
+  if (sbMode === 'like') { for (let i = 0; i < 20; i++) { const t = sbNewAnswerTargetLike(); if (t) return t; } return null; }
   const me = SENT.people.find(x => x.kind === 'me');
   const you = askWho(me);
   for (let i = 0; i < 40; i++) {
@@ -372,6 +492,13 @@ function sbBuildColumns() {
     if (ans && !pick.some(c => c.pt === ans.pt)) pick[pick.length - 1] = list.find(c => c.pt === ans.pt) || ans;
     return pick;
   };
+  if (sbMode === 'like') {
+    const whoPool = sbWhoPool();
+    const tw = T && T.who && T.who.p !== 0 && T.who.p !== 3 ? T.who : null;
+    const ans = (T && T.what) || (sbTarget && sbTarget.likeThing);
+    sbCols = { who: whoPool.slice(0, 3).concat(withAns(whoPool.slice(3), tw && whoPool.indexOf(whoPool.find(c => c.pt === tw.pt)) >= 3 ? tw : null, 6)), likeThings: withAns(sbLikeThings(), ans, 12) };
+    return;
+  }
   if (sbMode === 'being') {
     const { people, things } = sbBeingSubjects();
     const ans = T && T.who;
@@ -393,7 +520,8 @@ function sbBuildColumns() {
 
 const SB_PART_DEFS = [['who', tx('part.who'), 1], ['verb', tx('part.verb'), 2], ['ending', tx('part.ending'), 2], ['serestar', tx('part.serEstar'), 2],
   ['what', tx('part.what'), 3], ['whereTo', tx('part.whereTo'), 3], ['adj', tx('part.adj'), 3], ['agree', tx('part.agree'), 3],
-  ['where', tx('part.where'), 4], ['how', tx('part.how'), 4], ['toWhom', tx('part.toWhom'), 4], ['with', tx('part.with'), 5], ['when', tx('part.when'), 6]];
+  ['where', tx('part.where'), 4], ['how', tx('part.how'), 4], ['toWhom', tx('part.toWhom'), 4], ['with', tx('part.with'), 5], ['when', tx('part.when'), 6],
+  ['not', tx('part.not'), 2], ['much', tx('part.howMuch'), 3], ['likeDe', tx('part.likeDe'), 3]];
 
 function showBuildPage() {
   sbRefreshPanels();
@@ -491,6 +619,29 @@ registerBuilderMode(Object.assign(sbModeBase('being'), {
     });
   },
 }));
+registerBuilderMode(Object.assign(sbModeBase('like'), {
+  // No reading challenge (as Being); Answer it asks Gostas de…? The thing's
+  // form (de café, do mar, adoro café) is the agree step, scored as likeDe.
+  reading: false, agreeSlot: 'what', partFor: id => id === 'agree' ? 'likeDe' : id, endingNote: sbEndingNote,
+  onPick(id, _card, same) {
+    if (id === 'what' && !same) { delete sbSel.agree; if (sbResult) delete sbResult.agree; }
+    if (id === 'verb') { delete sbSel.form; if (sbResult) { delete sbResult.ending; delete sbResult.agree; } }
+  },
+  draw(ui) {
+    const { column, card, formBox, T, p } = ui;
+    column('who', tx('sbCol.who'), col => sbCols.who.forEach(c => card(col, 'who', c)));
+    column('not', tx('sbCol.not'), col => card(col, 'not', SB_NAO));
+    column('verb', tx('sbCol.likeVerb'), col => {
+      SB_LIKE_VERBS.forEach(c => card(col, 'verb', c));
+      if (sbSel.verb) formBox(col, tx('sbForms.beingVerb', { verb: sbSel.verb.pt }), sbLikeFormsFor(sbSel.verb.pt, p), sbSel.form, T && T.form, sbPickForm);
+    });
+    column('much', tx('sbCol.much'), col => SB_MUCH.forEach(c => card(col, 'much', c)));
+    column('what', tx('sbCol.likeWhat'), col => {
+      sbCols.likeThings.forEach(c => card(col, 'what', c));
+      if (sbSel.what) formBox(col, tx('sbForms.likeDe'), sbLikeDeForms(sbSel.what), sbSel.agree, T && T.agree, sbPickAgree);
+    });
+  },
+}));
 registerBuilderMode(Object.assign(sbModeBase('give'), {
   answer: false, onPick: sbVerbPicked, endingNote: sbEndingNote,
   draw(ui) {
@@ -514,6 +665,7 @@ setBuilderLanguage({
   assemble: sbPtOf, chunks: sbChunks, english: sbEnOf, notes: sbNotes,
   newTarget: () => sbAnswer ? sbNewAnswerTarget() : sbNewTarget(), buildColumns: sbBuildColumns,
   answerFits: sbAnswerFits, adoptAnswer: sbAdoptAnswer,
+  beforeCheck: sel => sbLikeAdopt(sel),
   // A form is right if it's the same word - and in reading, the same tense
   // too, unless the word is both (comemos: we eat / we ate).
   formsMatch: (sf, tf, T) => sf.pt === tf.pt && (sf.tense === tf.tense || !sbReverse || sbFormAmbiguous(T.verb.pt, tf.p)),

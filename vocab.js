@@ -323,6 +323,8 @@ window.PT_DRILL_VOCAB = {
       {pt:"trabalhar", en:"to work", tags:["verbs", "core"], dateAdded:"2026-10-10"},
       {pt:"morar", en:"to live (somewhere)", tags:["verbs", "core"], dateAdded:"2026-10-10"},
       {pt:"gostar de", en:"to like", tags:["verbs", "core"], dateAdded:"2026-10-10"},
+      {pt:"adorar", en:"to love (a thing or doing it)", tags:["verbs", "core"], dateAdded:"2026-12-01"},
+      {pt:"detestar", en:"to hate", tags:["verbs", "core"], dateAdded:"2026-12-01"},
       {pt:"precisar de", en:"to need", tags:["verbs", "core"], dateAdded:"2026-10-10"},
       {pt:"comprar", en:"to buy", tags:["verbs", "core"], dateAdded:"2026-10-10"},
       {pt:"pagar", en:"to pay", tags:["verbs", "core"], dateAdded:"2026-10-10"},

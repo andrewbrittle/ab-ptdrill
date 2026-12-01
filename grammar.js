@@ -315,12 +315,13 @@ window.PT_DRILL_GRAMMAR = {
     activities: [
       { verb: 'comer', en: ['eat', 'eats', 'ate', 'eating'], places: ['home', 'restaurant', 'terrace', 'cafe', 'beach'],
         objs: [['bacalhau', 'salt cod'], ['sardinhas', 'sardines'], ['um pastel de nata', 'a custard tart'], ['uma francesinha', 'a francesinha'],
-          ['uma sopa', 'a soup'], ['uma salada', 'a salad'], ['peixe grelhado', 'grilled fish'], ['arroz de marisco', 'seafood rice'], ['uma tosta mista', 'a toastie'], ['fruta', 'fruit']] },
+          ['uma sopa', 'a soup'], ['uma salada', 'a salad'], ['peixe grelhado', 'grilled fish'], ['arroz de marisco', 'seafood rice'], ['uma tosta mista', 'a toastie'], ['fruta', 'fruit'],
+          ['uma bifana', 'a pork sandwich'], ['um caldo verde', 'a kale soup'], ['polvo', 'octopus'], ['uma maçã', 'an apple'], ['um gelado', 'an ice cream'], ['uns petiscos', 'some small plates']] },
       { verb: 'beber', en: ['drink', 'drinks', 'drank', 'drinking'], places: ['home', 'cafe', 'terrace', 'restaurant'],
         objs: [['um café', 'a coffee'], ['uma bica', 'an espresso'], ['um galão', 'a milky coffee'], ['um chá', 'a tea'], ['uma cerveja', 'a beer'],
           ['um copo de vinho', 'a glass of wine'], ['vinho verde', 'vinho verde'], ['um sumo de laranja', 'an orange juice'], ['água', 'water']] },
       { verb: 'comprar', rare: true, en: ['buy', 'buys', 'bought', 'buying'], places: ['market'],
-        objs: [['pão', 'bread'], ['fruta', 'fruit'], ['um bilhete', 'a ticket'], ['uma lembrança', 'a souvenir'], ['um livro', 'a book'],
+        objs: [['pão', 'bread'], ['fruta', 'fruit'], ['manteiga', 'butter'], ['fiambre', 'ham'], ['tomates', 'tomatoes'], ['cebolas', 'onions'], ['azeite', 'olive oil'], ['legumes', 'vegetables'], ['um bilhete', 'a ticket'], ['uma lembrança', 'a souvenir'], ['um livro', 'a book'],
           ['uns sapatos', 'some shoes'], ['um casaco', 'a coat'], ['um guarda-chuva', 'an umbrella'], ['uns postais', 'some postcards'], ['flores', 'flowers']] },
       { verb: 'ler', en: ['read', 'reads', 'read', 'reading'], places: ['home', 'cafe', 'train', 'park', 'beach', 'library'],
         objs: [['o jornal', 'the paper'], ['um livro', 'a book'], ['uma revista', 'a magazine'], ['as notícias', 'the news']] },
@@ -335,13 +336,13 @@ window.PT_DRILL_GRAMMAR = {
       { verb: 'fazer', places: [],
         objs: [['o jantar', 'dinner', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['compras', 'the shopping', ['do', 'does', 'did', 'doing'], ['market']],
           ['exercício', 'some exercise', ['do', 'does', 'did', 'doing'], ['park', 'home']], ['uma caminhada', 'a walk', ['go for', 'goes for', 'went for', 'going for'], ['park', 'beach']],
-          ['um bolo', 'a cake', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['os trabalhos de casa', 'the homework', ['do', 'does', 'did', 'doing'], ['home', 'library']]] },
+          ['um bolo', 'a cake', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['a sobremesa', 'the dessert', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['os trabalhos de casa', 'the homework', ['do', 'does', 'did', 'doing'], ['home', 'library']]] },
       { verb: 'tomar', en: ['have', 'has', 'had', 'having'], places: ['home', 'cafe', 'terrace'],
-        objs: [['o pequeno-almoço', 'breakfast'], ['um café', 'a coffee'], ['um duche', 'a shower', null, ['home']], ['um chá', 'a tea']] },
+        objs: [['o pequeno-almoço', 'breakfast'], ['um café', 'a coffee'], ['um duche', 'a shower', null, ['home']], ['um chá', 'a tea'], ['o lanche', 'an afternoon snack']] },
       { verb: 'visitar', rare: true, en: ['visit', 'visits', 'visited', 'visiting'], places: [],
         objs: [['os avós', 'the grandparents'], ['um museu', 'a museum'], ['o castelo', 'the castle'], ['uma amiga', 'a friend'], ['a família', 'the family']] },
       { verb: 'cozinhar', en: ['cook', 'cooks', 'cooked', 'cooking'], places: ['home', 'kitchen'],
-        objs: [['bacalhau', 'salt cod'], ['o jantar', 'dinner'], ['uma sopa', 'a soup'], ['arroz', 'rice']] },
+        objs: [['bacalhau', 'salt cod'], ['o jantar', 'dinner'], ['uma sopa', 'a soup'], ['arroz', 'rice'], ['polvo', 'octopus'], ['carne de porco', 'pork'], ['carne de vaca', 'beef'], ['legumes', 'vegetables']] },
     ],
     // ROUTINE CLOCKS - reflexive verbs (levantar-se, deitar-se), where the
     // pronoun goes after the verb in Portugal: levanto-me, levantamo-nos.
@@ -371,6 +372,7 @@ window.PT_DRILL_GRAMMAR = {
       ['cansado', 'tired', 'estar'], ['contente', 'pleased', 'estar'], ['doente', 'ill', 'estar'], ['ocupado', 'busy', 'estar'],
       ['triste', 'sad', 'estar'], ['atrasado', 'late', 'estar'], ['pronto', 'ready', 'estar'], ['com fome', 'hungry', 'estar'],
       ['alto', 'tall', 'ser'], ['baixo', 'short', 'ser'], ['simpático', 'friendly', 'ser'], ['divertido', 'fun', 'ser'],
+      ['feliz', 'happy', 'estar'], ['calmo', 'calm', 'estar'], ['giro', 'cute', 'ser'],
       ['português', 'Portuguese', 'ser'], ['inglês', 'English', 'ser'], ['escocês', 'Scottish', 'ser'],
     ],
     // JOBS - masculine / feminine, and where the job is (em + workplace).
@@ -392,29 +394,49 @@ window.PT_DRILL_GRAMMAR = {
     describe: [
       { ctx: 'hotel', items: [
         { pt: 'hotel', art: 'o', en: 'the hotel', adj: [['caro', 'expensive', 'ser', false], ['barato', 'cheap', 'ser', true], ['novo', 'new', 'ser', true], ['velho', 'old', 'ser', false]] },
-        { pt: 'quarto', art: 'o', en: 'the room', adj: [['pequeno', 'small', 'ser', false], ['grande', 'big', 'ser', true], ['limpo', 'clean', 'estar', true], ['confortável', 'comfortable', 'ser', true]] },
+        { pt: 'quarto', art: 'o', en: 'the room', adj: [['pequeno', 'small', 'ser', false], ['grande', 'big', 'ser', true], ['limpo', 'clean', 'estar', true], ['confortável', 'comfortable', 'ser', true],
+          ['calmo', 'quiet', 'ser', true], ['barulhento', 'noisy', 'ser', false], ['escuro', 'dark', 'ser', false], ['sujo', 'dirty', 'estar', false]] },
       ] },
       { ctx: 'restaurant', items: [
-        { pt: 'restaurante', art: 'o', en: 'the restaurant', adj: [['caro', 'expensive', 'ser', false], ['barato', 'cheap', 'ser', true], ['cheio', 'full', 'estar', false], ['pequeno', 'small', 'ser', false]] },
-        { pt: 'comida', art: 'a', en: 'the food', adj: [['delicioso', 'delicious', 'ser', true], ['bom', 'good', 'ser', true], ['frio', 'cold', 'estar', false]] },
+        { pt: 'restaurante', art: 'o', en: 'the restaurant', adj: [['caro', 'expensive', 'ser', false], ['barato', 'cheap', 'ser', true], ['cheio', 'full', 'estar', false], ['pequeno', 'small', 'ser', false], ['barulhento', 'noisy', 'ser', false]] },
+        { pt: 'comida', art: 'a', en: 'the food', adj: [['delicioso', 'delicious', 'ser', true], ['bom', 'good', 'ser', true], ['frio', 'cold', 'estar', false], ['salgado', 'salty', 'estar', false]] },
         { pt: 'empregados', art: 'os', en: 'the waiters', adj: [['simpático', 'friendly', 'ser', true]] },
       ] },
       { ctx: 'town', items: [
         { pt: 'cidade', art: 'a', en: 'the city', adj: [['bonito', 'beautiful', 'ser', true], ['grande', 'big', 'ser', true], ['antigo', 'old', 'ser', true]] },
-        { pt: 'ruas', art: 'as', en: 'the streets', adj: [['estreito', 'narrow', 'ser', false], ['bonito', 'pretty', 'ser', true], ['cheio', 'full', 'estar', false]] },
-        { pt: 'museu', art: 'o', en: 'the museum', adj: [['interessante', 'interesting', 'ser', true], ['fechado', 'closed', 'estar', false], ['grande', 'big', 'ser', true]] },
+        { pt: 'ruas', art: 'as', en: 'the streets', adj: [['estreito', 'narrow', 'ser', false], ['bonito', 'pretty', 'ser', true], ['cheio', 'full', 'estar', false], ['largo', 'wide', 'ser', true], ['molhado', 'wet', 'estar', false]] },
+        { pt: 'museu', art: 'o', en: 'the museum', adj: [['interessante', 'interesting', 'ser', true], ['fechado', 'closed', 'estar', false], ['grande', 'big', 'ser', true], ['aborrecido', 'boring', 'ser', false]] },
       ] },
       { ctx: 'travel', items: [
         { pt: 'comboio', art: 'o', en: 'the train', adj: [['rápido', 'fast', 'ser', true], ['atrasado', 'late', 'estar', false], ['cheio', 'full', 'estar', false]] },
         { pt: 'autocarro', art: 'o', en: 'the bus', adj: [['lento', 'slow', 'ser', false], ['vazio', 'empty', 'estar', true], ['atrasado', 'late', 'estar', false]] },
         { pt: 'bilhetes', art: 'os', en: 'the tickets', adj: [['barato', 'cheap', 'ser', true], ['caro', 'expensive', 'ser', false]] },
+        { pt: 'viagem', art: 'a', en: 'the journey', adj: [['curto', 'short', 'ser', true], ['aborrecido', 'boring', 'ser', false]] },
       ] },
       { ctx: 'cafe', items: [
-        { pt: 'café', art: 'o', en: 'the coffee', adj: [['forte', 'strong', 'ser', true], ['frio', 'cold', 'estar', false], ['ótimo', 'great', 'ser', true]] },
+        { pt: 'café', art: 'o', en: 'the coffee', adj: [['forte', 'strong', 'ser', true], ['fraco', 'weak', 'ser', false], ['frio', 'cold', 'estar', false], ['ótimo', 'great', 'ser', true]] },
         { pt: 'pastéis de nata', art: 'os', en: 'the custard tarts', adj: [['delicioso', 'delicious', 'ser', true], ['quente', 'warm', 'estar', true]] },
         { pt: 'esplanada', art: 'a', en: 'the terrace', adj: [['cheio', 'full', 'estar', false], ['agradável', 'pleasant', 'ser', true]] },
       ] },
+      // Clothes and home (1 Dec 2026): colours and the describing words
+      // the sentences hadn't used yet.
+      { ctx: 'clothes', items: [
+        { pt: 'camisa', art: 'a', en: 'the shirt', adj: [['azul', 'blue', 'ser', true], ['giro', 'lovely', 'ser', true], ['caro', 'expensive', 'ser', false], ['sujo', 'dirty', 'estar', false]] },
+        { pt: 'casaco', art: 'o', en: 'the coat', adj: [['preto', 'black', 'ser', true], ['castanho', 'brown', 'ser', true], ['comprido', 'long', 'ser', true], ['pesado', 'heavy', 'ser', false], ['molhado', 'wet', 'estar', false]] },
+        { pt: 't-shirt', art: 'a', en: 'the T-shirt', adj: [['vermelho', 'red', 'ser', true], ['amarelo', 'yellow', 'ser', true], ['roxo', 'purple', 'ser', true], ['curto', 'short', 'ser', false], ['feio', 'ugly', 'ser', false]] },
+        { pt: 'sapatos', art: 'os', en: 'the shoes', adj: [['cinzento', 'grey', 'ser', true], ['confortável', 'comfortable', 'ser', true], ['giro', 'lovely', 'ser', true], ['caro', 'expensive', 'ser', false]] },
+        { pt: 'mochila', art: 'a', en: 'the backpack', adj: [['pesado', 'heavy', 'ser', false], ['vermelho', 'red', 'ser', true], ['azul', 'blue', 'ser', true]] },
+      ] },
+      { ctx: 'home', items: [
+        { pt: 'casa', art: 'a', en: 'the house', adj: [['grande', 'big', 'ser', true], ['claro', 'light', 'ser', true], ['escuro', 'dark', 'ser', false], ['calmo', 'quiet', 'ser', true]] },
+        { pt: 'janela', art: 'a', en: 'the window', adj: [['aberto', 'open', 'estar', true], ['sujo', 'dirty', 'estar', false], ['largo', 'wide', 'ser', true]] },
+        { pt: 'porta', art: 'a', en: 'the door', adj: [['fechado', 'closed', 'estar', true], ['aberto', 'open', 'estar', false]] },
+        { pt: 'roupa', art: 'a', en: 'the washing', adj: [['seco', 'dry', 'estar', true], ['molhado', 'wet', 'estar', false]] },
+        { pt: 'vizinhos', art: 'os', en: 'the neighbours', adj: [['simpático', 'friendly', 'ser', true], ['barulhento', 'noisy', 'ser', false]] },
+      ] },
     ],
+    // Describing words that don't take "muito" (very): colours.
+    noVery: ['azul', 'preto', 'castanho', 'vermelho', 'amarelo', 'roxo', 'cinzento', 'branco', 'verde', 'laranja', 'aberto', 'fechado'],
     // WEATHER -> what people do about it.
     weather: [
       { pt: 'Está sol', en: "It's sunny", good: true },
