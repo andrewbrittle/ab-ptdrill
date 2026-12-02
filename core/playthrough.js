@@ -80,19 +80,30 @@ function tpSpeed() {
   try { const v = parseFloat(localStorage.getItem(TP_SPEED_KEY)); if (PLAY_SPEEDS.includes(v)) return v; } catch (e) { /* private mode */ }
   return 1;
 }
-function tpTiles() { return [...document.querySelectorAll('#vocab-tile-grid .kana-ref-card')]; }
-function tpItems() { return vocabTileCategory ? resolveVocabCategory(vocabTileCategory).items : []; }
+// The words played: the ones picked for a drill if some are (2 Dec 2026,
+// Andrew - taking over from Study, which is gone from word lists), else the
+// whole list. Not a Random 20: that's picked unseen on purpose. Fixed when
+// the bar opens (tp.only).
+function tpAllTiles() { return [...document.querySelectorAll('#vocab-tile-grid .kana-ref-card')]; }
+function tpAllItems() { return vocabTileCategory ? resolveVocabCategory(vocabTileCategory).items : []; }
+function tpTiles() { const t = tpAllTiles(); return tp && tp.only ? tp.only.map(i => t[i]).filter(Boolean) : t; }
+function tpItems() { const t = tpAllItems(); return tp && tp.only ? tp.only.map(i => t[i]).filter(Boolean) : t; }
+function tpPicked() {
+  const set = vocabTileCategory && vocabTileSelected[vocabTileCategory];
+  if (!set || !set.size || vocabTileRandomMode[vocabTileCategory]) return null;
+  return [...set].sort((a, b) => a - b);
+}
 
 function tpOpen() {
   if (!tpTiles().length) return;
   if (!tp) {
-    tp = { pos: 0, playing: false, gen: 0, tile: null, utter: null, lock: null };
+    tp = { pos: 0, playing: false, gen: 0, tile: null, utter: null, lock: null, only: tpPicked() };
     document.getElementById('screen-vocab-tile-selection').classList.add('play-on');
     // Words picked for a drill look picked all the way through otherwise:
     // shown as plain tiles while playing (the picks are kept, and come back
     // on Close - the grid is redrawn).
-    const items = tpItems();
-    tpTiles().forEach((t, i) => {
+    const items = tpAllItems();
+    tpAllTiles().forEach((t, i) => {
       if (!t.classList.contains('selected')) return;
       t.classList.remove('selected');
       if (items[i]) applyRestingTileBorder(vocabTileCategory, items[i], t);

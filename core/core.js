@@ -887,6 +887,8 @@ function syncVocabTileModeToggles(categoryKey) {
   // Flashcards and Study take the place of how you answer: typing, listening
   // and Say it step aside while one is on (the direction still applies).
   const cardMode = vocabTileCardMode[categoryKey];
+  // (Study left word lists 2 Dec 2026 - Play through does that job; its
+  // card id stays here harmlessly in case a page still has one.)
   [['vocab-tile-cards-card', 'cards'], ['vocab-tile-study-card', 'study']].forEach(([id, kind]) => {
     const c = document.getElementById(id);
     if (c) c.classList.toggle('selected', cardMode === kind);
