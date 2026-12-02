@@ -57,7 +57,7 @@ let tp = null;   // { pos, playing, gen, tile, utter, lock } while the bar is op
   if (!sub || !screen) return;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'ds-btn ds-btn-main play-open';
+  btn.className = 'ds-btn play-open'; // quiet: the Random / Select all cards are the main actions (2 Dec 2026)
   btn.id = 'tp-open';
   btn.textContent = tx('play.through');
   btn.onclick = () => tpOpen();
