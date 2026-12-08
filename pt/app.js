@@ -10,7 +10,7 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-12-02b',
+  latestChangelog: '2026-12-08',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
@@ -49,7 +49,27 @@ window.APP = {
     dismissGreeting();
     return true;
   },
-  randomDrills: { sounds: { items: () => soundScoreItems(), start: () => startSoundDrill() } },
+  randomDrills: {
+    sounds: { items: () => soundScoreItems(), start: () => startSoundDrill() },
+    // The Pictures pill's tiles (9 Dec 2026): their score bars follow its
+    // All / Verbs / Adjectives / Things row.
+    pics: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-pics-swatch', start: () => startPictureCards('all') },
+    picpick: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picpick-swatch', start: () => startPicPick('all') },
+    picword: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picword-swatch', start: () => startPicWord('all') },
+  },
+  // Pictures (core/pictures.js, 9 Dec 2026): Portuguese's answers to the
+  // core's questions. A verb is tagged verbs or means "to ..."; an
+  // adjective is tagged adjectives or colours; everything is in play. The
+  // list itself is PT_WORD_PICTURES in pt/pictures.js.
+  pictures: {
+    map: () => PT_WORD_PICTURES,
+    kind: i => { const t = i.tags || []; return (t.includes('verbs') || /^to /.test(i.en)) ? 'verb' : (t.includes('adjectives') || t.includes('colours')) ? 'adj' : 'thing'; },
+    taught: () => true,
+    groupKey: () => 'pictures',
+    scopeKey: 'ptPicScope',
+  },
+  // The Pictures pill: the picture drills in a view of their own.
+  matchViews: { pictures: { view: 'match-pictures-view', pill: 'level-pill-pictures', onShow: () => { refreshRandomView(); refreshPicPillScope(); } } },
 
   // A note shown once a word is answered: an adjective's forms (16 Nov 2026).
   wordNote: item => ptAdjFormsNote(item),

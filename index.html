@@ -998,6 +998,34 @@
   .rp-verdict { font-size: 13px; margin-top: 6px; color: var(--text-muted, #aaa); }
   .rp-score { font-size: 15px; margin: 16px 0 14px; text-align: center; }
   #reading-body { padding-bottom: 40px; }
+  #match-pictures-view { display: flex; flex-direction: column; gap: 1rem; }
+  .pictures-intro { text-align: center; margin: 0 0 0.25rem; }
+  #match-pictures-view .group-card.dimmed { opacity: 0.4; cursor: default !important; }
+  /* The picture drills' styles (copied from the Japanese page, 9 Dec 2026). */
+  /* Word pictures (3 Dec 2026): a cream card, so the white-backed pictures
+     sit on the dark theme as printed cards rather than glaring squares. */
+  .word-pic { display: inline-block; background: #f4f0e8; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 1px var(--border); line-height: 0; }
+  .word-pic img { width: 120px; height: 120px; border-radius: 9px; display: block; }
+  .word-pic.big img { width: min(230px, 60vw); height: min(230px, 60vw); }
+  .word-pic.peek img { width: 92px; height: 92px; }
+  .answer-pic { text-align: center; margin-top: 10px; }
+  .answer-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+  .answer-row .feedback { flex: 0 1 auto; min-width: 0; }
+  .answer-row .answer-pic { margin-top: 0; flex: none; }
+  .answer-row .answer-pic .word-pic img { width: 90px; height: 90px; }
+  .card:has(.answer-row .answer-pic:not(:empty)) { padding-bottom: 14px; }
+  .answer-row:has(.answer-pic:not(:empty)) .feedback { text-align: left; margin-top: 0; margin-bottom: 0; }
+  /* Hear it, pick the picture: four pictures as the choices. */
+  .options.pic-options .pic-opt { padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pic-opt .word-pic img { width: min(118px, 30vw); height: min(118px, 30vw); }
+  .listen-play.pic-listen { width: 68px; height: 68px; }
+  .char-display:has(.pic-listen) { font-size: 0; line-height: 0; margin-bottom: 0.25rem; }
+  .options.pic-options { gap: 8px; }
+  .card:has(.pic-options) { padding-top: 1.5rem; padding-bottom: 1.25rem; }
+  .listen-play.pic-listen svg { width: 30px; height: 30px; }
+  .pic-opt-word { font-size: 15px; line-height: 1.2; }
+  .pic-opt-word small { display: block; font-size: 11px; color: var(--text-muted); }
+  .answer-pic:empty { display: none; }
 </style>
 </head>
 <body>
@@ -1089,7 +1117,7 @@
 
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261202.002</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261208.001</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -1264,7 +1292,11 @@
       </div>
       <div class="prompt" id="q-prompt"></div>
       <div class="options" id="q-options"></div>
-      <div class="feedback" id="q-feedback"></div>
+      <!-- The verdict and the word's picture side by side (as Japanese, 9 Dec 2026). -->
+      <div class="answer-row">
+        <div class="feedback" id="q-feedback"></div>
+        <div class="answer-pic" id="q-picture"></div>
+      </div>
     </div>
     <div class="context-card" id="q-context-card" style="display:none;">
       <div class="context-card-label" data-t="page.context-seen-in"></div>
@@ -1297,6 +1329,8 @@
     <div class="level-filter-row" id="vocab-level-filter-row">
       <button class="level-pill active" id="level-pill-theme" onclick="setMatchLevel('theme')" data-t="page.groups"></button>
       <button class="level-pill level-pill-icon" id="level-pill-random" onclick="setMatchLevel('random')" data-t-attr="title:page.random-drills,aria-label:page.random-drills" ><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
+      <!-- Pictures (5 Dec 2026): every picture drill, off the dice page. -->
+      <button class="level-pill level-pill-icon" id="level-pill-pictures" onclick="setMatchLevel('pictures')" data-t-attr="title:page.pictures,aria-label:page.pictures"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button>
       <!-- Topic pills (Basics / Travel / Life) are added here from vocab.js's
            PT_DRILL_SECTIONS - see renderSectionPills. -->
     </div>
@@ -1322,6 +1356,44 @@
 
     <div id="match-vocab-view" style="display:none;">
       <div id="match-category-list"></div>
+    </div>
+
+    <!-- PICTURES PILL (5 Dec 2026, Andrew: "19 on the dice page is too many").
+         The picture drills, moved off the dice page: each tile starts its
+         drill straight away (none of them use the dice page's switches).
+         A stop-gap before the full reorganisation after L4 (see the drill
+         map). Shown by setMatchLevel through APP.matchViews. -->
+    <div id="match-pictures-view" style="display:none;">
+      <div class="random-choice-desc pictures-intro" data-t="page.pictures-intro"></div>
+      <!-- Which words (5 Dec 2026, Andrew: "I can focus on my specific weaknesses"):
+           All, or one kind - applies to whichever drill is tapped. -->
+      <div class="level-filter-row latest-range-row" id="pic-scope-row">
+        <button class="level-pill" data-pic-scope="all" onclick="setPicPillScope('all')" data-t="page.pic-scope-all"></button>
+        <button class="level-pill" data-pic-scope="verbs" onclick="setPicPillScope('verbs')" data-t="page.pic-scope-verbs"></button>
+        <button class="level-pill" data-pic-scope="adjectives" onclick="setPicPillScope('adjectives')" data-t="page.pic-scope-adjectives"></button>
+        <button class="level-pill" data-pic-scope="things" onclick="setPicPillScope('things')" data-t="page.pic-scope-things"></button>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="pics" onclick="startPicturePill('pics')" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.see-it-say-it"></div>
+          <div class="random-choice-desc" data-t="page.see-it-say-it-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-pics-swatch"></div>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="picpick" onclick="startPicturePill('picpick')" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.hear-it-pick"></div>
+          <div class="random-choice-desc" data-t="page.hear-it-pick-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-picpick-swatch"></div>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="picword" onclick="startPicturePill('picword')" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.see-it-pick"></div>
+          <div class="random-choice-desc" data-t="page.see-it-pick-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-picword-swatch"></div>
+      </div>
     </div>
 
     <div id="match-random-view" style="display:none;">
@@ -1652,39 +1724,41 @@
      publish.sh fills in the version in each ?v= from pt/VERSION (30 Nov 2026).
      (Every script tag below has one - vocab.js, grammar.js, lang/pt.js,
      and each file in core/ and pt/.) -->
-<script src="vocab.js?v=261202.002"></script>
+<script src="vocab.js?v=261208.001"></script>
 <!-- Verbs, contractions and grammar notes (2026-10-11). -->
-<script src="grammar.js?v=261202.002"></script>
+<script src="grammar.js?v=261208.001"></script>
 <!-- The language module (2026-11-06): Portuguese rules - numbers and times so
      far - as a JavaScript module, handed to the app as window.LANG. Module
      scripts and "defer" scripts run in page order once the page has loaded,
      so this always runs before app.js below. -->
 <script type="module">
-import pt from './lang/pt.js?v=261202.002';
+import pt from './lang/pt.js?v=261208.001';
 window.LANG = pt;
 </script>
 <!-- The app (2026-11-07: split into the shared core and the Portuguese
      features). "defer" scripts run in this order once the page has loaded;
      core/start.js goes last because it starts the app. -->
-<script defer src="ui/en.js?v=261202.002"></script>
-<script defer src="pt/text-en.js?v=261202.002"></script>
-<script defer src="core/text.js?v=261202.002"></script>
-<script defer src="pt/app.js?v=261202.002"></script>
-<script defer src="pt/starter.js?v=261202.002"></script>
-<script defer src="core/core.js?v=261202.002"></script>
-<script defer src="core/playthrough.js?v=261202.002"></script>
-<script defer src="core/starter.js?v=261202.002"></script>
-<script defer src="core/questions.js?v=261202.002"></script>
-<script defer src="pt/sounds.js?v=261202.002"></script>
-<script defer src="pt/verbs.js?v=261202.002"></script>
-<script defer src="pt/grammar-screen.js?v=261202.002"></script>
-<script defer src="pt/numbers.js?v=261202.002"></script>
-<script defer src="pt/greeting.js?v=261202.002"></script>
-<script defer src="pt/sentences.js?v=261202.002"></script>
-<script defer src="pt/desk-sheets.js?v=261202.002"></script>
-<script defer src="core/builder.js?v=261202.002"></script>
-<script defer src="pt/builder.js?v=261202.002"></script>
-<script defer src="pt/reading.js?v=261202.002"></script>
-<script defer src="core/start.js?v=261202.002"></script>
+<script defer src="ui/en.js?v=261208.001"></script>
+<script defer src="pt/text-en.js?v=261208.001"></script>
+<script defer src="core/text.js?v=261208.001"></script>
+<script defer src="pt/app.js?v=261208.001"></script>
+<script defer src="pt/starter.js?v=261208.001"></script>
+<script defer src="core/core.js?v=261208.001"></script>
+<script defer src="core/playthrough.js?v=261208.001"></script>
+<script defer src="core/starter.js?v=261208.001"></script>
+<script defer src="core/questions.js?v=261208.001"></script>
+<script defer src="core/pictures.js?v=261208.001"></script>
+<script defer src="pt/pictures.js?v=261208.001"></script>
+<script defer src="pt/sounds.js?v=261208.001"></script>
+<script defer src="pt/verbs.js?v=261208.001"></script>
+<script defer src="pt/grammar-screen.js?v=261208.001"></script>
+<script defer src="pt/numbers.js?v=261208.001"></script>
+<script defer src="pt/greeting.js?v=261208.001"></script>
+<script defer src="pt/sentences.js?v=261208.001"></script>
+<script defer src="pt/desk-sheets.js?v=261208.001"></script>
+<script defer src="core/builder.js?v=261208.001"></script>
+<script defer src="pt/builder.js?v=261208.001"></script>
+<script defer src="pt/reading.js?v=261208.001"></script>
+<script defer src="core/start.js?v=261208.001"></script>
 </body>
 </html>
