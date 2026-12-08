@@ -12,8 +12,9 @@
 // Matched 8 Dec 2026 from the Japanese words' pictures by meaning, every
 // pair checked by eye, and approved by Andrew as a set ("pretty close").
 // Words that share a picture (andar, caminhar, a pé...) are left as they are
-// for now. Japanese-looking ones (breakfast, lunch, dinner, money, train)
-// are to be replaced by Portuguese pictures - tools/pictures/prompts/portugal.txt.
+// for now. Six Portuguese pictures drawn 8 Dec (prompts/portugal.txt) replaced
+// the Japanese-looking breakfast, lunch, dinner, money (Gemini's euros) and
+// train, and gave a laranja the fruit its own (it had the colour's T-shirt).
 const PT_WORD_PICTURES = {
   // verbs
   "ir": "verbs/go",
@@ -105,13 +106,14 @@ const PT_WORD_PICTURES = {
   "os legumes": "food/vegetables",
   "a fruta": "food/fruit",
   "a maçã": "food/apple",
+  "a laranja": "food/orange",
   "o sal": "food/salt",
   "a pimenta": "food/pepper",
   "o bolo": "food/cake",
   "o gelado": "food/ice-cream",
-  "o pequeno-almoço": "food/breakfast", // a Japanese breakfast
-  "o almoço": "food/lunch", // a bento box
-  "o jantar": "food/dinner", // a Japanese dinner
+  "o pequeno-almoço": "food/cafe-breakfast",
+  "o almoço": "food/lunch-plate",
+  "o jantar": "food/evening-meal",
   // cafe
   "a água": "food/water",
   "o café": "food/coffee",
@@ -130,7 +132,7 @@ const PT_WORD_PICTURES = {
   "a colher": "objects/spoon",
   "sou vegetariano": "life/vegetarian",
   // transport
-  "o comboio": "transport/train", // a Japanese train
+  "o comboio": "transport/european-train",
   "o autocarro": "transport/bus",
   "o metro": "transport/underground-train",
   "o táxi": "transport/taxi",
@@ -163,7 +165,7 @@ const PT_WORD_PICTURES = {
   "a biblioteca": "places/library",
   "a bomba de gasolina": "places/petrol-station",
   // shopping
-  "o dinheiro": "objects/money", // yen notes and coins
+  "o dinheiro": "objects/euros",
   "o cartão": "objects/card",
   "o saco": "objects/plastic-bag",
   "a lembrança": "items/souvenirs",

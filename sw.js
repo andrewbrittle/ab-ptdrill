@@ -13,7 +13,7 @@
 // on activate this deletes every OTHER cache with its own prefix, and apps
 // published under the same github.io address share one cache store - a
 // shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v261208-001';
+const CACHE_VERSION = 'pt-drill-v261208-002';
 
 const PRECACHE_URLS = [
   './',
@@ -107,21 +107,22 @@ const PRECACHE_URLS = [
   './images/food/beer.webp',
   './images/food/black-tea.webp',
   './images/food/bread.webp',
-  './images/food/breakfast.webp',
+  './images/food/cafe-breakfast.webp',
   './images/food/cake.webp',
   './images/food/chicken.webp',
   './images/food/coffee.webp',
-  './images/food/dinner.webp',
   './images/food/egg.webp',
+  './images/food/evening-meal.webp',
   './images/food/fish.webp',
   './images/food/french-fries.webp',
   './images/food/fruit.webp',
   './images/food/ice-cream.webp',
   './images/food/juice.webp',
-  './images/food/lunch.webp',
+  './images/food/lunch-plate.webp',
   './images/food/meat.webp',
   './images/food/milk.webp',
   './images/food/octopus.webp',
+  './images/food/orange.webp',
   './images/food/pepper.webp',
   './images/food/pork.webp',
   './images/food/rice.webp',
@@ -170,6 +171,7 @@ const PRECACHE_URLS = [
   './images/objects/coat.webp',
   './images/objects/computer.webp',
   './images/objects/cup.webp',
+  './images/objects/euros.webp',
   './images/objects/fork.webp',
   './images/objects/ice.webp',
   './images/objects/key.webp',
@@ -178,7 +180,6 @@ const PRECACHE_URLS = [
   './images/objects/map.webp',
   './images/objects/medicine.webp',
   './images/objects/mobile-phone.webp',
-  './images/objects/money.webp',
   './images/objects/plastic-bag.webp',
   './images/objects/plate.webp',
   './images/objects/shirt.webp',
@@ -234,10 +235,10 @@ const PRECACHE_URLS = [
   './images/transport/bicycle.webp',
   './images/transport/bus.webp',
   './images/transport/car.webp',
+  './images/transport/european-train.webp',
   './images/transport/plane.webp',
   './images/transport/ship.webp',
   './images/transport/taxi.webp',
-  './images/transport/train.webp',
   './images/transport/underground-train.webp',
   './images/verbs/buy.webp',
   './images/verbs/close-window.webp',
