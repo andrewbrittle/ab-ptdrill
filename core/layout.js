@@ -11,8 +11,7 @@
 // keyboard has no trackpad, so nothing else gives it away - and wide from
 // then on (remembered). A phone on its side stays narrow: only the sentence
 // builder suits it, and it scrolls.
-// The result is a class on <html>, wide-layout. Stage 1 only sets it; the
-// later stages give it styles.
+// The result is a class on <html>, wide-layout; WIDE_CSS below styles it.
 const LAYOUT_KEY = APP.storagePrefix + 'Layout';
 const LAYOUT_KB_KEY = APP.storagePrefix + 'HardwareKeyboard';
 
@@ -74,5 +73,32 @@ document.addEventListener('keydown', e => {
     applyLayout();
   }
 });
+
+// STAGE 2 (11 Dec 2026): the picture drills. Kept here, not in each app's
+// page, so Japanese and Portuguese share them. Every rule hangs off
+// html.wide-layout, so the phone layout is exactly as before.
+// - A picture question (See it, pick the word; See it, say it; Opposites in
+//   pictures - the big picture in #q-char): the picture on the left, at most
+//   400 points (the size the 768-pixel pictures stay sharp at), everything
+//   else on the right.
+// - Hear it, pick the picture: the four pictures in one row.
+const WIDE_CSS = `
+html.wide-layout #screen-drill:has(#q-char .word-pic.big),
+html.wide-layout #screen-drill:has(.pic-options) { max-width: 1000px; }
+html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; align-items: start; }
+html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) > * { grid-column: 2; }
+html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) > #q-char {
+  grid-column: 1; grid-row: 1 / span 30; align-self: center; margin: 0; }
+html.wide-layout #q-char .word-pic.big img { width: min(400px, 38vw); height: min(400px, 38vw); }
+html.wide-layout #screen-drill .options.pic-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.wide-layout #screen-drill .pic-opt .word-pic img { width: min(200px, 19vw); height: min(200px, 19vw); }
+`;
+(function () {
+  const st = document.createElement('style');
+  st.id = 'wide-layout-css';
+  st.textContent = WIDE_CSS;
+  document.head.appendChild(st);
+})();
 
 applyLayout();
