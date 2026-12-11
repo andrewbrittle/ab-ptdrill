@@ -35,6 +35,7 @@ function layoutIsWide() {
 function applyLayout() {
   document.documentElement.classList.toggle('wide-layout', layoutIsWide());
   renderLayoutSetting();
+  if (typeof placeNextButton === 'function') placeNextButton();
 }
 function setLayoutPref(p) {
   try { localStorage.setItem(LAYOUT_KEY, p); } catch (e) { /* storage blocked */ }
@@ -81,7 +82,8 @@ document.addEventListener('keydown', e => {
 //   pictures - the big picture in #q-char): the picture on the left, at most
 //   400 points (the size the 768-pixel pictures stay sharp at), everything
 //   else on the right.
-// - Hear it, pick the picture: the four pictures in one row.
+// - Hear it, pick the picture: the four pictures in one row, shrinking on a
+//   short screen (the iPad mini) so Next stays in view.
 const WIDE_CSS = `
 html.wide-layout #screen-drill:has(#q-char .word-pic.big),
 html.wide-layout #screen-drill:has(.pic-options) { max-width: 1000px; }
@@ -93,7 +95,30 @@ html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) > #q-char {
 html.wide-layout #q-char .word-pic.big img { width: min(400px, 38vw); height: min(400px, 38vw); }
 html.wide-layout #screen-drill .options.pic-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 html.wide-layout #screen-drill .pic-opt .word-pic img { width: min(200px, 19vw); height: min(200px, 19vw); }
+html.wide-layout #screen-drill .pic-opt .word-pic img {
+  width: max(110px, min(200px, 19vw, calc(100dvh - 540px))); height: max(110px, min(200px, 19vw, calc(100dvh - 540px))); }
+html.wide-layout #screen-drill .card > #next-btn { margin-top: 14px; width: 100%; }
 `;
+
+// Next inside the card for a picture question (Andrew, 11 Dec, on the iPad
+// mini: with the picture beside the choices, the only scrolling left was
+// down to Next). It moves into the card - the right-hand column when the
+// picture is on the left - and back below the card for every other drill,
+// and whenever the layout isn't wide. Checked each time a question's
+// choices are drawn.
+function placeNextButton() {
+  const next = document.getElementById('next-btn');
+  const screen = document.getElementById('screen-drill');
+  const card = screen && screen.querySelector('.card');
+  if (!next || !card) return;
+  const inCard = document.documentElement.classList.contains('wide-layout') && !!card.querySelector('#q-char .word-pic.big, .pic-options');
+  if (inCard && next.parentNode !== card) card.appendChild(next);
+  else if (!inCard && next.parentNode === card) screen.appendChild(next);
+}
+(function () {
+  const opts = document.getElementById('q-options');
+  if (opts && window.MutationObserver) new MutationObserver(placeNextButton).observe(opts, { childList: true });
+})();
 (function () {
   const st = document.createElement('style');
   st.id = 'wide-layout-css';
