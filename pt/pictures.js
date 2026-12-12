@@ -369,6 +369,19 @@ const PT_WORD_PICTURES = {
   "o xarope": "objects/cough-syrup",
   "estou constipado": "life/a-cold",
   "a fila": "life/queue",
+  // Shared batch 5, first script (12 Dec 2026): the café and paying, shops.
+  "o vinho tinto": "food/red-wine",
+  "o vinho branco": "food/white-wine",
+  "a água com gás": "food/sparkling-water",
+  "a água sem gás": "food/still-water",
+  "a conta": "items/the-bill",
+  "a gorjeta": "items/tip",
+  "o guardanapo": "objects/napkin",
+  "o empregado / a empregada": "jobs/waiter",
+  "para levar": "items/takeaway",
+  "a bilheteira": "places/ticket-office",
+  "a tabacaria": "places/newsagent",
+  "a papelaria": "places/stationers",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in
