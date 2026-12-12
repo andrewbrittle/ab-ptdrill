@@ -394,6 +394,38 @@ const PT_WORD_PICTURES = {
   "falar": "verbs/speak",
   "esperar": "verbs/wait",
   "subir": "verbs/climb",
+  // Shared batch 5, third script (12 Dec 2026). Wide waits for its redo.
+  "atravessar": "verbs/cross",
+  "procurar": "verbs/look-for",
+  "acordar": "verbs/wake-up",
+  "pedir": "verbs/order",
+  "estreito": "adjectives/narrow",
+  "escuro / escura": "adjectives/dark",
+  "igual": "adjectives/same",
+  "diferente": "adjectives/different",
+  // Portugal batch 2, first script (12 Dec 2026): food and the café.
+  "o presunto": "food/cured-ham",
+  "o bacalhau": "food/salt-cod",
+  "o caldo verde": "food/kale-soup",
+  "o pastel de nata": "food/custard-tart",
+  "a bifana": "food/pork-sandwich",
+  "o prego": "food/steak-sandwich",
+  "a francesinha": "food/francesinha",
+  "a tosta mista": "food/toastie",
+  "a bica": "food/bica",
+  "o galão": "food/galao",
+  "a meia de leite": "food/white-coffee",
+  // Portugal batch 2, second script (12 Dec 2026). Port, vinho verde and the
+  // Consoada wait for redos (too like o vinho, o vinho branco and o Natal).
+  "a imperial": "food/draught-beer",
+  "o fino": "food/draught-beer",
+  "a esplanada": "places/cafe-terrace",
+  "a pastelaria": "places/pastry-shop",
+  "o couvert": "food/couvert",
+  "o São Martinho": "events/sao-martinho",
+  "as castanhas assadas": "food/roast-chestnuts",
+  "os cêntimos": "objects/euro-cents",
+  "a portagem": "places/toll",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in
