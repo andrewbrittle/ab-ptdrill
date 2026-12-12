@@ -160,9 +160,29 @@
 
   .app-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .head-btns { display: flex; gap: 8px; }
+  .grammar-page-head { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 0.9rem; }
+  .grammar-page-head:first-child { margin-top: 0.2rem; }
+  .head-btns .head-pill { height: 30px; padding: 0 10px; font-size: 12px; display: inline-flex; align-items: center; }
+  /* The new navigation (10 Dec 2026; core/nav.js, Portuguese 12 Dec): cards two to a row,
+     quick-drill pills three to a row, all the same width. */
+  .nv-view { display: flex; flex-direction: column; gap: 0.6rem; }
+  .nv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nv-grid .group-card { margin: 0; min-width: 0; }
+  .nv-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  /* Filled like the cards (Andrew, 10 Dec: outlined they read as words on
+     the page, and Pictures looked stray under Random 20). */
+  .nv-pills .level-pill { width: 100%; padding: 10px 4px; background: var(--surface); border-color: var(--border-hover); color: var(--text); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .nv-pills .level-pill.dimmed { opacity: 0.45; }
+  .nv-guides { display: flex; flex-direction: column; gap: 0.6rem; }
+  .nv-guides .group-card { margin: 0; }
+  .nv-switches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nv-switch-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
+  /* English words, so the app's own font, not the Japanese one the pills use
+     (Andrew, 10 Dec: the pills' text felt strange beside the cards). */
+  .nv-switches .level-pill { padding: 6px 12px; font-size: 13px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .nv-switch-label { font-weight: 600; }
   .nav-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
   .nav-row .nav-pills { flex-shrink: 1; min-width: 0; }
-  @media (max-width: 380px) { header { padding-left: 12px !important; padding-right: 12px !important; } .nav-pills { gap: 4px; } .nav-pill { padding: 5px 8px; } }
 
   .settings-btn {
     flex-shrink: 0;
@@ -224,6 +244,10 @@
     transition: all 0.15s; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     white-space: nowrap;
   }
+  /* Five tabs since 12 Dec 2026 (Sons): a little tighter on phones so Sons
+     isn't cut off at the edge. */
+  @media (max-width: 440px) { .nav-pills { gap: 4px; } .nav-pill { padding: 5px 8px; font-size: 12px; } }
+  @media (max-width: 380px) { header { padding-left: 12px !important; padding-right: 12px !important; } .nav-pills { gap: 3px; } .nav-pill { padding: 5px 6px; font-size: 11.5px; } }
   .nav-pill:hover { border-color: var(--border-hover); color: var(--text); }
   .nav-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
   /* Was hardcoded #fff from back when the app was dark-only - white text on
@@ -1051,6 +1075,9 @@
   <div class="app-heading-row">
     <div class="app-heading"><span class="app-heading-tap" onclick="showGreeting()">Português</span> <span>drill</span></div>
     <div class="head-btns">
+      <!-- Lists (12 Dec 2026, the navigation): the hand-picked sets, kept
+           apart from the tabs, as Japanese's Lists. -->
+      <button class="nav-pill head-pill" id="nav-lists" onclick="showScreen('lists')" lang="pt-PT">Listas</button>
       <!-- Global sound switch (2026-10-02) - off = the app makes no sound at
            all (see soundAllowed), so it never cuts into music. -->
       <button class="settings-btn" id="sound-btn" onclick="toggleSoundOn()" data-t-attr="title:page.sound-on,aria-label:page.sound-on"></button>
@@ -1059,10 +1086,14 @@
   </div>
   <div class="nav-row">
     <div class="nav-pills">
-      <button class="nav-pill active" id="nav-match" onclick="tryResumeMatch()" lang="pt-PT">Palavras</button>
+      <!-- Five tabs by what you practise (12 Dec 2026, the navigation, as
+           Japanese's - see the drill map). Verbs moved to Gramática; the
+           Sounds alike drill has a tab of its own. -->
+      <button class="nav-pill active" id="nav-match" onclick="showWordsHome()" lang="pt-PT">Palavras</button>
       <button class="nav-pill" id="nav-build" onclick="showBuildPage()" lang="pt-PT">Frases</button>
       <button class="nav-pill" id="nav-numbers" onclick="showNumbersScreen()" lang="pt-PT">Números</button>
-      <button class="nav-pill" id="nav-grammar" onclick="showGrammarScreen()" lang="pt-PT">Gramática</button>
+      <button class="nav-pill" id="nav-grammar" onclick="showGrammarHome()" lang="pt-PT">Gramática</button>
+      <button class="nav-pill" id="nav-sounds" onclick="showScreen('sounds')" lang="pt-PT">Sons</button>
     </div>
   </div>
 </header>
@@ -1130,7 +1161,7 @@
 
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261211.008</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261212.004</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -1333,7 +1364,85 @@
     </div>
   </div>
   <!-- Match settings screen -->
-  <div class="screen visible" id="screen-match-settings">
+  <!-- THE NAVIGATION (12 Dec 2026, core/nav.js - as Japanese's): Palavras's
+       home (search, quick drills, the word groups under eight headings), a
+       heading's groups, Pictures, Lists, Gramática's home and Sons. The old
+       word page below is kept for what the core still uses of it (its search
+       box, its word list) but nothing links to it. -->
+  <div class="screen visible" id="screen-words-home">
+    <div class="settings-title" data-t="page.vocab"></div>
+    <div class="level-filter-row">
+      <div class="vocab-search-pill">
+        <input type="text" id="nv-search-input" class="vocab-search-input" onkeydown="if (event.key === 'Enter') nvSearch()" data-t-attr="placeholder:page.search-portuguese-or-english">
+      </div>
+      <button class="vocab-search-btn" onclick="nvSearch()" data-t-attr="title:page.search,aria-label:page.search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </button>
+    </div>
+    <div class="vocab-search-message" id="nv-search-message" style="display:none;"></div>
+    <div id="nv-words-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-words-section">
+    <div class="settings-title" id="nv-section-title"></div>
+    <div id="nv-section-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-pictures">
+    <div class="settings-title" data-t="page.pictures"></div>
+    <div id="match-pictures-view" style="display:flex;">
+      <div class="random-choice-desc pictures-intro" data-t="page.pictures-intro"></div>
+      <!-- Which words (5 Dec 2026, Andrew: "I can focus on my specific weaknesses"):
+           All, or one kind - applies to whichever drill is tapped. -->
+      <div class="level-filter-row latest-range-row" id="pic-scope-row">
+        <button class="level-pill" data-pic-scope="all" onclick="setPicPillScope('all')" data-t="page.pic-scope-all"></button>
+        <button class="level-pill" data-pic-scope="verbs" onclick="setPicPillScope('verbs')" data-t="page.pic-scope-verbs"></button>
+        <button class="level-pill" data-pic-scope="adjectives" onclick="setPicPillScope('adjectives')" data-t="page.pic-scope-adjectives"></button>
+        <button class="level-pill" data-pic-scope="things" onclick="setPicPillScope('things')" data-t="page.pic-scope-things"></button>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="pics" onclick="nvGo(() => startPicturePill(\'pics\'))" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.see-it-say-it"></div>
+          <div class="random-choice-desc" data-t="page.see-it-say-it-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-pics-swatch"></div>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="picpick" onclick="nvGo(() => startPicturePill(\'picpick\'))" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.hear-it-pick"></div>
+          <div class="random-choice-desc" data-t="page.hear-it-pick-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-picpick-swatch"></div>
+      </div>
+      <div class="group-card cat-tile" data-pic-key="picword" onclick="nvGo(() => startPicturePill(\'picword\'))" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.see-it-pick"></div>
+          <div class="random-choice-desc" data-t="page.see-it-pick-desc"></div>
+        </div>
+        <div class="cat-bar" id="random-picword-swatch"></div>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="screen-lists">
+    <div class="settings-title" data-t="nv.lists"></div>
+    <div id="nv-lists-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-grammar-home">
+    <div class="settings-title" data-t="page.grammar"></div>
+    <div id="nv-grammar-view" class="nv-view"></div>
+  </div>
+  <div class="screen" id="screen-sounds">
+    <div class="settings-title" data-t="page.sounds-alike"></div>
+    <div class="nv-view">
+      <div class="group-card cat-tile" onclick="nvGo(startSoundDrill)" style="cursor:pointer;">
+        <div class="cat-tile-top cat-tile-top-stack">
+          <div class="group-name" data-t="page.sounds-alike"></div>
+          <div class="random-choice-desc" data-t="nv.soundsDesc"></div>
+        </div>
+        <div class="cat-bar" id="sounds-tab-swatch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-match-settings">
     <div class="settings-title" data-t="page.vocab"></div>
     <div class="settings-sub" data-t="page.pick-a-word-set-or-tap"></div>
 
@@ -1342,8 +1451,6 @@
     <div class="level-filter-row" id="vocab-level-filter-row">
       <button class="level-pill active" id="level-pill-theme" onclick="setMatchLevel('theme')" data-t="page.groups"></button>
       <button class="level-pill level-pill-icon" id="level-pill-random" onclick="setMatchLevel('random')" data-t-attr="title:page.random-drills,aria-label:page.random-drills" ><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"></rect><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"></circle></svg></button>
-      <!-- Pictures (5 Dec 2026): every picture drill, off the dice page. -->
-      <button class="level-pill level-pill-icon" id="level-pill-pictures" onclick="setMatchLevel('pictures')" data-t-attr="title:page.pictures,aria-label:page.pictures"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button>
       <!-- Topic pills (Basics / Travel / Life) are added here from vocab.js's
            PT_DRILL_SECTIONS - see renderSectionPills. -->
     </div>
@@ -1371,43 +1478,7 @@
       <div id="match-category-list"></div>
     </div>
 
-    <!-- PICTURES PILL (5 Dec 2026, Andrew: "19 on the dice page is too many").
-         The picture drills, moved off the dice page: each tile starts its
-         drill straight away (none of them use the dice page's switches).
-         A stop-gap before the full reorganisation after L4 (see the drill
-         map). Shown by setMatchLevel through APP.matchViews. -->
-    <div id="match-pictures-view" style="display:none;">
-      <div class="random-choice-desc pictures-intro" data-t="page.pictures-intro"></div>
-      <!-- Which words (5 Dec 2026, Andrew: "I can focus on my specific weaknesses"):
-           All, or one kind - applies to whichever drill is tapped. -->
-      <div class="level-filter-row latest-range-row" id="pic-scope-row">
-        <button class="level-pill" data-pic-scope="all" onclick="setPicPillScope('all')" data-t="page.pic-scope-all"></button>
-        <button class="level-pill" data-pic-scope="verbs" onclick="setPicPillScope('verbs')" data-t="page.pic-scope-verbs"></button>
-        <button class="level-pill" data-pic-scope="adjectives" onclick="setPicPillScope('adjectives')" data-t="page.pic-scope-adjectives"></button>
-        <button class="level-pill" data-pic-scope="things" onclick="setPicPillScope('things')" data-t="page.pic-scope-things"></button>
-      </div>
-      <div class="group-card cat-tile" data-pic-key="pics" onclick="startPicturePill('pics')" style="cursor:pointer;">
-        <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name" data-t="page.see-it-say-it"></div>
-          <div class="random-choice-desc" data-t="page.see-it-say-it-desc"></div>
-        </div>
-        <div class="cat-bar" id="random-pics-swatch"></div>
-      </div>
-      <div class="group-card cat-tile" data-pic-key="picpick" onclick="startPicturePill('picpick')" style="cursor:pointer;">
-        <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name" data-t="page.hear-it-pick"></div>
-          <div class="random-choice-desc" data-t="page.hear-it-pick-desc"></div>
-        </div>
-        <div class="cat-bar" id="random-picpick-swatch"></div>
-      </div>
-      <div class="group-card cat-tile" data-pic-key="picword" onclick="startPicturePill('picword')" style="cursor:pointer;">
-        <div class="cat-tile-top cat-tile-top-stack">
-          <div class="group-name" data-t="page.see-it-pick"></div>
-          <div class="random-choice-desc" data-t="page.see-it-pick-desc"></div>
-        </div>
-        <div class="cat-bar" id="random-picword-swatch"></div>
-      </div>
-    </div>
+
 
     <div id="match-random-view" style="display:none;">
       <div class="group-card cat-tile" data-random-key="all" onclick="selectRandomChoice('all')" style="cursor:pointer;">
@@ -1474,10 +1545,9 @@
 
   <!-- Verbs screen (2026-10-11) - see VERBS & GRAMMAR in the script. -->
   <div class="screen" id="screen-verbs">
-    <!-- Verbs live under Palavras now (2026-10-24): same title and pill row
-         as the word lists, with Verbs lit. See renderSectionPills. -->
-    <div class="settings-title" data-t="page.vocab"></div>
-    <div class="level-filter-row" id="verbs-level-row"></div>
+    <!-- Verbs live under Gramática since 12 Dec 2026 (the navigation); from
+         2026-10-24 they were a pill on the word page. -->
+    <div class="settings-title" data-t="verbs.title"></div>
     <div class="settings-sub" id="verb-selection-sub" data-t="page.tap-verbs-to-pick-them-then"></div>
     <div class="level-filter-row verb-tense-row" id="verb-tense-row"></div>
     <!-- Confidence across every verb form in the chosen tenses (2026-10-16). -->
@@ -1737,42 +1807,45 @@
      publish.sh fills in the version in each ?v= from pt/VERSION (30 Nov 2026).
      (Every script tag below has one - vocab.js, grammar.js, lang/pt.js,
      and each file in core/ and pt/.) -->
-<script src="vocab.js?v=261211.008"></script>
+<script src="vocab.js?v=261212.004"></script>
+<!-- The word groups for the navigation (12 Dec 2026). -->
+<script src="pt/groups.js?v=261212.004"></script>
 <!-- Verbs, contractions and grammar notes (2026-10-11). -->
-<script src="grammar.js?v=261211.008"></script>
+<script src="grammar.js?v=261212.004"></script>
 <!-- The language module (2026-11-06): Portuguese rules - numbers and times so
      far - as a JavaScript module, handed to the app as window.LANG. Module
      scripts and "defer" scripts run in page order once the page has loaded,
      so this always runs before app.js below. -->
 <script type="module">
-import pt from './lang/pt.js?v=261211.008';
+import pt from './lang/pt.js?v=261212.004';
 window.LANG = pt;
 </script>
 <!-- The app (2026-11-07: split into the shared core and the Portuguese
      features). "defer" scripts run in this order once the page has loaded;
      core/start.js goes last because it starts the app. -->
-<script defer src="ui/en.js?v=261211.008"></script>
-<script defer src="pt/text-en.js?v=261211.008"></script>
-<script defer src="core/text.js?v=261211.008"></script>
-<script defer src="pt/app.js?v=261211.008"></script>
-<script defer src="pt/starter.js?v=261211.008"></script>
-<script defer src="core/core.js?v=261211.008"></script>
-<script defer src="core/layout.js?v=261211.008"></script>
-<script defer src="core/playthrough.js?v=261211.008"></script>
-<script defer src="core/starter.js?v=261211.008"></script>
-<script defer src="core/questions.js?v=261211.008"></script>
-<script defer src="core/pictures.js?v=261211.008"></script>
-<script defer src="pt/pictures.js?v=261211.008"></script>
-<script defer src="pt/sounds.js?v=261211.008"></script>
-<script defer src="pt/verbs.js?v=261211.008"></script>
-<script defer src="pt/grammar-screen.js?v=261211.008"></script>
-<script defer src="pt/numbers.js?v=261211.008"></script>
-<script defer src="pt/greeting.js?v=261211.008"></script>
-<script defer src="pt/sentences.js?v=261211.008"></script>
-<script defer src="pt/desk-sheets.js?v=261211.008"></script>
-<script defer src="core/builder.js?v=261211.008"></script>
-<script defer src="pt/builder.js?v=261211.008"></script>
-<script defer src="pt/reading.js?v=261211.008"></script>
-<script defer src="core/start.js?v=261211.008"></script>
+<script defer src="ui/en.js?v=261212.004"></script>
+<script defer src="pt/text-en.js?v=261212.004"></script>
+<script defer src="core/text.js?v=261212.004"></script>
+<script defer src="pt/app.js?v=261212.004"></script>
+<script defer src="pt/starter.js?v=261212.004"></script>
+<script defer src="core/core.js?v=261212.004"></script>
+<script defer src="core/layout.js?v=261212.004"></script>
+<script defer src="core/playthrough.js?v=261212.004"></script>
+<script defer src="core/starter.js?v=261212.004"></script>
+<script defer src="core/questions.js?v=261212.004"></script>
+<script defer src="core/pictures.js?v=261212.004"></script>
+<script defer src="pt/pictures.js?v=261212.004"></script>
+<script defer src="pt/sounds.js?v=261212.004"></script>
+<script defer src="pt/verbs.js?v=261212.004"></script>
+<script defer src="pt/grammar-screen.js?v=261212.004"></script>
+<script defer src="pt/numbers.js?v=261212.004"></script>
+<script defer src="pt/greeting.js?v=261212.004"></script>
+<script defer src="pt/sentences.js?v=261212.004"></script>
+<script defer src="pt/desk-sheets.js?v=261212.004"></script>
+<script defer src="core/builder.js?v=261212.004"></script>
+<script defer src="pt/builder.js?v=261212.004"></script>
+<script defer src="pt/reading.js?v=261212.004"></script>
+<script defer src="core/nav.js?v=261212.004"></script>
+<script defer src="core/start.js?v=261212.004"></script>
 </body>
 </html>

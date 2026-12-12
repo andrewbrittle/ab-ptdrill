@@ -12,6 +12,11 @@ Object.assign(window.UI_TEXT, {
 
   // ---------- Portuguese: Sounds alike ----------
   "sounds.title": "Sounds alike",
+  // The navigation (12 Dec 2026, core/nav.js).
+  "nv.verbsSub": "Conjugation, tense by tense",
+  "nv.ptGrammarNotes": "Contractions and notes",
+  "nv.ptGrammarNotesSub": "no, na, do, ao… plus the rules and tables",
+  "nv.soundsDesc": "Hear a word, pick which of two it was: avó or avô, pão or pau, caro or carro. With sound off, read the English and pick the spelling.",
   "sounds.whichMeans": "Which one means this?",
 
   // ---------- Portuguese: verbs and contractions ----------

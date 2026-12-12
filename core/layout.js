@@ -78,40 +78,53 @@ document.addEventListener('keydown', e => {
 // STAGE 2 (11 Dec 2026): the picture drills. Kept here, not in each app's
 // page, so Japanese and Portuguese share them. Every rule hangs off
 // html.wide-layout, so the phone layout is exactly as before.
-// - A picture question (See it, pick the word; See it, say it; Opposites in
-//   pictures - the big picture in #q-char): the picture on the left, at most
-//   400 points (the size the 768-pixel pictures stay sharp at), everything
-//   else on the right.
+// - Every drill card (stage 3, 12 Dec - Andrew: after the picture drills
+//   the others felt strangely long on the laptop): the question (#q-char) on
+//   the left, everything else - prompt, choices, the typing box, a
+//   flashcard's back and its ratings, feedback, Next - on the right. A
+//   picture question's left column fits its picture, at most 400 points
+//   (the size the 768-pixel pictures stay sharp at); text questions split
+//   the card in half.
 // - Hear it, pick the picture: the four pictures in one row, shrinking on a
 //   short screen (the iPad mini) so Next stays in view.
+// - The menu pages (stage 4, 12 Dec): wider, with more tiles per row - the
+//   groups and Grammar four across, the quick drills four across, the study
+//   guides two, a level's word lists and the Pictures page three.
 const WIDE_CSS = `
-html.wide-layout #screen-drill:has(#q-char .word-pic.big),
-html.wide-layout #screen-drill:has(.pic-options) { max-width: 1000px; }
-html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; align-items: start; }
-html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) > * { grid-column: 2; }
-html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) > #q-char {
+html.wide-layout #screen-drill { max-width: 1000px; }
+html.wide-layout #screen-drill .card:not(:has(.pic-options)) {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+html.wide-layout #screen-drill .card:has(#q-char .word-pic.big) { grid-template-columns: auto minmax(0, 1fr); }
+html.wide-layout #screen-drill .card:not(:has(.pic-options)) > * { grid-column: 2; }
+html.wide-layout #screen-drill .card:not(:has(.pic-options)) > #q-char {
   grid-column: 1; grid-row: 1 / span 30; align-self: center; margin: 0; }
 html.wide-layout #q-char .word-pic.big img { width: min(400px, 38vw); height: min(400px, 38vw); }
 html.wide-layout #screen-drill .options.pic-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-html.wide-layout #screen-drill .pic-opt .word-pic img { width: min(200px, 19vw); height: min(200px, 19vw); }
 html.wide-layout #screen-drill .pic-opt .word-pic img {
   width: max(110px, min(200px, 19vw, calc(100dvh - 540px))); height: max(110px, min(200px, 19vw, calc(100dvh - 540px))); }
 html.wide-layout #screen-drill .card > #next-btn { margin-top: 14px; width: 100%; }
+html.wide-layout :is(#screen-words-home, #screen-words-section, #screen-pictures, #screen-grammar-home,
+  #screen-grammar-practice, #screen-course, #screen-lists, #screen-word-list, #screen-match-settings) { max-width: 960px; }
+html.wide-layout .nv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.wide-layout .nv-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.wide-layout .nv-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-view):not([style*="none"]) {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-view) > * { margin: 0; min-width: 0; }
+html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-view) > :not(.cat-tile) { grid-column: 1 / -1; }
 `;
 
-// Next inside the card for a picture question (Andrew, 11 Dec, on the iPad
-// mini: with the picture beside the choices, the only scrolling left was
-// down to Next). It moves into the card - the right-hand column when the
-// picture is on the left - and back below the card for every other drill,
-// and whenever the layout isn't wide. Checked each time a question's
-// choices are drawn.
+// Next inside the card in the wide layout (Andrew, 11 Dec, on the iPad
+// mini: with the question beside the choices, the only scrolling left was
+// down to Next). It moves into the card - the right-hand column, or the
+// bottom of Hear it, pick the picture - and back below the card whenever
+// the layout isn't wide. Checked each time a question's choices are drawn.
 function placeNextButton() {
   const next = document.getElementById('next-btn');
   const screen = document.getElementById('screen-drill');
   const card = screen && screen.querySelector('.card');
   if (!next || !card) return;
-  const inCard = document.documentElement.classList.contains('wide-layout') && !!card.querySelector('#q-char .word-pic.big, .pic-options');
+  const inCard = document.documentElement.classList.contains('wide-layout');
   if (inCard && next.parentNode !== card) card.appendChild(next);
   else if (!inCard && next.parentNode === card) screen.appendChild(next);
 }

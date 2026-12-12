@@ -10,16 +10,13 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-12-11e',
+  latestChangelog: '2026-12-12d',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
   vocabTabLabel: 'Palavras',
-  vocabPills: [
-    // Verbs (2026-10-24): a pill in the word-list row rather than a tab of
-    // its own. Its screen has its own copy of the row, with Verbs lit.
-    { label: tx('verbs.title'), screen: 'verbs', open: () => showVerbsScreen(), rowId: 'verbs-level-row' },
-  ],
+  // (Verbs was one, 24 Oct to 12 Dec 2026; now it's under Gramática.)
+  vocabPills: [],
 
   // The app's own screens, beyond the core's (word lists, drill, results,
   // settings). root: a tab's main page (Back history starts again there).
@@ -28,10 +25,18 @@ window.APP = {
   // screen's title). vocabRoot: the word-list tab returns here if it was
   // the last one open. onShow: redraw when the screen is shown.
   screens: {
-    verbs: { root: true, label: tx('verbs.title'), pill: 'nav-match', vocabRoot: true, open: () => showVerbsScreen(), onShow: () => { buildVerbTileGrid(); syncVerbControls(); } },
+    // The navigation (12 Dec 2026, core/nav.js - as Japanese's): five tabs,
+    // Lists top right. Verbs moved under Gramática; Sounds alike has a tab.
+    'words-home': { root: true, pill: 'nav-match', onShow: () => nvRenderWordsHome() },
+    'words-section': { home: 'words-home', pill: 'nav-match', onShow: () => nvRenderSection() },
+    pictures: { home: 'words-home', pill: 'nav-match', onShow: () => { refreshRandomView(); refreshPicPillScope(); } },
+    lists: { root: true, pill: 'nav-lists', onShow: () => nvRenderLists() },
+    'grammar-home': { root: true, pill: 'nav-grammar', onShow: () => nvRenderGrammarHome() },
+    sounds: { root: true, pill: 'nav-sounds', onShow: () => setupCatBar(document.getElementById('sounds-tab-swatch'), getCategoryBandCounts(soundScoreItems())) },
+    verbs: { home: 'grammar-home', label: tx('verbs.title'), pill: 'nav-grammar', open: () => showVerbsScreen(), onShow: () => { buildVerbTileGrid(); syncVerbControls(); } },
     build: { root: true, pill: 'nav-build', onShow: () => sbRefreshPanels() },
     numbers: { root: true, pill: 'nav-numbers', onShow: () => syncNumbersControls() },
-    grammar: { root: true, pill: 'nav-grammar', onShow: () => setupCatBar(document.getElementById('contraction-swatch'), getCategoryBandCounts(GRAMMAR.contractions.map(contractionItem))) },
+    grammar: { home: 'grammar-home', pill: 'nav-grammar', onShow: () => setupCatBar(document.getElementById('contraction-swatch'), getCategoryBandCounts(GRAMMAR.contractions.map(contractionItem))) },
     'grammar-note': { home: 'grammar', pill: () => grammarNoteBack === 'verbs' ? 'nav-match' : 'nav-grammar' },
     'desk-sheets': { home: 'build', pill: 'nav-build' },
     sb: { home: 'build', pill: 'nav-build' },
@@ -69,7 +74,23 @@ window.APP = {
     scopeKey: 'ptPicScope',
   },
   // The Pictures pill: the picture drills in a view of their own.
-  matchViews: { pictures: { view: 'match-pictures-view', pill: 'level-pill-pictures', onShow: () => { refreshRandomView(); refreshPicPillScope(); } } },
+  // The navigation (core/nav.js, 12 Dec 2026): what goes where. No Course:
+  // Portuguese isn't a course. Lists are the hand-picked sets.
+  nav: {
+    sections: () => window.PT_NAV_SECTIONS,
+    grammarHome: [
+      { label: () => tx('verbs.title'), sub: () => tx('nv.verbsSub'), open: () => showVerbsScreen() },
+      { label: () => tx('nv.ptGrammarNotes'), sub: () => tx('nv.ptGrammarNotesSub'), items: () => GRAMMAR.contractions.map(contractionItem), open: () => showGrammarScreen() },
+    ],
+    lists: () => ['theme-trip-essentials', 'theme-starter-set', 'theme-same-word', 'theme-portugal-brazil'].filter(k => THEMES[k]).map(k => ({
+      label: THEMES[k].label, sub: THEMES[k].note || '', items: getThemePool(k), open: () => showVocabTileSelection(k),
+    })),
+  },
+  // Palavras always opens its home, and anything that still sends you to the
+  // old word page lands there instead (as Japanese's).
+  onShowScreen: id => nvOnShowScreen(id),
+  // Pictures has its own page since 12 Dec 2026 (screens: pictures).
+  matchViews: {},
 
   // A note shown once a word is answered: an adjective's forms (16 Nov 2026).
   wordNote: item => ptAdjFormsNote(item),
