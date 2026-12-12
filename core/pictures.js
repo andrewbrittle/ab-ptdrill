@@ -69,6 +69,35 @@ function pictureCardItems(scope) {
 // choices, nor in one drill (5 Dec 2026 - Andrew got green tea, house, green
 // tea).
 function picGroup(i) { const map = PIC().map ? PIC().map() : {}; return String(map[i.jp + '|' + i.en] || map[i.jp]); }
+// LOOK-ALIKES (option 3, 12 Dec 2026, Andrew): pictures close enough to be
+// mistaken for each other never meet in one question - a bed is never a
+// wrong answer to bedroom, nor a bica to coffee. Shared picture names, so
+// one list serves every language; a picture can be in one set only.
+const PIC_LOOKALIKES = [
+  ['items/bed', 'places/bedroom', 'objects/bed-sheet', 'items/pillow'],
+  ['food/wine', 'food/red-wine', 'food/white-wine', 'food/port', 'food/vinho-verde', 'objects/wine-glass', 'places/wine-shop'],
+  ['food/beer', 'food/draught-beer', 'places/pub', 'places/bar'],
+  ['food/coffee', 'food/bica', 'food/galao', 'food/white-coffee', 'food/iced-coffee', 'places/cafe', 'places/coffee-shop', 'places/cafe-terrace', 'food/cafe-breakfast'],
+  ['food/water', 'food/still-water', 'food/sparkling-water', 'objects/plastic-bottle', 'objects/glass-bottle'],
+  ['food/fish', 'food/salt-cod', 'food/sardines', 'places/fishmongers'],
+  ['food/ham', 'food/cured-ham', 'food/ham-sandwich', 'food/toastie', 'food/sandwich', 'food/pork-sandwich', 'food/steak-sandwich', 'food/egg-sandwich', 'food/tuna-sandwich'],
+  ['items/the-bill', 'items/tip', 'items/receipt', 'items/change'],
+  ['objects/money', 'objects/euros', 'objects/euro-cents', 'objects/wallet', 'life/salary'],
+  ['events/christmas', 'events/christmas-eve-dinner', 'events/christmas-market', 'events/christmas-lights'],
+  ['objects/plug', 'objects/socket', 'objects/adapter', 'objects/charger', 'objects/battery'],
+  ['verbs/get-up', 'verbs/wake-up'],
+  ['verbs/enter', 'verbs/open', 'objects/door', 'places/entrance'],
+  ['verbs/buy', 'verbs/pay', 'verbs/sell', 'hobbies/shopping', 'places/checkout'],
+  ['places/stairs', 'verbs/climb', 'verbs/come-down', 'places/escalator', 'places/lift'],
+  ['objects/pills', 'objects/medicine', 'objects/cough-syrup', 'items/prescription', 'places/pharmacy'],
+  ['places/bakery', 'places/pastry-shop', 'food/cake', 'food/custard-tart'],
+  ['places/kiosk', 'places/newsagent', 'objects/newspaper', 'objects/magazine'],
+  ['items/ticket', 'items/train-ticket', 'items/boarding-pass', 'places/ticket-office', 'places/ticket-machines'],
+  ['places/butchers', 'food/meat', 'food/beef', 'food/pork', 'food/steak'],
+  ['food/soup', 'food/kale-soup'],
+];
+const picLookIndex = (() => { const m = {}; PIC_LOOKALIKES.forEach((set, n) => set.forEach(p => { m[p] = n; })); return m; })();
+function picLook(i) { const g = picGroup(i); return g in picLookIndex ? 'look' + picLookIndex[g] : 'pic:' + g; }
 function pickPictureDeck(items, keyOf) {
   // Weighted order (as weightedSampleWithoutReplacement), then the first 20
   // with a picture not yet used.
@@ -108,14 +137,14 @@ function pictureCardScoreItems(scope = 'all') {
 // word, like its other drills. Type 'picpick'.
 const picKey = i => i.jp + '|' + i.en;
 function buildPicPickQuestion(item, pool) {
-  const others = pool.filter(i => i.jp !== item.jp && picGroup(i) !== picGroup(item));
+  const others = pool.filter(i => i.jp !== item.jp && picLook(i) !== picLook(item));
   const opp = item.opp ? others.find(i => i.jp === item.opp) : null;
   const wrong = [];
   if (opp && Math.random() < 0.6) wrong.push(opp);
   // Same kind as the answer (verb, adjective or thing) first, so the odd
   // one out never gives it away; other kinds only if a group runs short.
   const same = others.filter(i => pictureKind(i) === pictureKind(item)), rest = others.filter(i => pictureKind(i) !== pictureKind(item));
-  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picGroup(w) === picGroup(i))) wrong.push(i); });
+  shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picLook(w) === picLook(i))) wrong.push(i); });
   const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
     options: choices, groupKey: 'pictures', scoreKey: picKey(item), picKind: pictureKind(item) };

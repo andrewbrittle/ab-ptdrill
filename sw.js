@@ -13,7 +13,7 @@
 // on activate this deletes every OTHER cache with its own prefix, and apps
 // published under the same github.io address share one cache store - a
 // shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v261212-011';
+const CACHE_VERSION = 'pt-drill-v261212-013';
 
 const PRECACHE_URLS = [
   './',
@@ -144,6 +144,18 @@ const PRECACHE_URLS = [
   './images/events/easter.webp',
   './images/events/fireworks.webp',
   './images/events/sao-martinho.webp',
+  './images/family/my-brothers.webp',
+  './images/family/my-cousin.webp',
+  './images/family/my-daughter.webp',
+  './images/family/my-father.webp',
+  './images/family/my-grandfather.webp',
+  './images/family/my-grandmother.webp',
+  './images/family/my-husband.webp',
+  './images/family/my-mother.webp',
+  './images/family/my-parents.webp',
+  './images/family/my-sisters.webp',
+  './images/family/my-son.webp',
+  './images/family/my-uncle-aunt.webp',
   './images/food/apple.webp',
   './images/food/beef.webp',
   './images/food/beer.webp',

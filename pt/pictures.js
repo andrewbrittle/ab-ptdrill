@@ -437,6 +437,20 @@ const PT_WORD_PICTURES = {
   "a Consoada": "events/christmas-eve-dinner",
   "descer": "verbs/come-down",
   "o adaptador": "objects/adapter",
+  // The family tree, drawn in code (12 Dec 2026, tools/pictures/family.py):
+  // me in gold, the word's people in colour.
+  "o pai": "family/my-father",
+  "a mãe": "family/my-mother",
+  "os pais": "family/my-parents",
+  "o filho": "family/my-son",
+  "a filha": "family/my-daughter",
+  "o irmão": "family/my-brothers",
+  "a irmã": "family/my-sisters",
+  "o avô": "family/my-grandfather",
+  "a avó": "family/my-grandmother",
+  "o marido": "family/my-husband",
+  "o tio / a tia": "family/my-uncle-aunt",
+  "o primo / a prima": "family/my-cousin",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in
