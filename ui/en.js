@@ -374,6 +374,10 @@ window.UI_TEXT = {
   "nv.thisLevel": "All L4 words",
   "nv.earlier": "Earlier levels",
   "nv.guides": "Study guides",
+  // The picture drills' badge: Pictures · verb (12 Dec 2026).
+  "pics.kind.verb": "verb",
+  "pics.kind.adj": "adjective",
+  "pics.kind.thing": "noun",
   // The wide layout switch (core/layout.js, 11 Dec 2026)
   "layout.title": "Layout",
   "layout.auto": "Automatic",

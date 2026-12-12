@@ -207,6 +207,11 @@ function renderQuestion() {
     if (contextCard && !type.keepsContext) contextCard.style.display = 'none';
   }
   if (type.badgeClass) badge.className = 'type-badge type-' + (typeof type.badgeClass === 'function' ? type.badgeClass(q) : type.badgeClass);
+  // Picture drills say what kind of word the picture is (12 Dec 2026, Andrew:
+  // a man going up steps could be "steps" - "verb" settles it). Gives nothing
+  // away: the choices in Hear it, pick and See it, pick are all one kind.
+  // A language can name the kind more closely (Japanese: な-adjective).
+  if (q.picKind) badge.textContent = tx('page.pictures') + ' · ' + ((APP.picKindLabel && APP.picKindLabel(q, badge.textContent)) || tx('pics.kind.' + q.picKind));
   // Anything an app shows with every question (Japanese: "also written",
   // the romaji button, the counter-quiz reminder) - APP.beforeQuestion.
   if (APP.beforeQuestion) APP.beforeQuestion(q, { charDisplay, container, promptEl, mode });

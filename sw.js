@@ -13,7 +13,7 @@
 // on activate this deletes every OTHER cache with its own prefix, and apps
 // published under the same github.io address share one cache store - a
 // shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v261212-005';
+const CACHE_VERSION = 'pt-drill-v261212-006';
 
 const PRECACHE_URLS = [
   './',
@@ -125,12 +125,15 @@ const PRECACHE_URLS = [
   './images/body/leg.webp',
   './images/body/mouth.webp',
   './images/body/nose.webp',
+  './images/body/stomach.webp',
   './images/body/throat.webp',
   './images/body/tongue.webp',
   './images/body/tooth.webp',
   './images/body/tummy.webp',
   './images/events/birthday.webp',
   './images/events/christmas.webp',
+  './images/events/christmas-lights.webp',
+  './images/events/christmas-market.webp',
   './images/events/easter.webp',
   './images/events/fireworks.webp',
   './images/food/apple.webp',
@@ -264,6 +267,7 @@ const PRECACHE_URLS = [
   './images/objects/mobile-phone.webp',
   './images/objects/napkin.webp',
   './images/objects/pills.webp',
+  './images/objects/plaster.webp',
   './images/objects/plastic-bag.webp',
   './images/objects/plate.webp',
   './images/objects/plug.webp',
@@ -272,6 +276,7 @@ const PRECACHE_URLS = [
   './images/objects/shoes.webp',
   './images/objects/socket.webp',
   './images/objects/spoon.webp',
+  './images/objects/suncream.webp',
   './images/objects/sunglasses.webp',
   './images/objects/table.webp',
   './images/objects/television.webp',
@@ -360,6 +365,7 @@ const PRECACHE_URLS = [
   './images/transport/tram.webp',
   './images/transport/underground-train.webp',
   './images/verbs/buy.webp',
+  './images/verbs/climb.webp',
   './images/verbs/close-window.webp',
   './images/verbs/come.webp',
   './images/verbs/drink.webp',
@@ -376,13 +382,17 @@ const PRECACHE_URLS = [
   './images/verbs/listen.webp',
   './images/verbs/live.webp',
   './images/verbs/meet.webp',
+  './images/verbs/open.webp',
+  './images/verbs/pay.webp',
   './images/verbs/read.webp',
   './images/verbs/receive.webp',
   './images/verbs/sleep.webp',
+  './images/verbs/speak.webp',
   './images/verbs/swim.webp',
   './images/verbs/switch-on.webp',
   './images/verbs/take-photo.webp',
   './images/verbs/understand.webp',
+  './images/verbs/wait.webp',
   './images/verbs/watch.webp',
   './images/verbs/work.webp',
   './images/verbs/write.webp',

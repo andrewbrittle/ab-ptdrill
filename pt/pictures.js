@@ -382,6 +382,18 @@ const PT_WORD_PICTURES = {
   "a bilheteira": "places/ticket-office",
   "a tabacaria": "places/newsagent",
   "a papelaria": "places/stationers",
+  // Shared batch 5, second script (12 Dec 2026). The insect bite and the
+  // adapter wait for their redos.
+  "o penso rápido": "objects/plaster",
+  "o protetor solar": "objects/suncream",
+  "o estômago": "body/stomach",
+  "as luzes de Natal": "events/christmas-lights",
+  "o mercado de Natal": "events/christmas-market",
+  "abrir": "verbs/open",
+  "pagar": "verbs/pay",
+  "falar": "verbs/speak",
+  "esperar": "verbs/wait",
+  "subir": "verbs/climb",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in

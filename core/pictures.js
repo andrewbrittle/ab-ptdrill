@@ -83,7 +83,7 @@ function buildPictureCards(scope) {
   const groupKey = PIC().groupKey ? PIC().groupKey(scope) : 'pictures';
   return picks.map(item => {
     const q = buildWordQuestion(item, items, groupKey);
-    q.cardMode = 'cards'; q.picFront = true;
+    q.cardMode = 'cards'; q.picFront = true; q.picKind = pictureKind(item);
     q.frontHtml = wordPictureHtml(item.jp, item.en, 'big');
     q.cardPrompt = tx('pics.prompt');
     return q;
@@ -118,7 +118,7 @@ function buildPicPickQuestion(item, pool) {
   shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picGroup(w) === picGroup(i))) wrong.push(i); });
   const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
-    options: choices, groupKey: 'pictures', scoreKey: picKey(item) };
+    options: choices, groupKey: 'pictures', scoreKey: picKey(item), picKind: pictureKind(item) };
 }
 function buildPicPickDeck(scope) {
   const items = pictureCardItems(scope);
