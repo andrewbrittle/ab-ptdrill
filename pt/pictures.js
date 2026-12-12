@@ -426,6 +426,17 @@ const PT_WORD_PICTURES = {
   "as castanhas assadas": "food/roast-chestnuts",
   "os cêntimos": "objects/euro-cents",
   "a portagem": "places/toll",
+  // Redos in (12 Dec 2026, evening).
+  "a picada": "body/insect-bite",
+  "vender": "verbs/sell",
+  "largo": "adjectives/wide",
+  // Last redos (12 Dec 2026, night): port, vinho verde and the Consoada
+  // redrawn; descer, o adaptador and o bacalhau from Gemini.
+  "o vinho do Porto": "food/port",
+  "o vinho verde": "food/vinho-verde",
+  "a Consoada": "events/christmas-eve-dinner",
+  "descer": "verbs/come-down",
+  "o adaptador": "objects/adapter",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in

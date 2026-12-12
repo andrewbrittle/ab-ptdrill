@@ -13,7 +13,7 @@
 // on activate this deletes every OTHER cache with its own prefix, and apps
 // published under the same github.io address share one cache store - a
 // shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v261212-009';
+const CACHE_VERSION = 'pt-drill-v261212-011';
 
 const PRECACHE_URLS = [
   './',
@@ -115,6 +115,7 @@ const PRECACHE_URLS = [
   './images/adjectives/weak.webp',
   './images/adjectives/wet.webp',
   './images/adjectives/white.webp',
+  './images/adjectives/wide.webp',
   './images/adjectives/yellow.webp',
   './images/animals/cat.webp',
   './images/animals/dog.webp',
@@ -125,6 +126,7 @@ const PRECACHE_URLS = [
   './images/body/face.webp',
   './images/body/foot.webp',
   './images/body/head.webp',
+  './images/body/insect-bite.webp',
   './images/body/knee.webp',
   './images/body/leg.webp',
   './images/body/mouth.webp',
@@ -136,6 +138,7 @@ const PRECACHE_URLS = [
   './images/body/tummy.webp',
   './images/events/birthday.webp',
   './images/events/christmas.webp',
+  './images/events/christmas-eve-dinner.webp',
   './images/events/christmas-lights.webp',
   './images/events/christmas-market.webp',
   './images/events/easter.webp',
@@ -180,6 +183,7 @@ const PRECACHE_URLS = [
   './images/food/pepper.webp',
   './images/food/pork.webp',
   './images/food/pork-sandwich.webp',
+  './images/food/port.webp',
   './images/food/potatoes.webp',
   './images/food/red-wine.webp',
   './images/food/rice.webp',
@@ -198,6 +202,7 @@ const PRECACHE_URLS = [
   './images/food/toastie.webp',
   './images/food/tomato.webp',
   './images/food/vegetables.webp',
+  './images/food/vinho-verde.webp',
   './images/food/water.webp',
   './images/food/white-coffee.webp',
   './images/food/white-wine.webp',
@@ -256,6 +261,7 @@ const PRECACHE_URLS = [
   './images/nature/storm.webp',
   './images/nature/sun.webp',
   './images/nature/wind.webp',
+  './images/objects/adapter.webp',
   './images/objects/backpack.webp',
   './images/objects/bag.webp',
   './images/objects/battery.webp',
@@ -391,6 +397,7 @@ const PRECACHE_URLS = [
   './images/verbs/climb.webp',
   './images/verbs/close-window.webp',
   './images/verbs/come.webp',
+  './images/verbs/come-down.webp',
   './images/verbs/cross.webp',
   './images/verbs/drink.webp',
   './images/verbs/drive.webp',
@@ -412,6 +419,7 @@ const PRECACHE_URLS = [
   './images/verbs/pay.webp',
   './images/verbs/read.webp',
   './images/verbs/receive.webp',
+  './images/verbs/sell.webp',
   './images/verbs/sleep.webp',
   './images/verbs/speak.webp',
   './images/verbs/swim.webp',
