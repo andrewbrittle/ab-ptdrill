@@ -95,6 +95,9 @@ const PIC_LOOKALIKES = [
   ['items/ticket', 'items/train-ticket', 'items/boarding-pass', 'places/ticket-office', 'places/ticket-machines'],
   ['places/butchers', 'food/meat', 'food/beef', 'food/pork', 'food/steak'],
   ['food/soup', 'food/kale-soup'],
+  ['directions/on-the-left', 'directions/turn-left'],
+  ['directions/on-the-right', 'directions/turn-right'],
+  ['directions/opposite', 'directions/other-side'],
 ];
 const picLookIndex = (() => { const m = {}; PIC_LOOKALIKES.forEach((set, n) => set.forEach(p => { m[p] = n; })); return m; })();
 function picLook(i) { const g = picGroup(i); return g in picLookIndex ? 'look' + picLookIndex[g] : 'pic:' + g; }
