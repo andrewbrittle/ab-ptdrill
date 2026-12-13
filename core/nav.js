@@ -75,6 +75,21 @@ function nvGroupItems(key) { return getThemePool('grp-' + key); }
 // Search (stage 1): the core's search reads the old word page's box and
 // shows its messages there, so copy the words across, search, and bring any
 // message (too short, nothing found) back to this page's own line.
+// The little x in the search box (13 Dec 2026, Andrew: it went missing when
+// search moved to the words home): shown once there's something to clear.
+function nvSyncClear() {
+  const input = document.getElementById('nv-search-input'), x = document.getElementById('nv-search-clear');
+  if (input && x) x.style.display = input.value ? 'flex' : 'none';
+}
+function nvClearSearch() {
+  const input = document.getElementById('nv-search-input'), msg = document.getElementById('nv-search-message');
+  if (!input) return;
+  input.value = '';
+  if (msg) msg.style.display = 'none';
+  nvSyncClear();
+  input.focus();
+}
+
 function nvSearch() {
   const input = document.getElementById('nv-search-input');
   const msg = document.getElementById('nv-search-message');

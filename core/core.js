@@ -564,7 +564,9 @@ function submitVocabSearch() {
                 // Tagged with level/groupKey the same way getThemePool tags pooled
                 // theme items, so results from several categories get the same
                 // border colours (see LEVEL_BORDER_COLORS).
-        results.push(Object.assign({ level: cat.level || 1, groupKey: catKey }, item));
+        // Each word once, even where it sits in more than one list.
+        if (!results.some(r => r.jp === item.jp && r.en === item.en))
+          results.push(Object.assign({ level: cat.level || 1, groupKey: catKey }, item));
       }
     });
   });
@@ -2241,6 +2243,25 @@ Object.keys(kanaScores).forEach((key) => {
     kanaScores[key] = { score: kanaScores[key], lastSeen: Date.now() };
   }
 });
+
+// MERGED WORDS (13 Dec 2026): a word that was in the list twice under two
+// meanings and is now one (APP.scoreMerges: [oldKey, newKey]). The old key's
+// score folds into the new one - the better score and the later lastSeen -
+// and the old key goes. Runs on every load, so a restored backup is folded
+// in too.
+function mergeScoreKeys() {
+  let changed = false;
+  (APP.scoreMerges || []).forEach(([from, to]) => {
+    const a = kanaScores[from];
+    if (!a) return;
+    const b = kanaScores[to];
+    kanaScores[to] = !b ? a : { score: Math.max(a.score || 0, b.score || 0), lastSeen: Math.max(a.lastSeen || 0, b.lastSeen || 0) };
+    delete kanaScores[from];
+    changed = true;
+  });
+  if (changed) try { localStorage.setItem(KANA_SCORE_KEY, JSON.stringify(kanaScores)); } catch (e) { /* storage blocked */ }
+}
+mergeScoreKeys();
 
 function saveKanaScores() {
   try {

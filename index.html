@@ -1167,7 +1167,7 @@
 
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261213.006</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261213.007</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -1379,7 +1379,10 @@
     <div class="settings-title" data-t="page.vocab"></div>
     <div class="level-filter-row">
       <div class="vocab-search-pill">
-        <input type="text" id="nv-search-input" class="vocab-search-input" onkeydown="if (event.key === 'Enter') nvSearch()" data-t-attr="placeholder:page.search-portuguese-or-english">
+        <input type="text" id="nv-search-input" class="vocab-search-input" onkeydown="if (event.key === 'Enter') nvSearch()" oninput="nvSyncClear()" data-t-attr="placeholder:page.search-portuguese-or-english">
+        <button type="button" class="vocab-search-clear" id="nv-search-clear" onclick="nvClearSearch()" style="display:none;" data-t-attr="aria-label:page.clear-search">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
       </div>
       <button class="vocab-search-btn" onclick="nvSearch()" data-t-attr="title:page.search,aria-label:page.search">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -1823,45 +1826,45 @@
      publish.sh fills in the version in each ?v= from pt/VERSION (30 Nov 2026).
      (Every script tag below has one - vocab.js, grammar.js, lang/pt.js,
      and each file in core/ and pt/.) -->
-<script src="vocab.js?v=261213.006"></script>
+<script src="vocab.js?v=261213.007"></script>
 <!-- The word groups for the navigation (12 Dec 2026). -->
-<script src="pt/groups.js?v=261213.006"></script>
+<script src="pt/groups.js?v=261213.007"></script>
 <!-- Verbs, contractions and grammar notes (2026-10-11). -->
-<script src="grammar.js?v=261213.006"></script>
+<script src="grammar.js?v=261213.007"></script>
 <!-- The language module (2026-11-06): Portuguese rules - numbers and times so
      far - as a JavaScript module, handed to the app as window.LANG. Module
      scripts and "defer" scripts run in page order once the page has loaded,
      so this always runs before app.js below. -->
 <script type="module">
-import pt from './lang/pt.js?v=261213.006';
+import pt from './lang/pt.js?v=261213.007';
 window.LANG = pt;
 </script>
 <!-- The app (2026-11-07: split into the shared core and the Portuguese
      features). "defer" scripts run in this order once the page has loaded;
      core/start.js goes last because it starts the app. -->
-<script defer src="ui/en.js?v=261213.006"></script>
-<script defer src="pt/text-en.js?v=261213.006"></script>
-<script defer src="core/text.js?v=261213.006"></script>
-<script defer src="pt/app.js?v=261213.006"></script>
-<script defer src="pt/starter.js?v=261213.006"></script>
-<script defer src="core/core.js?v=261213.006"></script>
-<script defer src="core/layout.js?v=261213.006"></script>
-<script defer src="core/playthrough.js?v=261213.006"></script>
-<script defer src="core/starter.js?v=261213.006"></script>
-<script defer src="core/questions.js?v=261213.006"></script>
-<script defer src="core/pictures.js?v=261213.006"></script>
-<script defer src="pt/pictures.js?v=261213.006"></script>
-<script defer src="pt/sounds.js?v=261213.006"></script>
-<script defer src="pt/verbs.js?v=261213.006"></script>
-<script defer src="pt/grammar-screen.js?v=261213.006"></script>
-<script defer src="pt/numbers.js?v=261213.006"></script>
-<script defer src="pt/greeting.js?v=261213.006"></script>
-<script defer src="pt/sentences.js?v=261213.006"></script>
-<script defer src="pt/desk-sheets.js?v=261213.006"></script>
-<script defer src="core/builder.js?v=261213.006"></script>
-<script defer src="pt/builder.js?v=261213.006"></script>
-<script defer src="pt/reading.js?v=261213.006"></script>
-<script defer src="core/nav.js?v=261213.006"></script>
-<script defer src="core/start.js?v=261213.006"></script>
+<script defer src="ui/en.js?v=261213.007"></script>
+<script defer src="pt/text-en.js?v=261213.007"></script>
+<script defer src="core/text.js?v=261213.007"></script>
+<script defer src="pt/app.js?v=261213.007"></script>
+<script defer src="pt/starter.js?v=261213.007"></script>
+<script defer src="core/core.js?v=261213.007"></script>
+<script defer src="core/layout.js?v=261213.007"></script>
+<script defer src="core/playthrough.js?v=261213.007"></script>
+<script defer src="core/starter.js?v=261213.007"></script>
+<script defer src="core/questions.js?v=261213.007"></script>
+<script defer src="core/pictures.js?v=261213.007"></script>
+<script defer src="pt/pictures.js?v=261213.007"></script>
+<script defer src="pt/sounds.js?v=261213.007"></script>
+<script defer src="pt/verbs.js?v=261213.007"></script>
+<script defer src="pt/grammar-screen.js?v=261213.007"></script>
+<script defer src="pt/numbers.js?v=261213.007"></script>
+<script defer src="pt/greeting.js?v=261213.007"></script>
+<script defer src="pt/sentences.js?v=261213.007"></script>
+<script defer src="pt/desk-sheets.js?v=261213.007"></script>
+<script defer src="core/builder.js?v=261213.007"></script>
+<script defer src="pt/builder.js?v=261213.007"></script>
+<script defer src="pt/reading.js?v=261213.007"></script>
+<script defer src="core/nav.js?v=261213.007"></script>
+<script defer src="core/start.js?v=261213.007"></script>
 </body>
 </html>
