@@ -112,6 +112,17 @@ html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-vi
   display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
 html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-view) > * { margin: 0; min-width: 0; }
 html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-view) > :not(.cat-tile) { grid-column: 1 / -1; }
+/* The rest of the pages (13 Dec 2026, the last of the wide layout): wider,
+   and their lists of cards side by side - two across, three for tiles -
+   in .wide-cards (wrapped by wideCardRuns below). Reading pages stay a
+   readable width. */
+html.wide-layout .screen:not(#screen-drill):not(:is(#screen-grammar, #screen-study-guide, #screen-grammar-note, #screen-reading, #screen-read-it, #screen-progress)) { max-width: 960px; }
+html.wide-layout :is(#screen-grammar, #screen-study-guide, #screen-grammar-note, #screen-reading, #screen-read-it, #screen-progress) { max-width: 820px; }
+.wide-cards { display: contents; }
+html.wide-layout .wide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; margin: 10px 0; }
+html.wide-layout .wide-cards.tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.wide-layout .wide-cards > * { margin: 0 !important; min-width: 0; }
+html.wide-layout .screen:not(#screen-drill) .kanji-tile-grid > .kana-ref-card { flex-basis: 15%; }  /* word, verb and kanji tiles six across */
 `;
 
 // Next inside the card in the wide layout (Andrew, 11 Dec, on the iPad
@@ -119,6 +130,35 @@ html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-vi
 // down to Next). It moves into the card - the right-hand column, or the
 // bottom of Hear it, pick the picture - and back below the card whenever
 // the layout isn't wide. Checked each time a question's choices are drawn.
+// Runs of two or more cards in a row (Settings' cards, a word list's
+// switches, Composition's list, the kanji groups...) go into a .wide-cards
+// box, which is a grid when wide and invisible (display: contents) when not.
+// Pages drawn later are caught by watching for new cards.
+const WIDE_CARD = '.group-card, .grammar-page-card, .vocab-ref-card';
+function wideCardRuns(root) {
+  (root || document).querySelectorAll('.screen:not(#screen-drill), .screen:not(#screen-drill) div').forEach(box => {
+    if (box.classList.contains('wide-cards') || box.matches(WIDE_CARD) || box.closest('#screen-drill')) return;
+    let run = [];
+    const flush = () => {
+      if (run.length >= 2) {
+        const w = document.createElement('div');
+        w.className = 'wide-cards' + (run.every(c => c.classList.contains('cat-tile')) ? ' tiles3' : '');
+        run[0].before(w); run.forEach(c => w.appendChild(c));
+      }
+      run = [];
+    };
+    [...box.children].forEach(c => { if (c.matches(WIDE_CARD) && !c.closest('#match-category-list, #match-pictures-view, #match-theme-view, .nv-grid, .nv-view, #vocab-tile-grid')) run.push(c); else flush(); });
+    flush();
+  });
+}
+(function () {
+  let pending = false;
+  const go = () => { pending = false; wideCardRuns(); };
+  go();
+  if (window.MutationObserver) new MutationObserver(() => { if (!pending) { pending = true; requestAnimationFrame(go); } })
+    .observe(document.body, { childList: true, subtree: true });
+})();
+
 function placeNextButton() {
   const next = document.getElementById('next-btn');
   const screen = document.getElementById('screen-drill');
