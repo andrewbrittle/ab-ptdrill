@@ -140,3 +140,33 @@ function placeNextButton() {
 })();
 
 applyLayout();
+
+// WORD LISTS (13 Dec 2026, Andrew): two switches, per device like the layout.
+// Pictures puts a word's picture above it on the word lists; English off
+// leaves the word (and its picture) alone - a step towards Level 5, which
+// drops the romaji. Tap and hold a tile still shows everything.
+const TILE_PICS_KEY = APP.storagePrefix + 'TilePictures';
+const TILE_EN_KEY = APP.storagePrefix + 'TileEnglish';
+function tileSetting(key, dflt) { try { const v = localStorage.getItem(key); return v === null ? dflt : v === '1'; } catch (e) { return dflt; } }
+function tilePicturesOn() { return tileSetting(TILE_PICS_KEY, false); }
+function tileEnglishOn() { return tileSetting(TILE_EN_KEY, true); }
+function toggleTileSetting(which) {
+  const key = which === 'pics' ? TILE_PICS_KEY : TILE_EN_KEY;
+  const now = which === 'pics' ? tilePicturesOn() : tileEnglishOn();
+  try { localStorage.setItem(key, now ? '0' : '1'); } catch (e) { /* storage blocked */ }
+  applyTileSettings();
+}
+function applyTileSettings() {
+  document.documentElement.classList.toggle('tiles-no-en', !tileEnglishOn());
+  const p = document.getElementById('tiles-pill-pics'), e = document.getElementById('tiles-pill-en');
+  if (p) p.classList.toggle('active', tilePicturesOn());
+  if (e) e.classList.toggle('active', tileEnglishOn());
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.tiles-no-en #vocab-tile-grid .kana-ref-rom { display: none; }'
+    + ' #vocab-tile-grid .word-pic.tile-pic { display: block; margin: 2px auto 4px; }'
+    + ' #vocab-tile-grid .word-pic.tile-pic img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: #fff; display: block; }';
+  document.head.appendChild(st);
+  applyTileSettings();
+})();

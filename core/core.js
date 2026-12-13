@@ -1288,6 +1288,12 @@ function buildVocabTileGrid(categoryKey) {
     // (APP.tileHtml - Japanese: small kana sized right, or romaji).
     tile.innerHTML = APP.tileHtml ? APP.tileHtml(item, categoryKey)
       : `<span class="kana-ref-char" style="font-size:${tileWordFontSize(item.jp)};">${escapeHtmlText(item.jp)}</span><span class="kana-ref-rom">${escapeHtmlText(item.en)}</span>`;
+    // Word lists can show the picture above the word (Settings > Word lists,
+    // 13 Dec 2026, Andrew: kana and picture together, as in the picture drills).
+    if (typeof tilePicturesOn === 'function' && tilePicturesOn() && typeof wordPictureHtml === 'function') {
+      const pic = wordPictureHtml(item.jp, item.en, 'tile-pic');
+      if (pic) { tile.insertAdjacentHTML('afterbegin', pic); tile.classList.add('has-pic'); }
+    }
     const scoreKey = item.jp + '|' + item.en;
     tile.dataset.scoreKey = scoreKey;
     const scoreClass = kanaScoreClass(scoreKey);

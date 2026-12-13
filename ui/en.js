@@ -374,6 +374,10 @@ window.UI_TEXT = {
   "nv.thisLevel": "All L4 words",
   "nv.earlier": "Earlier levels",
   "nv.guides": "Study guides",
+  // Word lists' switches (Settings, 13 Dec 2026).
+  "tiles.title": "Word lists",
+  "tiles.pictures": "Pictures",
+  "tiles.english": "English",
   // The picture drills' badge: Pictures · verb (12 Dec 2026).
   "pics.kind.verb": "verb",
   "pics.kind.adj": "adjective",
