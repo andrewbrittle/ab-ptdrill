@@ -113,6 +113,8 @@ const PIC_LOOKALIKES = [
   ['directions/on-the-left', 'directions/turn-left'],
   ['directions/on-the-right', 'directions/turn-right'],
   ['directions/opposite', 'directions/other-side'],
+  ['cities/nagoya', 'cities/osaka'],
+  ['cities/new-york', 'cities/sao-paulo', 'cities/toronto'],
 ];
 const picLookIndex = (() => { const m = {}; PIC_LOOKALIKES.forEach((set, n) => set.forEach(p => { m[p] = n; })); return m; })();
 function picLook(i) { const g = picGroup(i); return g in picLookIndex ? 'look' + picLookIndex[g] : 'pic:' + g; }
