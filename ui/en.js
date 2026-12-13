@@ -374,6 +374,14 @@ window.UI_TEXT = {
   "nv.thisLevel": "All L4 words",
   "nv.earlier": "Earlier levels",
   "nv.guides": "Study guides",
+  // Things in smaller groups (Pictures page, 13 Dec 2026).
+  "pics.sub.all": "All things",
+  "pics.sub.food": "Food and drink",
+  "pics.sub.places": "Places and travel",
+  "pics.sub.people": "People and the body",
+  "pics.sub.objects": "Everyday things",
+  "pics.sub.life": "Life and leisure",
+  "pics.sub.world": "Flags and directions",
   // Word lists' switches (Settings, 13 Dec 2026).
   "tiles.title": "Word lists",
   "tiles.pictures": "Pictures",

@@ -46,6 +46,19 @@ if (APP.pictures && !APP.answerPicture) {
 // loud, Show answer, rate yourself (the core's Flashcards: scored as they
 // are). scope: 'all', 'verbs', 'adjectives' or 'things'.
 function pictureKind(i) { return PIC().kind ? PIC().kind(i) : 'thing'; }
+// THINGS IN SMALLER GROUPS (13 Dec 2026, Andrew: 552 things in one pool was
+// too many to focus on). A thing's group comes from its picture's folder.
+const THINGS_SUBS = {
+  food: ['food'],
+  places: ['places', 'transport', 'cities'],
+  people: ['people', 'body', 'family', 'jobs'],
+  objects: ['objects', 'items'],
+  life: ['hobbies', 'leisure', 'life', 'events', 'films', 'seasons', 'nature', 'animals', 'adjectives', 'verbs'],
+  world: ['flags', 'directions'],
+};
+const thingsSubOf = (() => { const m = {}; Object.entries(THINGS_SUBS).forEach(([k, fs]) => fs.forEach(f => { m[f] = k; })); return m; })();
+function thingsSub(i) { const n = String(wordPictureName(i.jp, i.en) || ''); return thingsSubOf[n.split('/')[0]] || 'life'; }
+const isThingsScope = s => s === 'things' || String(s).startsWith('things-');
 function pictureCardItems(scope) {
   const seen = new Set(), out = [];
   const taught = PIC().taught || (() => true);
@@ -57,9 +70,11 @@ function pictureCardItems(scope) {
     if (scope === 'adjectives' && !adj) return;
     // Things (nouns) only in the mixed drills ('all') or on their own
     // ('things'); Picture sentences and the opposites stay verbs and adjectives.
-    if (scope === 'things' && (verb || adj)) return;
-    if (!verb && !adj && scope !== 'all' && scope !== 'things') return;
+    const sub = scope.startsWith('things-') ? scope.slice(7) : null;
+    if ((scope === 'things' || sub) && (verb || adj)) return;
+    if (!verb && !adj && scope !== 'all' && scope !== 'things' && !sub) return;
     if (!wordPictureName(i.jp, i.en)) return;
+    if (sub && thingsSub(i) !== sub) return;
     seen.add(key); out.push(i);
   }));
   return out;
@@ -255,15 +270,20 @@ function setPicPillScope(scope) {
   refreshRandomView(); // the tiles' bars follow the row
 }
 function refreshPicPillScope() {
-  document.querySelectorAll('#pic-scope-row [data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope));
+  document.querySelectorAll('#pic-scope-row [data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope || (b.dataset.picScope === 'things' && isThingsScope(picPillScope))));
+  const subRow = document.getElementById('pic-things-row');
+  if (subRow) {
+    subRow.style.display = isThingsScope(picPillScope) ? '' : 'none';
+    subRow.querySelectorAll('[data-pic-scope]').forEach(b => b.classList.toggle('active', b.dataset.picScope === picPillScope));
+  }
   document.querySelectorAll('#match-pictures-view [data-pic-key]').forEach(t => {
     const fits = picPillFits(t.dataset.picKey);
-    t.classList.toggle('dimmed', !!fits && !fits.includes(picPillScope));
+    t.classList.toggle('dimmed', !!fits && !fits.includes(picPillScope) && !(isThingsScope(picPillScope) && fits.includes('things')));
   });
 }
 function startPicturePill(key) {
   const fits = picPillFits(key);
-  if (fits && !fits.includes(picPillScope)) return;
+  if (fits && !fits.includes(picPillScope) && !(isThingsScope(picPillScope) && fits.includes('things'))) return;
   const s = picPillScope;
   if (key === 'pics') startPictureCards(s);
   else if (key === 'picpick') startPicPick(s);
