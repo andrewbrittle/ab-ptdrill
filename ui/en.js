@@ -374,14 +374,15 @@ window.UI_TEXT = {
   "nv.thisLevel": "All L4 words",
   "nv.earlier": "Earlier levels",
   "nv.guides": "Study guides",
-  // Things in smaller groups (Pictures page, 13 Dec 2026).
+  // Things in smaller groups (Pictures page, 13 Dec 2026). Short, so the row
+  // wraps onto two lines on a phone rather than scrolling sideways.
   "pics.sub.all": "All things",
-  "pics.sub.food": "Food and drink",
-  "pics.sub.places": "Places and travel",
-  "pics.sub.people": "People and the body",
-  "pics.sub.objects": "Everyday things",
-  "pics.sub.life": "Life and leisure",
-  "pics.sub.world": "Flags and directions",
+  "pics.sub.food": "Food",
+  "pics.sub.places": "Places",
+  "pics.sub.people": "People",
+  "pics.sub.objects": "Objects",
+  "pics.sub.life": "Life",
+  "pics.sub.world": "World",
   // Word lists' switches (Settings, 13 Dec 2026).
   "tiles.title": "Word lists",
   "tiles.pictures": "Pictures",
