@@ -216,9 +216,14 @@ function getThemePool(themeKey) {
   // live.
   if (theme.tagQuery) {
     const items = [];
+    // Words from an ordinalOrder list (days, months, numbers, dates...) keep
+    // their own order, first and in list order, ahead of the rest in A-Z
+    // (14 Dec 2026, Andrew: the navigation's groups had days and months A-Z) -
+    // when they're at least half the group (see below).
+    const ordinal = [];
     Object.keys(VOCAB).forEach(catKey => {
       buildCategoryItems(catKey).forEach(item => {
-        if (tagQueryMatches(item.tags, theme.tagQuery)) items.push(item);
+        if (tagQueryMatches(item.tags, theme.tagQuery)) (VOCAB[catKey].ordinalOrder ? ordinal : items).push(item);
       });
     });
     // {any:[...]} OR queries get dividerGroup treatment same as `groups`
@@ -231,7 +236,7 @@ function getThemePool(themeKey) {
     // Collection like that one, not just "different").
     const anyQuery = theme.tagQuery && typeof theme.tagQuery === 'object' && !Array.isArray(theme.tagQuery) ? theme.tagQuery.any : null;
     if (anyQuery) {
-      return items
+      return ordinal.concat(items)
         .map((item, idx) => ({
           item, idx,
           groupIndex: anyQuery.findIndex(entry => item.tags && (Array.isArray(entry) ? entry : [entry]).some(tag => item.tags.includes(tag))),
@@ -245,7 +250,11 @@ function getThemePool(themeKey) {
         })
         .map(({ item, groupIndex }) => Object.assign({ dividerGroup: groupIndex }, item));
     }
-    return sortItemsAlphabetically(items);
+    // Only where the ordered words are at least half the group (days and
+    // months, dates, times of day); a stray one among many stays A-Z.
+    if (ordinal.length < items.length) return sortItemsAlphabetically(ordinal.concat(items));
+    // In order first, a divider, then the rest A-Z.
+    return ordinal.map(i => Object.assign({ dividerGroup: 0 }, i)).concat(sortItemsAlphabetically(items).map(i => Object.assign({ dividerGroup: 1 }, i)));
   }
 
   if (theme.noSort) {
