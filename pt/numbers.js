@@ -139,6 +139,86 @@ function buildTimeDeck() {
   }
   return out;
 }
+// ---------- The other way (17 Dec 2026, Andrew) ----------
+// The Portuguese, read (listen = false) or heard (listen = true), and the
+// figure to pick. Scored apart from Reading numbers / times. The wrong
+// figures are the reading drills' near misses (a digit, an hour, five
+// minutes, até / a partir de / por volta de); one whose Portuguese is the
+// same as the answer's (2:10 am and pm, said everyday) is never offered.
+function numberBackQuestion(n, listen) {
+  const words = LANG.numberToWords(n);
+  return {
+    disp: 'numback', groupKey: 'numbers', listen, char: words, words,
+    answer: LANG.formatNumber(n),
+    options: shuffle([n, ...numberDistractors(n)]).map(x => LANG.formatNumber(x)),
+    scoreKey: listen ? 'numbers-listen-consistency' : 'numbers-pt-consistency',
+  };
+}
+function timeBackQuestion(t, listen) {
+  const words = LANG.timeToWords(t.h, t.m, t.frame, t.style);
+  const fig = (h, m, f) => formatTimeShown((h + 24) % 24, (m + 60) % 60, f, t.style);
+  const seen = new Set([words]), fs = new Set([fig(t.h, t.m, t.frame)]), wrong = [];
+  const add = (h, m, f) => {
+    const w = LANG.timeToWords((h + 24) % 24, (m + 60) % 60, f, t.style), x = fig(h, m, f);
+    if (seen.has(w) || fs.has(x)) return;
+    seen.add(w); fs.add(x); wrong.push(x);
+  };
+  const otherFrames = shuffle(Object.keys(TIME_FRAMES).filter(f => f !== t.frame));
+  const tries = shuffle([[t.h + 1, t.m, t.frame], [t.h - 1, t.m, t.frame], [t.h, t.m + 5, t.frame], [t.h, t.m - 5, t.frame],
+    [t.h, t.m + 10, t.frame], [t.h + 12, t.m, t.frame], [t.h, t.m, otherFrames[0]]]);
+  tries.sort((a, b) => (b[2] !== t.frame) - (a[2] !== t.frame));   // keep one "other join" in
+  tries.forEach(([h, m, f]) => { if (wrong.length < 3) add(h, m, f); });
+  otherFrames.slice(1).forEach(f => { if (wrong.length < 3) add(t.h, t.m, f); });
+  return {
+    disp: 'timeback', groupKey: 'times', listen, char: words, words,
+    answer: fig(t.h, t.m, t.frame),
+    options: shuffle([fig(t.h, t.m, t.frame), ...wrong.slice(0, 3)]),
+    scoreKey: listen ? 'times-listen-consistency' : 'times-pt-consistency',
+  };
+}
+function buildBackDeck(kind, listen) {
+  if (kind === 'number') {
+    const nums = new Set();
+    while (nums.size < 10) nums.add(pickChallengeNumber());
+    return [...nums].map(n => numberBackQuestion(n, listen));
+  }
+  const seen = new Set(), out = [];
+  while (out.length < 10) {
+    const style = Math.random() < 0.7 ? 'everyday' : 'timetable';
+    const t = { h: Math.floor(Math.random() * 24), m: pickTimeMinute(), frame: pickTimeFrame(), style };
+    const key = LANG.timeToWords(t.h, t.m, t.frame, t.style);
+    if (seen.has(key)) continue;
+    seen.add(key); out.push(timeBackQuestion(t, listen));
+  }
+  return out;
+}
+function startBackChallenge(kind, listen) {
+  lastSettingsScreen = 'numbers';
+  startDrill(buildBackDeck(kind, listen), () => buildBackDeck(kind, listen));
+}
+['numback', 'timeback'].forEach(id => registerQuestionType({
+  id, scoring: 'consistency', longOptions: true,
+  badge: q => (id === 'numback' ? tx('numbers.badgeNumbers') : tx('numbers.badgeTimes')) + ' · ' + (q.listen ? tx('numbers.badgeListen') : tx('numbers.badgeRead')),
+  speechText: q => q.words,
+  render: (q, { charDisplay, container, promptEl }) => {
+    const num = id === 'numback';
+    if (q.listen && soundAllowed()) renderListenPrompt(q, charDisplay, num ? tx('numbers.hearNumber') : tx('numbers.hearTime'));
+    else {
+      charDisplay.style.fontSize = promptFontSize(q.words);
+      charDisplay.textContent = q.words;
+      promptEl.textContent = num ? tx('numbers.whichNumber') : tx('numbers.whichTime');
+    }
+    q.options.forEach((o, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd" style="font-size:20px;">${escapeHtmlText(o)}</span>`;
+      btn.dataset.value = o;
+      btn.onclick = () => choose(btn, o, q.answer, q.char);
+      container.appendChild(btn);
+    });
+  },
+}));
+
 function startNumberChallenge() { lastSettingsScreen = 'numbers'; startDrill(buildNumberDeck(), buildNumberDeck); }
 function startTimeChallenge() { lastSettingsScreen = 'numbers'; startDrill(buildTimeDeck(), buildTimeDeck); }
 
@@ -173,6 +253,7 @@ function setSingleScoreBar(id, entry) {
 function updateNumberTimeSwatches() {
   setSingleScoreBar('numbers-score-swatch', kanaScores['numbers-consistency']);
   setSingleScoreBar('times-score-swatch', kanaScores['times-consistency']);
+  ['numbers-pt', 'numbers-listen', 'times-pt', 'times-listen'].forEach(k => setSingleScoreBar(k + '-score-swatch', kanaScores[k + '-consistency']));
 }
 function syncNumbersControls() {
   updateNumberTimeSwatches();

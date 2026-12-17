@@ -508,6 +508,11 @@ const PT_WORD_PICTURES = {
   "do outro lado de": "directions/other-side",
   "através de": "directions/through",
   "junto a": "directions/beside",
+  // Pictures drawn for Japanese's Genki and Tourist words (16 Dec 2026) that
+  // fit words Portuguese already has.
+  "Proibido fumar": "signs/no-smoking",
+  "Entrada proibida": "signs/no-entry",
+  "a criança": "people/children",
 };
 
 // The picture question types (core/pictures.js), with the meaning named in

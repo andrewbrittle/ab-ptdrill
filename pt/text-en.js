@@ -4,6 +4,7 @@
 // Portuguese-only screens.
 Object.assign(window.UI_TEXT, {
   // ---------- Portuguese: this app ----------
+  "page.read-it-pick-desc": "20 words written in Portuguese — tap the picture that matches. No English",
   "adj.fourForms": "Forms: {forms}",
   "adj.twoForms": "Forms: {s} · {p} - the same for o and a",
   "adj.never": "{w} never changes: o carro {w}, as flores {w}",
@@ -34,6 +35,22 @@ Object.assign(window.UI_TEXT, {
 
   // ---------- Portuguese: numbers and times ----------
   "numbers.enterRange": "Enter a number from 0 to 999 999",
+  "numbers.whichNumber": "Which number is this?",
+  "numbers.whichTime": "Which time is this?",
+  "numbers.hearNumber": "Which number do you hear?",
+  "numbers.hearTime": "Which time do you hear?",
+  "numbers.badgeNumbers": "numbers",
+  "numbers.badgeTimes": "times",
+  "numbers.badgeRead": "Portuguese first",
+  "numbers.badgeListen": "listening",
+  "page.numbers-pt": "Portuguese to numbers",
+  "page.numbers-pt-desc": "Read the Portuguese, pick the number",
+  "page.numbers-listen": "Listen for numbers",
+  "page.numbers-listen-desc": "Hear the number, pick the figure",
+  "page.times-pt": "Portuguese to times",
+  "page.times-pt-desc": "Read the Portuguese, pick the time",
+  "page.times-listen": "Listen for times",
+  "page.times-listen-desc": "Hear the time, pick the time",
   "numbers.howNumber": "How do you say this number?",
   "numbers.howTime": "How do you say this time?",
   "numbers.howTimetable": "<b>Timetable</b> — how is this time announced?",

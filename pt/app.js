@@ -10,7 +10,7 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-12-14b',
+  latestChangelog: '2026-12-17',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
@@ -60,6 +60,7 @@ window.APP = {
     // All / Verbs / Adjectives / Things row.
     pics: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-pics-swatch', start: () => startPictureCards('all') },
     picpick: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picpick-swatch', start: () => startPicPick('all') },
+    picread: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picread-swatch', start: () => startPicRead('all') },  // 17 Dec 2026
     picword: { items: () => pictureCardScoreItems(picPillScope), swatch: 'random-picword-swatch', start: () => startPicWord('all') },
   },
   // Pictures (core/pictures.js, 9 Dec 2026): Portuguese's answers to the

@@ -89,6 +89,10 @@ function picGroup(i) { const map = PIC().map ? PIC().map() : {}; return String(m
 // wrong answer to bedroom, nor a bica to coffee. Shared picture names, so
 // one list serves every language; a picture can be in one set only.
 const PIC_LOOKALIKES = [
+  // Noodles in a bowl look alike (14 Dec 2026, Andrew: ramen, tonkotsu and soba together was unfair).
+  ['food/ramen', 'food/tonkotsu', 'food/soba', 'food/udon'],
+  ['food/sushi', 'food/norimaki'],
+  ['food/pasta', 'food/spaghetti'],
   ['items/bed', 'places/bedroom', 'objects/bed-sheet', 'items/pillow'],
   ['food/wine', 'food/red-wine', 'food/white-wine', 'food/port', 'food/vinho-verde', 'objects/wine-glass', 'places/wine-shop'],
   ['food/beer', 'food/draught-beer', 'places/pub', 'places/bar'],
@@ -97,7 +101,7 @@ const PIC_LOOKALIKES = [
   ['food/fish', 'food/salt-cod', 'food/sardines', 'places/fishmongers'],
   ['food/ham', 'food/cured-ham', 'food/ham-sandwich', 'food/toastie', 'food/sandwich', 'food/pork-sandwich', 'food/steak-sandwich', 'food/egg-sandwich', 'food/tuna-sandwich'],
   ['items/the-bill', 'items/tip', 'items/receipt', 'items/change'],
-  ['objects/money', 'objects/euros', 'objects/euro-cents', 'objects/wallet', 'life/salary'],
+  ['objects/money', 'objects/cash', 'objects/euros', 'objects/euro-cents', 'objects/wallet', 'life/salary'],
   ['events/christmas', 'events/christmas-eve-dinner', 'events/christmas-market', 'events/christmas-lights'],
   ['objects/plug', 'objects/socket', 'objects/adapter', 'objects/charger', 'objects/battery'],
   ['verbs/get-up', 'verbs/wake-up'],
@@ -179,10 +183,23 @@ function startPicPick(scope, back) {
   lastSettingsScreen = back || 'match-settings';
   startDrill(buildPicPickDeck(scope), () => buildPicPickDeck(scope));
 }
+// READ IT, PICK THE PICTURE (14 Dec 2026, Andrew) - Hear it, pick the
+// picture with the word written instead of said, whatever the sound setting:
+// reading the kana, no romaji and no English. The word is said once answered.
+// Same questions and scores as Hear it ('picpick', q.read).
+function buildPicReadDeck(scope) {
+  return buildPicPickDeck(scope).map(q => Object.assign(q, { read: true }));
+}
+function startPicRead(scope, back) {
+  if (pictureCardItems(scope).length < 4) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicReadDeck(scope), () => buildPicReadDeck(scope));
+}
 const picWordHtml = w => PIC().wordHtml ? PIC().wordHtml(w) : escapeHtmlText(w);
 function renderPicPickQuestion(q, ui) {
   const { charDisplay, container } = ui;
-  const sound = soundAllowed();
+  const sound = soundAllowed() && !q.read;
   const say = () => speakTarget(q.speakAs || q.char);
   if (sound) {
     charDisplay.innerHTML = `<button type="button" class="listen-play pic-listen" aria-label="Play again">${LISTEN_ICON}</button>`;
@@ -290,5 +307,6 @@ function startPicturePill(key) {
   if (key === 'pics') startPictureCards(s);
   else if (key === 'picpick') startPicPick(s);
   else if (key === 'picword') startPicWord(s);
+  else if (key === 'picread') startPicRead(s);
   else if ((PIC().pillStart || {})[key]) PIC().pillStart[key](s);
 }
