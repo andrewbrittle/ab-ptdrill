@@ -169,7 +169,7 @@ function buildPicPickQuestion(item, pool) {
   // one out never gives it away; other kinds only if a group runs short.
   const same = others.filter(i => pictureKind(i) === pictureKind(item)), rest = others.filter(i => pictureKind(i) !== pictureKind(item));
   shuffle([...same]).concat(shuffle([...rest])).forEach(i => { if (wrong.length < 3 && !wrong.includes(i) && !wrong.some(w => picLook(w) === picLook(i))) wrong.push(i); });
-  const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, pic: wordPictureName(i.jp, i.en) }));
+  const choices = shuffle([item, ...wrong]).map(i => ({ value: picKey(i), jp: i.jp, ro: i.romaji, en: i.en, speakAs: i.speakAs, pic: wordPictureName(i.jp, i.en) }));
   return { disp: 'picpick', char: item.jp, answer: picKey(item), answerEn: item.en, answerRomaji: item.romaji, speakAs: item.speakAs,
     options: choices, groupKey: 'pictures', scoreKey: picKey(item), picKind: pictureKind(item) };
 }
@@ -254,6 +254,85 @@ function renderPicWordQuestion(q, ui) {
   });
 }
 
+// SEE IT, HEAR THE WORDS (17 Dec 2026, Andrew) - the picture is the
+// question and the four choices are spoken, not written. Nothing plays until
+// Play; then each choice lights up while its word is said, in order, the way
+// Play through lights the words of a list. A choice answers only once all
+// four have been heard (so the first that sounds right can't be grabbed);
+// Play again says all four again. Once answered, every choice shows its word
+// and says it again when tapped. Needs sound: with sound off it isn't
+// offered, and a question that finds sound off shows the words instead.
+// Same questions and scores as Hear it, pick the picture. Type 'pichear'.
+function buildPicHearDeck(scope) {
+  return buildPicPickDeck(scope).map(q => Object.assign(q, { disp: 'pichear', frontHtml: wordPictureHtml(q.char, q.answerEn, 'big') }));
+}
+function startPicHear(scope, back) {
+  if (pictureCardItems(scope).length < 4 || !soundAllowed()) return;
+  sayMode = false; typeAnswerMode = false; listenMode = false; vocabReversed = false;
+  lastSettingsScreen = back || 'match-settings';
+  startDrill(buildPicHearDeck(scope), () => buildPicHearDeck(scope));
+}
+const PICHEAR_CSS = `
+  .pichear-opt { min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: background .15s, border-color .15s, box-shadow .15s; }
+  .pichear-opt .pichear-icon { opacity: .25; transition: opacity .15s, transform .15s; line-height: 0; }
+  .pichear-opt.pichear-now { border-color: var(--accent) !important; background: var(--accent-dim) !important; box-shadow: 0 0 0 2px var(--accent); }
+  .pichear-opt.pichear-now .pichear-icon { opacity: 1; color: var(--accent); transform: scale(1.25); }
+  .pichear-opt.pichear-heard .pichear-icon { opacity: .55; }
+  .pichear-opt .pichear-word small { display: block; font-size: 12px; font-weight: 500; opacity: .75; margin-top: 2px; }
+  .pichear-play { display: block; margin: 12px auto 0; width: auto; padding: 8px 26px; }
+  .pichear-note { text-align: center; font-size: 13px; color: var(--text-muted); min-height: 18px; margin-top: 6px; }`;
+let picHearGen = 0;
+function picHearOpts() { return [...document.querySelectorAll('#q-options .pichear-opt')]; }
+function picHearPlay(q) {
+  if (!soundAllowed()) return;
+  const gen = ++picHearGen, btns = picHearOpts();
+  const play = document.getElementById('pichear-play');
+  if (play) play.textContent = '▶ ' + tx('pics.playAgain');
+  const note = document.getElementById('pichear-note'); if (note) note.textContent = '';
+  const step = i => {
+    if (gen !== picHearGen || deck[current] !== q) return;
+    btns.forEach(b => b.classList.remove('pichear-now'));
+    if (i >= btns.length) { q.heardAll = true; return; }
+    const b = btns[i], o = q.options[i];
+    b.classList.add('pichear-now', 'pichear-heard');
+    let fin = false;
+    const next = () => { if (fin) return; fin = true; clearTimeout(cap); setTimeout(() => step(i + 1), 450); };
+    const cap = setTimeout(next, 4500);   // never wait forever on a lost end event
+    const u = speakTarget(o.speakAs || o.jp);
+    if (u) { u.addEventListener('end', next); u.addEventListener('error', next); } else next();
+  };
+  step(0);
+}
+function renderPicHearQuestion(q, ui) {
+  const { charDisplay, container } = ui;
+  if (!document.getElementById('pichear-css')) { const st = document.createElement('style'); st.id = 'pichear-css'; st.textContent = PICHEAR_CSS; document.head.appendChild(st); }
+  picHearGen++;   // anything still playing from the last question stops lighting up
+  const sound = soundAllowed();
+  q.heardAll = !sound;
+  charDisplay.style.fontSize = '';
+  charDisplay.innerHTML = q.frontHtml + (sound ? `<button type="button" id="pichear-play" class="start-btn pichear-play">▶ ${escapeHtmlText(tx('pics.play'))}</button><div class="pichear-note" id="pichear-note"></div>` : '');
+  if (sound) document.getElementById('pichear-play').onclick = () => picHearPlay(q);
+  document.getElementById('q-prompt').textContent = sound ? tx('pics.hearWordsPrompt') : tx('pics.wordPrompt');
+  const speakBtn = document.getElementById('speak-btn'); if (speakBtn) speakBtn.style.display = 'none';
+  const romajiBtn = document.getElementById('romaji-btn'); if (romajiBtn) romajiBtn.style.display = 'none';
+  const size = w => PIC().wordSize ? PIC().wordSize(w) : 20;
+  q.options.forEach((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt pichear-opt';
+    const meaning = o.ro ? `${escapeHtmlText(o.ro)} · ${escapeHtmlText(o.en)}` : escapeHtmlText(o.en);
+    btn.innerHTML = `<span class="opt-num">${idx + 1}</span>`
+      + `<span class="pichear-icon"${sound ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 9 8 9 12 5 12 19 8 15 3 15" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></span>`
+      + `<span class="pichear-word opt-kana" style="font-size:${size(o.jp)}px;${sound ? 'display:none' : ''}">${picWordHtml(o.jp)}<small class="pichear-meaning" style="display:none">${meaning}</small></span>`;
+    btn.dataset.value = o.value;
+    btn.onclick = () => {
+      if (answered) { picHearGen++; picHearOpts().forEach(b => b.classList.remove('pichear-now')); speakTarget(o.speakAs || o.jp); return; }
+      if (!q.heardAll) { const n = document.getElementById('pichear-note'); if (n) n.textContent = tx(document.querySelector('.pichear-heard') ? 'pics.hearAllFirst' : 'pics.tapPlayFirst'); return; }
+      choose(btn, o.value, q.answer, q.char);
+    };
+    container.appendChild(btn);
+  });
+}
+
 // The parts of the picture question types every language shares; each
 // language registers them with its own badge and feedback, e.g.
 //   registerQuestionType(Object.assign({}, PICTURE_TYPES.picpick, { feedbackExtra: ... }))
@@ -270,6 +349,22 @@ const PICTURE_TYPES = {
     speechText: q => q.speakAs || q.char,
     render: (q, ui) => renderPicWordQuestion(q, ui),
     reveal: () => document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }),
+    answerHtml: (q, a) => picWordHtml(q.char),
+  },
+  pichear: {
+    id: 'pichear', scoreKey: q => q.scoreKey,
+    speechText: q => q.speakAs || q.char,
+    render: (q, ui) => renderPicHearQuestion(q, ui),
+    // Every choice shows its word and meaning, and can be tapped to hear it
+    // again (choose() has just disabled them).
+    reveal: () => {
+      picHearGen++;
+      picHearOpts().forEach(b => { b.disabled = false; b.classList.remove('pichear-now'); b.style.cursor = 'pointer'; });
+      document.querySelectorAll('.pichear-word, .pichear-meaning').forEach(s => { s.style.display = ''; });
+      document.querySelectorAll('.pichear-icon').forEach(s => { s.style.display = 'none'; });
+      const play = document.getElementById('pichear-play'); if (play) play.style.display = 'none';
+      const n = document.getElementById('pichear-note'); if (n) n.textContent = tx('pics.tapToHear');
+    },
     answerHtml: (q, a) => picWordHtml(q.char),
   },
 };
@@ -297,7 +392,8 @@ function refreshPicPillScope() {
   }
   document.querySelectorAll('#match-pictures-view [data-pic-key]').forEach(t => {
     const fits = picPillFits(t.dataset.picKey);
-    t.classList.toggle('dimmed', !!fits && !fits.includes(picPillScope) && !(isThingsScope(picPillScope) && fits.includes('things')));
+    t.classList.toggle('dimmed', (!!fits && !fits.includes(picPillScope) && !(isThingsScope(picPillScope) && fits.includes('things')))
+      || (t.dataset.picKey === 'pichear' && !soundAllowed()));   // it needs sound
   });
 }
 function startPicturePill(key) {
@@ -308,5 +404,6 @@ function startPicturePill(key) {
   else if (key === 'picpick') startPicPick(s);
   else if (key === 'picword') startPicWord(s);
   else if (key === 'picread') startPicRead(s);
+  else if (key === 'pichear') startPicHear(s);
   else if ((PIC().pillStart || {})[key]) PIC().pillStart[key](s);
 }

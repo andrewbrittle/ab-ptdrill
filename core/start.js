@@ -27,6 +27,8 @@ function handleDrillKeydown(e) {
   if (!answered) {
     const reveal = document.getElementById('say-reveal-btn');
     if (reveal && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal.click(); return; }
+    const play = document.getElementById('pichear-play');   // See it, hear the words: Space plays
+    if (play && play.style.display !== 'none' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); play.click(); return; }
     const idx = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].indexOf(e.key);
     if (idx === -1) return;
     const opts = document.querySelectorAll('#q-options .opt');

@@ -525,3 +525,7 @@ registerQuestionType(Object.assign({}, PICTURE_TYPES.picpick, {
   badge: tx("page.pictures"), scoring: "item",
   feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,
 }));
+registerQuestionType(Object.assign({}, PICTURE_TYPES.pichear, {
+  badge: tx("page.pictures"), scoring: "item",
+  feedbackExtra: q => ` — ${escapeHtmlText(q.answerEn)}`,
+}));
