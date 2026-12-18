@@ -491,7 +491,15 @@ function showResults() {
     // missed entries are "char|answer" composites (see choose()) - display
     // only the char portion, same visual as before.
     const missedChars = missed.map(k => k.split('|')[0]);
-    missedEl.innerHTML = '<div class="missed-chars">' + missedChars.map(displayWordHtml).join(' · ') + '</div>';
+    // 18 Dec 2026: each missed word as a small card, word over meaning, tap
+    // to hear it (was one long line of large letters, broken mid-word).
+    const byChar = {};
+    missedItems.forEach(q => { if (q && q.char !== undefined && !byChar[q.char]) byChar[q.char] = q; });
+    missedEl.innerHTML = '<div class="missed-list">' + missedChars.map((c, i) => {
+      const q = byChar[c], m = q && (q.answerEn || q.en);
+      return `<button type="button" class="missed-chip" data-i="${i}"><span class="missed-chip-w">${displayWordHtml(c)}</span>${m && m !== c ? `<span class="missed-chip-m">${escapeHtmlText(m)}</span>` : ''}</button>`;
+    }).join('') + '</div>';
+    missedEl.querySelectorAll('.missed-chip').forEach(b => { b.onclick = () => { const c = missedChars[+b.dataset.i], q = byChar[c]; speakTarget(q ? getSpeechText(q) : c); }; });
     // 2026-11-08 (Andrew): one results screen for every app - Japanese's
     // "Drill missed only", with the missed items separated by dots.
     missedBtn.textContent = tx('results.drillMissed');

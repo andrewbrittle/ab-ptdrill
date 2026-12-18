@@ -1350,6 +1350,21 @@ function buildVocabTileGrid(categoryKey) {
     else grid.appendChild(tile);
   });
   container.appendChild(grid);
+  fitTileWords(grid);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTileWords(grid));
+}
+// Keep each word whole on a tile (18 Dec 2026, Andrew: おやすみなさ / い):
+// lines break only between words, and a word too wide for its tile is made
+// smaller until it fits.
+function fitTileWords(root) {
+  root.querySelectorAll('.kana-ref-char').forEach(el => {
+    if (!el.clientWidth) return;   // not on screen
+    let size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && size > 13 && guard++ < 24) { size -= 1; el.style.fontSize = size + 'px'; }
+    // A long phrase with no spaces (どうぞよろしくおねがいします) still won't
+    // fit: there, and only there, it breaks inside, at a readable size.
+    if (el.scrollWidth > el.clientWidth + 1) { el.style.wordBreak = 'normal'; el.style.overflowWrap = 'anywhere'; el.style.fontSize = '14px'; }
+  });
 }
 
 // Restores a tile's resting border colour after deselection - Colours uses
