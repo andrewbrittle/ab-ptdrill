@@ -105,6 +105,8 @@ const PIC_LOOKALIKES = [
   ['events/christmas', 'events/christmas-eve-dinner', 'events/christmas-market', 'events/christmas-lights'],
   ['objects/plug', 'objects/socket', 'objects/adapter', 'objects/charger', 'objects/battery'],
   ['verbs/get-up', 'verbs/wake-up'],
+  // Giving and taking are drawn as the same two people and an arrow (18 Dec 2026, Andrew: borrow and receive side by side were unfair).
+  ['verbs/give', 'verbs/receive', 'verbs/lend', 'verbs/borrow', 'verbs/give-back'],
   ['verbs/enter', 'verbs/open', 'objects/door', 'places/entrance'],
   ['verbs/buy', 'verbs/pay', 'verbs/sell', 'hobbies/shopping', 'places/checkout'],
   ['places/stairs', 'verbs/climb', 'verbs/come-down', 'places/escalator', 'places/lift'],
