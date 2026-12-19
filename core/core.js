@@ -55,7 +55,7 @@ const PRIVATE_VOCAB_KEYS = [];
 // (2026-10-02) - a word that's moved from the private file into the taught
 // course would otherwise show twice - and a non-zero count means the file
 // on this device is out of date, so Settings flags "check your file".
-const PRIVATE_VOCAB_INFO = { updated: null, skipped: 0 };
+const PRIVATE_VOCAB_INFO = { updated: null, skipped: 0, name: '' };
 function validatePrivateVocabPack(pack) {
   // Each app names its own file format and what a word must have (APP.privateVocab).
   const pv = APP.privateVocab || { format: 'pt-drill-private-vocab', wordOk: it => typeof it.pt === 'string' };
@@ -78,6 +78,7 @@ function validatePrivateVocabPack(pack) {
     const pack = JSON.parse(raw);
     if (validatePrivateVocabPack(pack)) return;
     PRIVATE_VOCAB_INFO.updated = typeof pack.updated === 'string' ? pack.updated : null;
+    PRIVATE_VOCAB_INFO.name = typeof pack.name === 'string' ? pack.name : '';   // the file's own name, for its card on Lists
     const appWords = new Set();
     Object.keys(VOCAB).forEach(k => VOCAB[k].items.forEach(i => appWords.add(i.jp + '|' + i.en)));
     Object.keys(pack.categories).forEach(key => {
@@ -1147,6 +1148,7 @@ function showTilePeekBubble(tile, item) {
     const extra = [reading ? escapeHtmlText(reading) : '', item.br ? tx('tiles.brazil', { w: escapeHtmlText(item.br) }) : '', item.note ? escapeHtmlText(item.note) : ''].filter(Boolean).join(' · ');
     b.innerHTML = `<div class="peek-jp">${escapeHtmlText(item.jp)}</div>${extra ? `<div class="peek-romaji">${extra}</div>` : ''}<div class="peek-en">${escapeHtmlText(item.en)}</div>`;
   }
+  if (item.keepRomaji) b.classList.add('peek-keep-romaji');   // asked for after an answer: Hide romaji doesn't hide it
   document.body.appendChild(b);
   const r = tile.getBoundingClientRect();
   const bw = b.offsetWidth, bh = b.offsetHeight;

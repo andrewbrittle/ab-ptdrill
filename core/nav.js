@@ -35,7 +35,8 @@ function nvCard(label, sub, items, onclick) {
   c.innerHTML = `<div class="cat-tile-top cat-tile-top-stack"><div class="group-name">${escapeHtmlText(label)}</div>` +
     (sub ? `<div class="random-choice-desc">${escapeHtmlText(sub)}</div>` : '') + '</div>' +
     (items ? '<div class="cat-bar"></div>' : '');
-  if (items) setupCatBar(c.querySelector('.cat-bar'), getCategoryBandCounts(items));
+  // items: words (scored per word), or { counts } for a bar of its own (a challenge's last 20).
+  if (items) setupCatBar(c.querySelector('.cat-bar'), Array.isArray(items) ? getCategoryBandCounts(items) : items.counts);
   return c;
 }
 
@@ -231,7 +232,8 @@ function nvRenderLists() {
   if (!view) return;
   view.innerHTML = '';
   const grid = nvEl('div', 'nv-grid');
-  (APP.nav.lists ? APP.nav.lists() : []).forEach(t => grid.appendChild(nvCard(t.label, t.sub || '', t.items || null, t.open)));
+  // t.style: an app can mark the card (Japanese: the list's colour and dashed edge, 19 Dec 2026).
+  (APP.nav.lists ? APP.nav.lists() : []).forEach(t => { const c = nvCard(t.label, t.sub || '', t.items || null, t.open); if (t.style) t.style(c); grid.appendChild(c); });
   view.appendChild(grid);
 }
 

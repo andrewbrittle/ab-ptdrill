@@ -248,7 +248,7 @@ function renderPicWordQuestion(q, ui) {
   q.options.forEach((o, idx) => {
     const btn = document.createElement('button');
     btn.className = 'opt';
-    const meaning = o.ro ? `${escapeHtmlText(o.ro)} · ${escapeHtmlText(o.en)}` : escapeHtmlText(o.en);
+    const meaning = escapeHtmlText(o.en);
     btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${size(o.jp)}px">${picWordHtml(o.jp)}</span><span class="opt-en picword-en" style="display:none">${meaning}</span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
@@ -266,7 +266,7 @@ function renderPicWordQuestion(q, ui) {
 // offered, and a question that finds sound off shows the words instead.
 // Same questions and scores as Hear it, pick the picture. Type 'pichear'.
 function buildPicHearDeck(scope) {
-  return buildPicPickDeck(scope).map(q => Object.assign(q, { disp: 'pichear', frontHtml: wordPictureHtml(q.char, q.answerEn, 'big') }));
+  return buildPicPickDeck(scope).map(q => Object.assign(q, { disp: 'pichear', frontHtml: wordPictureHtml(q.char, q.answerEn, 'big pichear-pic') }));
 }
 function startPicHear(scope, back) {
   if (pictureCardItems(scope).length < 4 || !soundAllowed()) return;
@@ -281,7 +281,9 @@ const PICHEAR_CSS = `
   .pichear-opt.pichear-now .pichear-icon { opacity: 1; color: var(--accent); transform: scale(1.25); }
   .pichear-opt.pichear-heard .pichear-icon { opacity: .55; }
   .pichear-opt .pichear-word small { display: block; font-size: 12px; font-weight: 500; opacity: .75; margin-top: 2px; }
-  .pichear-play { display: block; margin: 12px auto 0; width: auto; padding: 8px 26px; }
+  .pichear-play { display: block; margin: 8px auto 0; width: auto; padding: 8px 26px; }
+  /* A phone held upright: a smaller picture, so the four boxes are in view while they play (19 Dec 2026). */
+  html:not(.wide-layout) #q-char .pichear-pic img { width: min(160px, 42vw); height: min(160px, 42vw); }
   .pichear-note { text-align: center; font-size: 13px; color: var(--text-muted); min-height: 18px; margin-top: 6px; }`;
 let picHearGen = 0;
 function picHearOpts() { return [...document.querySelectorAll('#q-options .pichear-opt')]; }
@@ -321,17 +323,33 @@ function renderPicHearQuestion(q, ui) {
   q.options.forEach((o, idx) => {
     const btn = document.createElement('button');
     btn.className = 'opt pichear-opt';
-    const meaning = o.ro ? `${escapeHtmlText(o.ro)} · ${escapeHtmlText(o.en)}` : escapeHtmlText(o.en);
+    const meaning = escapeHtmlText(o.en);
     btn.innerHTML = `<span class="opt-num">${idx + 1}</span>`
       + `<span class="pichear-icon"${sound ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 9 8 9 12 5 12 19 8 15 3 15" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></span>`
       + `<span class="pichear-word opt-kana" style="font-size:${size(o.jp)}px;${sound ? 'display:none' : ''}">${picWordHtml(o.jp)}<small class="pichear-meaning" style="display:none">${meaning}</small></span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => {
-      if (answered) { picHearGen++; picHearOpts().forEach(b => b.classList.remove('pichear-now')); speakTarget(o.speakAs || o.jp); return; }
       if (!q.heardAll) { const n = document.getElementById('pichear-note'); if (n) n.textContent = tx(document.querySelector('.pichear-heard') ? 'pics.hearAllFirst' : 'pics.tapPlayFirst'); return; }
       choose(btn, o.value, q.answer, q.char);
     };
     container.appendChild(btn);
+  });
+}
+
+// After an answer, in every picture drill (19 Dec 2026, Andrew): the
+// choices show the word and its meaning, not the romaji - it was the first
+// thing the eye went to. The romaji is still there, a hold away: tap a choice
+// to hear it, hold it for its bubble (reading, romaji, meaning), as on the
+// word lists. The bubble shows the romaji even with Hide romaji on - it's
+// asked for. (choose() has just disabled the buttons.)
+function picChoicesAfterAnswer(q, sel) {
+  [...document.querySelectorAll(sel)].forEach((b, i) => {
+    const o = q.options[i];
+    if (!o) return;
+    b.disabled = false;
+    b.style.cursor = 'pointer';
+    b.onclick = () => { if (Date.now() < tilePeekSuppressClickUntil) return; speakTarget(o.speakAs || o.jp); };
+    attachTilePeek(b, { jp: o.jp, romaji: o.ro || '', en: o.en, speakAs: o.speakAs, keepRomaji: true });
   });
 }
 
@@ -343,14 +361,14 @@ const PICTURE_TYPES = {
     id: 'picpick', scoreKey: q => q.scoreKey,
     speechText: q => q.speakAs || q.char,
     render: (q, ui) => renderPicPickQuestion(q, ui),
-    reveal: () => document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }),
+    reveal: q => { document.querySelectorAll('.pic-opt .pic-opt-word').forEach(s => { s.style.display = ''; }); picChoicesAfterAnswer(q, '#q-options .pic-opt'); },
     answerHtml: (q, a) => picWordHtml(q.char),
   },
   picword: {
     id: 'picword', scoreKey: q => q.scoreKey,
     speechText: q => q.speakAs || q.char,
     render: (q, ui) => renderPicWordQuestion(q, ui),
-    reveal: () => document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }),
+    reveal: q => { document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }); picChoicesAfterAnswer(q, '#q-options .opt'); },
     answerHtml: (q, a) => picWordHtml(q.char),
   },
   pichear: {
@@ -359,9 +377,10 @@ const PICTURE_TYPES = {
     render: (q, ui) => renderPicHearQuestion(q, ui),
     // Every choice shows its word and meaning, and can be tapped to hear it
     // again (choose() has just disabled them).
-    reveal: () => {
+    reveal: q => {
       picHearGen++;
-      picHearOpts().forEach(b => { b.disabled = false; b.classList.remove('pichear-now'); b.style.cursor = 'pointer'; });
+      picHearOpts().forEach(b => b.classList.remove('pichear-now'));
+      picChoicesAfterAnswer(q, '#q-options .pichear-opt');
       document.querySelectorAll('.pichear-word, .pichear-meaning').forEach(s => { s.style.display = ''; });
       document.querySelectorAll('.pichear-icon').forEach(s => { s.style.display = 'none'; });
       const play = document.getElementById('pichear-play'); if (play) play.style.display = 'none';
