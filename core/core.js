@@ -1195,6 +1195,10 @@ const PEEK_SLIDE_PX = 40;
 function attachTilePeek(tile, item) {
   let timer = null, peeking = false, startX = 0, startY = 0, pointerId = null;
   let bubble = null, armed = false;
+  // Holding mustn't start the phone's own text selection (21 Dec 2026, Andrew:
+  // held on the kana, the bubble flickered as the text got selected).
+  tile.style.webkitUserSelect = 'none'; tile.style.userSelect = 'none'; tile.style.webkitTouchCallout = 'none';
+  tile.addEventListener('contextmenu', e => e.preventDefault());
   const slide = APP.peekSlide ? APP.peekSlide(item) : null;
   const begin = () => {
     timer = null;
@@ -2731,7 +2735,10 @@ function recordKanaResult(q, correct, halfCredit, production) {
   // if the hint/speak button was used first - wrong answers always cost the
   // full amount regardless, since that part was never in question.
   const increment = (correct && ((appSettings.hintPenalty && hintUsedThisQuestion) || halfCredit)) ? correctIncrement / 2 : correctIncrement;
-  const cur = kanaScores[key] ? kanaScores[key].score : 0;
+  // q.alsoScore (20 Dec 2026, Japanese particles): more keys moved the same
+  // way - a particle's use as well as the particle.
+  [key].concat(q.alsoScore || []).forEach(k => {
+  const cur = kanaScores[k] ? kanaScores[k].score : 0;
   const next = correct ? Math.min(2, cur + increment) : Math.max(-2, cur - wrongIncrement);
   // Rounding to 1dp used to be safe when 0.1 was the smallest possible step,
   // but the hint-penalty's 0.05 half-step for numbers/time (and now the 0.25
@@ -2743,7 +2750,8 @@ function recordKanaResult(q, correct, halfCredit, production) {
   // against. A genuine answer is the only thing that ever moves it, in
   // either direction - decay itself never writes back to kanaScores, it
   // only computes a derived value on read (see decayedScore/displayScore).
-  kanaScores[key] = { score: Math.round(next * 100) / 100, lastSeen: Date.now() };
+  kanaScores[k] = { score: Math.round(next * 100) / 100, lastSeen: Date.now() };
+  });
   saveKanaScores();
 }
 

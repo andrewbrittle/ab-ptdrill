@@ -54,7 +54,14 @@ const sbFixed = id => (sbM().fixed || []).includes(id);
 const sbReadingMode = id => BUILDER_MODES[id] && BUILDER_MODES[id].reading !== false;
 // A mode the current challenge can use: reading and Answer it can each be
 // switched off per mode (reading: false, answer: false).
-const sbModeOk = id => BUILDER_MODES[id] && (sbReverse ? sbReadingMode(id) : sbAnswer ? BUILDER_MODES[id].answer !== false : true);
+// A topic drill (19 Dec 2026, Andrew: reuse the sentence challenge rather
+// than build new drills): sbFocus names one of the language's BUILDER.focus
+// entries - { modes, title } - and the language's newTarget keeps to that
+// kind of sentence. Scored as the challenge as usual, plus its own last 20.
+let sbFocus = null;
+const sbFocusDef = () => sbFocus && BUILDER.focus ? BUILDER.focus[sbFocus] : null;
+const sbModeOk = id => BUILDER_MODES[id] && (sbReverse ? sbReadingMode(id) : sbAnswer ? BUILDER_MODES[id].answer !== false : true)
+  && (!sbFocusDef() || sbFocusDef().modes.includes(id));
 const sbSlots = () => sbM().slots.map(([id, role]) => ({ id, role }));
 const sbSlotIdx = id => sbSlots().findIndex(s => s.id === id);
 const sbHook = (name, ...a) => BUILDER[name] ? BUILDER[name](...a) : undefined;
@@ -101,9 +108,10 @@ function sbWeakestPart(rev) {
 // Kept in the part stores under ids no panel lists, so backup, restore and
 // sync carry them as they are.
 const SB_WHOLE = { challenge: '_all', reading: '_all', answer: 'a:_all', passage: 'rp:_all' };
+const sbWholeId = kind => SB_WHOLE[kind] || 'f:' + kind + ':_all';   // a topic drill's own (sbFocus)
 const sbWholeStore = kind => kind === 'reading' ? sbPartsR : sbParts;
 function sbRecordWhole(kind, ok) {
-  const store = sbWholeStore(kind), id = SB_WHOLE[kind];
+  const store = sbWholeStore(kind), id = sbWholeId(kind);
   const e = store[id] || { r: [], n: 0 };
   e.r.push(ok ? 1 : 0);
   if (e.r.length > 20) e.r = e.r.slice(-20);
@@ -113,7 +121,7 @@ function sbRecordWhole(kind, ok) {
 // Band counts for a tile bar (getCategoryBandCounts' shape): right at the
 // top, wrong at the bottom, the rest of the 20 still to do.
 function sbWholeCounts(kind) {
-  const e = sbWholeStore(kind)[SB_WHOLE[kind]], r = e ? e.r : [];
+  const e = sbWholeStore(kind)[sbWholeId(kind)], r = e ? e.r : [];
   const right = r.filter(x => x).length;
   return { untested: 20 - r.length, neg3: r.length - right, neg2: 0, neg1: 0, neutral: 0, pos1: 0, pos2: 0, pos3: 0, pos4: right };
 }
@@ -136,7 +144,8 @@ function sbRefreshPanels() {
   if (panel) panel.innerHTML = sbPartsPanelHtml(false) + sbPartsPanelHtml('answer') + sbPartsPanelHtml(true);
 }
 // challenge: false (builder) | true (sentence challenge) | 'reverse' (reading)
-function showSentenceBuilder(challenge) {
+function showSentenceBuilder(challenge, focus) {
+  sbFocus = challenge === true && focus ? focus : null;
   sbReverse = challenge === 'reverse';
   sbAnswer = challenge === 'answer'; sbShowQEn = false;
   sbChallenge = !!challenge;
@@ -145,7 +154,7 @@ function showSentenceBuilder(challenge) {
   sbSel = {}; sbTarget = null; sbTry = 0; sbDone = false; sbResult = null;
   sbHook('onReset', 'enter', challenge);
   const title = document.getElementById('sb-title');
-  if (title) title.textContent = sbHook('title') || (sbReverse ? tx('sb.titleReading') : sbAnswer ? tx('sb.titleAnswer') : sbChallenge ? tx('sb.titleChallenge') : tx('sb.titleBuilder'));
+  if (title) title.textContent = sbHook('title') || (sbFocusDef() ? sbFocusDef().title() : sbReverse ? tx('sb.titleReading') : sbAnswer ? tx('sb.titleAnswer') : sbChallenge ? tx('sb.titleChallenge') : tx('sb.titleBuilder'));
   sbStart();
   showScreen(BUILDER.screen || 'sb');
   window.scrollTo(0, 0);
@@ -237,7 +246,9 @@ function sbCheck() {
       const part = M.partFor ? M.partFor(id) : id;
       sbRecordPart(part, r === 'right');
     });
-    sbRecordWhole(sbReverse ? 'reading' : sbAnswer ? 'answer' : 'challenge', Object.values(res).every(r => r === 'right' || r === null));
+    const allRightFirst = Object.values(res).every(r => r === 'right' || r === null);
+    sbRecordWhole(sbReverse ? 'reading' : sbAnswer ? 'answer' : 'challenge', allRightFirst);
+    if (sbFocus) sbRecordWhole(sbFocus, allRightFirst);
     sbSaveParts();
   }
   // Wrong picks come off, so the second go starts from what's right.

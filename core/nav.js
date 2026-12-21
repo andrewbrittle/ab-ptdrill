@@ -169,8 +169,10 @@ function nvRenderGrammarHome() {
   const view = document.getElementById('nv-grammar-view');
   if (!view) return;
   view.innerHTML = '';
+  if (APP.nav.grammarTop) APP.nav.grammarTop(view);   // Japanese: the notes' search box (19 Dec 2026)
   const grid = nvEl('div', 'nv-grid');
-  (APP.nav.grammarHome || []).forEach(t => grid.appendChild(nvCard(t.label(), t.sub ? t.sub() : '', t.items ? t.items() : null, t.open)));
+  const cards = typeof APP.nav.grammarHome === 'function' ? APP.nav.grammarHome() : (APP.nav.grammarHome || []);
+  cards.forEach(t => grid.appendChild(nvCard(t.label(), t.sub ? t.sub() : '', t.items ? t.items() : null, t.open)));
   view.appendChild(grid);
 }
 
