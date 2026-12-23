@@ -45,7 +45,7 @@
     --border-hover: rgba(255,255,255,0.16);
     --text: #f8f6f2;
     --text-muted: rgba(248,246,242,0.66);
-    --text-dim: rgba(248,246,242,0.42);
+    --text-dim: rgba(248,246,242,0.50);   /* 23 Dec 2026: 0.42 measured 3.8:1, under the 4.5:1 guideline */
     --accent: #e8c97a;
     --accent-dim: rgba(232,201,122,0.12);
     --green: #6fcf97;
@@ -108,8 +108,8 @@
     --border: rgba(0,0,0,0.10);
     --border-hover: rgba(0,0,0,0.20);
     --text: #1a1a1a;
-    --text-muted: rgba(26,26,26,0.66);
-    --text-dim: rgba(26,26,26,0.45);
+    --text-muted: rgba(26,26,26,0.74);   /* kept clear of the stronger dim */
+    --text-dim: rgba(26,26,26,0.62);   /* 23 Dec 2026: 0.45 measured 2.8:1 */
     --accent: #a9740f;
     --accent-dim: rgba(169,116,15,0.12);
     --green: #2f9e5c;
@@ -406,6 +406,18 @@
 
   /* Drill screen */
   .progress-wrap { display: flex; align-items: center; gap: 12px; }
+  /* The drill's score line (23 Dec 2026): right, wrong, hints, then where you
+     are in the round in the highlight colour. Drops under the bar if the
+     screen is too narrow for both. */
+  #screen-drill .progress-wrap { flex-wrap: wrap; row-gap: 6px; }
+  #screen-drill .progress-bar-bg { flex: 1 1 90px; }
+  .score-line { display: flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--text-muted); }
+  .score-line b { font-weight: 700; }
+  .sl-right { color: var(--green); } .sl-wrong { color: var(--red); } .sl-hints { color: var(--blue); }
+  .sl-sep { color: var(--text-dim); }
+  .score-line .progress-label { font-size: 15px; font-weight: 700; color: var(--accent); }
+  /* Less space above the drill's back link (23 Dec 2026). */
+  main:has(> #screen-drill.visible) { padding-top: 0.75rem; }
   .progress-bar-bg { flex: 1; height: 3px; background: var(--surface2); border-radius: 99px; }
   .progress-bar-fill { height: 3px; border-radius: 99px; background: var(--accent); transition: width 0.3s; }
   .progress-label { font-size: 12px; font-weight: 600; color: var(--text-dim); white-space: nowrap; }
@@ -1180,7 +1192,7 @@
 
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261223.001</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261223.003</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -1330,15 +1342,12 @@
 
   <!-- Drill screen -->
   <div class="screen" id="screen-drill">
+    <!-- One score line beside the progress bar (23 Dec 2026, Andrew: the four
+         score boxes took 66px above every question). "left" is kept hidden,
+         as "5 / 20" says it. -->
     <div class="progress-wrap">
       <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
-      <div class="progress-label" id="prog-label">1 / 0</div>
-    </div>
-    <div class="stats-row">
-      <div class="stat-pill"><div class="stat-num green" id="stat-correct">0</div><div class="stat-lbl" data-t="page.correct"></div></div>
-      <div class="stat-pill"><div class="stat-num red" id="stat-wrong">0</div><div class="stat-lbl" data-t="page.wrong"></div></div>
-      <div class="stat-pill"><div class="stat-num blue" id="stat-hints">0</div><div class="stat-lbl" data-t="page.hints"></div></div>
-      <div class="stat-pill"><div class="stat-num gold" id="stat-left">0</div><div class="stat-lbl" data-t="page.left"></div></div>
+      <div class="score-line"><span class="sl-right"><b id="stat-correct">0</b> <span data-t="sl.right"></span></span><span class="sl-sep">·</span><span class="sl-wrong"><b id="stat-wrong">0</b> <span data-t="sl.wrong"></span></span><span class="sl-sep">·</span><span class="sl-hints"><b id="stat-hints">0</b> <span data-t="sl.hints"></span></span><span class="sl-sep">·</span><span class="progress-label" id="prog-label">1 / 0</span><span id="stat-left" hidden>0</span></div>
     </div>
     <div class="card">
       <div style="text-align:center;"><span class="type-badge" id="q-badge">base</span></div>
@@ -1881,45 +1890,45 @@
      publish.sh fills in the version in each ?v= from pt/VERSION (30 Nov 2026).
      (Every script tag below has one - vocab.js, grammar.js, lang/pt.js,
      and each file in core/ and pt/.) -->
-<script src="vocab.js?v=261223.001"></script>
+<script src="vocab.js?v=261223.003"></script>
 <!-- The word groups for the navigation (12 Dec 2026). -->
-<script src="pt/groups.js?v=261223.001"></script>
+<script src="pt/groups.js?v=261223.003"></script>
 <!-- Verbs, contractions and grammar notes (2026-10-11). -->
-<script src="grammar.js?v=261223.001"></script>
+<script src="grammar.js?v=261223.003"></script>
 <!-- The language module (2026-11-06): Portuguese rules - numbers and times so
      far - as a JavaScript module, handed to the app as window.LANG. Module
      scripts and "defer" scripts run in page order once the page has loaded,
      so this always runs before app.js below. -->
 <script type="module">
-import pt from './lang/pt.js?v=261223.001';
+import pt from './lang/pt.js?v=261223.003';
 window.LANG = pt;
 </script>
 <!-- The app (2026-11-07: split into the shared core and the Portuguese
      features). "defer" scripts run in this order once the page has loaded;
      core/start.js goes last because it starts the app. -->
-<script defer src="ui/en.js?v=261223.001"></script>
-<script defer src="pt/text-en.js?v=261223.001"></script>
-<script defer src="core/text.js?v=261223.001"></script>
-<script defer src="pt/app.js?v=261223.001"></script>
-<script defer src="pt/starter.js?v=261223.001"></script>
-<script defer src="core/core.js?v=261223.001"></script>
-<script defer src="core/layout.js?v=261223.001"></script>
-<script defer src="core/playthrough.js?v=261223.001"></script>
-<script defer src="core/starter.js?v=261223.001"></script>
-<script defer src="core/questions.js?v=261223.001"></script>
-<script defer src="core/pictures.js?v=261223.001"></script>
-<script defer src="pt/pictures.js?v=261223.001"></script>
-<script defer src="pt/sounds.js?v=261223.001"></script>
-<script defer src="pt/verbs.js?v=261223.001"></script>
-<script defer src="pt/grammar-screen.js?v=261223.001"></script>
-<script defer src="pt/numbers.js?v=261223.001"></script>
-<script defer src="pt/greeting.js?v=261223.001"></script>
-<script defer src="pt/sentences.js?v=261223.001"></script>
-<script defer src="pt/desk-sheets.js?v=261223.001"></script>
-<script defer src="core/builder.js?v=261223.001"></script>
-<script defer src="pt/builder.js?v=261223.001"></script>
-<script defer src="pt/reading.js?v=261223.001"></script>
-<script defer src="core/nav.js?v=261223.001"></script>
-<script defer src="core/start.js?v=261223.001"></script>
+<script defer src="ui/en.js?v=261223.003"></script>
+<script defer src="pt/text-en.js?v=261223.003"></script>
+<script defer src="core/text.js?v=261223.003"></script>
+<script defer src="pt/app.js?v=261223.003"></script>
+<script defer src="pt/starter.js?v=261223.003"></script>
+<script defer src="core/core.js?v=261223.003"></script>
+<script defer src="core/layout.js?v=261223.003"></script>
+<script defer src="core/playthrough.js?v=261223.003"></script>
+<script defer src="core/starter.js?v=261223.003"></script>
+<script defer src="core/questions.js?v=261223.003"></script>
+<script defer src="core/pictures.js?v=261223.003"></script>
+<script defer src="pt/pictures.js?v=261223.003"></script>
+<script defer src="pt/sounds.js?v=261223.003"></script>
+<script defer src="pt/verbs.js?v=261223.003"></script>
+<script defer src="pt/grammar-screen.js?v=261223.003"></script>
+<script defer src="pt/numbers.js?v=261223.003"></script>
+<script defer src="pt/greeting.js?v=261223.003"></script>
+<script defer src="pt/sentences.js?v=261223.003"></script>
+<script defer src="pt/desk-sheets.js?v=261223.003"></script>
+<script defer src="core/builder.js?v=261223.003"></script>
+<script defer src="pt/builder.js?v=261223.003"></script>
+<script defer src="pt/reading.js?v=261223.003"></script>
+<script defer src="core/nav.js?v=261223.003"></script>
+<script defer src="core/start.js?v=261223.003"></script>
 </body>
 </html>

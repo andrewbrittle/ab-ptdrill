@@ -107,7 +107,7 @@ function sbWeakestPart(rev) {
 // challenge's tile bar. Reading passage keeps one per statement the same way.
 // Kept in the part stores under ids no panel lists, so backup, restore and
 // sync carry them as they are.
-const SB_WHOLE = { challenge: '_all', reading: '_all', answer: 'a:_all', passage: 'rp:_all' };
+const SB_WHOLE = { challenge: '_all', reading: '_all', answer: 'a:_all', passage: 'rp:_all', listen: 'rpl:_all' };   // listen: Reading passage heard (23 Dec 2026)
 const sbWholeId = kind => SB_WHOLE[kind] || 'f:' + kind + ':_all';   // a topic drill's own (sbFocus)
 const sbWholeStore = kind => kind === 'reading' ? sbPartsR : sbParts;
 function sbRecordWhole(kind, ok) {

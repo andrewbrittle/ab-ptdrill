@@ -99,7 +99,9 @@ html.wide-layout #screen-drill .card:not(:has(.pic-options)) > * { grid-column: 
 html.wide-layout #screen-drill .card:not(:has(.pic-options)) > #q-char {
   grid-column: 1; grid-row: 1 / span 30; align-self: center; margin: 0; }
 html.wide-layout #q-char .word-pic.big img { width: min(400px, 38vw); height: min(400px, 38vw); }
-html.wide-layout #screen-drill .options.pic-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Four pictures across only where they fit (23 Dec 2026: a laptop window
+   narrowed to phone width squeezed 110px pictures into 72px columns). */
+@media (min-width: 600px) { html.wide-layout #screen-drill .options.pic-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 html.wide-layout #screen-drill .pic-opt .word-pic img {
   width: max(110px, min(200px, 19vw, calc(100dvh - 540px))); height: max(110px, min(200px, 19vw, calc(100dvh - 540px))); }
 html.wide-layout #screen-drill .card > #next-btn { margin-top: 14px; width: 100%; }
@@ -116,8 +118,12 @@ html.wide-layout :is(#match-category-list, #match-pictures-view, #match-theme-vi
    and their lists of cards side by side - two across, three for tiles -
    in .wide-cards (wrapped by wideCardRuns below). Reading pages stay a
    readable width. */
-html.wide-layout .screen:not(#screen-drill):not(:is(#screen-grammar, #screen-study-guide, #screen-grammar-note, #screen-reading, #screen-read-it, #screen-progress)) { max-width: 960px; }
+html.wide-layout .screen:not(#screen-drill):not(:is(#screen-grammar, #screen-study-guide, #screen-grammar-note, #screen-reading, #screen-read-it, #screen-progress, #screen-sentence-builder, #screen-sb)) { max-width: 960px; }
 html.wide-layout :is(#screen-grammar, #screen-study-guide, #screen-grammar-note, #screen-reading, #screen-read-it, #screen-progress) { max-width: 820px; }
+/* The sentence builder alone uses the window's width (23 Dec 2026, from the
+   appearance review: at 1440 wide the page stopped at 960 but the seven
+   columns need about 1024, so half the Verb column was cut off). */
+html.wide-layout :is(#screen-sentence-builder, #screen-sb) { max-width: none; }
 .wide-cards { display: contents; }
 html.wide-layout .wide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; margin: 10px 0; }
 html.wide-layout .wide-cards.tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
