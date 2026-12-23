@@ -437,7 +437,13 @@ function chooseTypedAnswer(rawInput, q) {
   if (submitBtn) submitBtn.disabled = true;
   // match: { kind, accentSlip, noArticle, form } or null; wrongArticle: the
   // form with the right article, when only the article was wrong.
-  const { match, wrongArticle } = LANG.compareTyped(acceptedForms(q), rawInput);
+  let { match, wrongArticle } = LANG.compareTyped(acceptedForms(q), rawInput);
+  // An accent "slip" that spells another word or form isn't a slip (23 Dec
+  // 2026, the review: falamos for falámos is "we speak" for "we spoke"; avó
+  // for avô a grandmother). APP.realForms: every word and form the app knows,
+  // normalised - a language with no accents leaves it out.
+  let otherWord = '';
+  if (match && match.accentSlip && APP.realForms && APP.realForms().has(LANG.normalise(rawInput))) { otherWord = LANG.normalise(rawInput); match = null; }
   const strict = !!appSettings.strictAccents;
   const isCorrect = !!match && !(match.accentSlip && strict);
   if (input) input.classList.add(isCorrect ? 'correct' : 'wrong');
@@ -450,6 +456,7 @@ function chooseTypedAnswer(rawInput, q) {
   if (match && match.kind === 'brazil') notes.push(tx('typed.brazilianForm', { w: escapeHtmlText(q.expect || q.char) }));
   if (match && match.noArticle && !match.accentSlip) notes.push(tx('typed.rememberArticle', { w: escapeHtmlText(match.form) }));
   if (wrongArticle) notes.push(tx('typed.checkArticle', { w: escapeHtmlText(wrongArticle) }));
+  if (otherWord) notes.push(tx('typed.otherWord', { w: escapeHtmlText(otherWord) }));
   const noteHtml = notes.map(n => `<div class="feedback-standard-note">${n}</div>`).join('');
 
   recordKanaResult(q, isCorrect, !!(match && match.accentSlip), true);

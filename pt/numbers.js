@@ -17,23 +17,28 @@ function pickChallengeNumber() {
   if (r < 0.92) return Math.floor(Math.random() * 9000) + 1000;   // years, prices, addresses
   return Math.floor(Math.random() * 90000) + 10000;
 }
-// Wrong options that differ by one digit (or a nudge), so you have to read
-// the whole thing.
+// Wrong options as a square (23 Dec 2026, from the review: each wrong option
+// was the answer with one digit changed, so the answer was the one most like
+// the others, and a script picking that alone scored 93%). Two changes are
+// made, each alone and both together - n, A, B, AB - so every option is one
+// change from two others and none stands out.
 function numberDistractors(n) {
   const s = String(n);
-  const cands = new Set();
-  for (let i = 0; i < s.length && cands.size < 8; i++) {
-    const d = +s[i];
-    [1, -1, 2].forEach(delta => {
-      const nd = d + delta;
-      if (nd < 0 || nd > 9 || (i === 0 && nd === 0 && s.length > 1)) return;
-      const c = +(s.slice(0, i) + nd + s.slice(i + 1));
-      if (c !== n) cands.add(c);
-    });
+  const digitChange = i => {
+    const d = +s[i], ds = shuffle([1, -1, 2, -2]).map(x => d + x).filter(nd => nd >= 0 && nd <= 9 && !(i === 0 && nd === 0 && s.length > 1));
+    return ds.length ? (x => { const t = String(x).padStart(s.length, '0'); return +(t.slice(0, i) + ds[0] + t.slice(i + 1)); }) : null;
+  };
+  const changes = [];
+  for (let i = 0; i < s.length; i++) { const f = digitChange(i); if (f) changes.push(f); }
+  if (n < 100) changes.push(x => x + 10);   // treze / vinte e três, nove / dezanove
+  for (let tries = 0; tries < 20 && changes.length >= 2; tries++) {
+    const [fa, fb] = shuffle(changes.slice()).slice(0, 2);
+    const A = fa(n), B = fb(n), AB = fb(A);
+    if (new Set([n, A, B, AB]).size === 4 && [A, B, AB].every(x => x >= 0 && x < 100000)) return shuffle([A, B, AB]);
   }
-  if (n >= 13 && n <= 19) cands.add(n + 10); // treze / vinte e três…
-  while (cands.size < 3) { const c = Math.floor(Math.random() * 100); if (c !== n) cands.add(c); }
-  return shuffle([...cands]).slice(0, 3);
+  const out = new Set();
+  while (out.size < 3) { const c = Math.floor(Math.random() * 100); if (c !== n) out.add(c); }
+  return [...out];
 }
 
 // ---------- Times ----------
@@ -65,20 +70,25 @@ function pickTimeFrame() {
   const r = Math.random();
   return r < 0.35 ? 'none' : r < 0.6 ? 'at' : r < 0.75 ? 'around' : r < 0.88 ? 'until' : 'from';
 }
+// A square, as the numbers (23 Dec 2026): two of hour, minutes, morning /
+// afternoon and the join (at / until / from / around), alone and together.
 function timeDistractors(t) {
-  const out = [];
-  const seen = new Set([LANG.timeToWords(t.h, t.m, t.frame, t.style)]);
-  const add = (h, m, frame) => {
-    const s = LANG.timeToWords((h + 24) % 24, (m + 60) % 60, frame, t.style);
-    if (!seen.has(s)) { seen.add(s); out.push(s); }
-  };
-  const tries = shuffle([[t.h + 1, t.m, t.frame], [t.h - 1, t.m, t.frame], [t.h, t.m + 5, t.frame], [t.h, t.m - 5, t.frame],
-    [t.h + 12, t.m, t.frame], [t.h, t.m, shuffle(Object.keys(TIME_FRAMES).filter(f => f !== t.frame))[0]]]);
-  // Keep one "other frame" option in most rounds - the joins are half the point.
-  tries.sort((a, b) => (b[2] !== t.frame) - (a[2] !== t.frame));
-  tries.forEach(([h, m, f]) => { if (out.length < 3) add(h, m, f); });
-  while (out.length < 3) add(Math.floor(Math.random() * 24), pickTimeMinute(), t.frame);
-  return out;
+  const words = d => LANG.timeToWords((d.h + 24) % 24, (d.m + 60) % 60, d.frame, t.style);
+  const dims = [
+    d => ({ ...d, h: d.h + (Math.random() < 0.5 ? 1 : -1) }),
+    d => ({ ...d, m: d.m + [5, -5, 10, 30][Math.floor(Math.random() * 4)] }),
+    d => ({ ...d, h: d.h + 12 }),
+    d => ({ ...d, frame: shuffle(Object.keys(TIME_FRAMES).filter(f => f !== d.frame))[0] }),
+  ];
+  const ans = words(t);
+  for (let tries = 0; tries < 30; tries++) {
+    const [fa, fb] = shuffle(dims.slice()).slice(0, 2);
+    const A = fa(t), B = fb(t), AB = { ...A };
+    ['h', 'm', 'frame'].forEach(k => { if (B[k] !== t[k]) AB[k] = B[k]; });
+    const out = [A, B, AB].map(words);
+    if (new Set(out.concat(ans)).size === 4) return out;
+  }
+  return [dims[0](t), dims[1](t), dims[3](t)].map(words);
 }
 
 // ---------- Questions ----------

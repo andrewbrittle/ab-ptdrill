@@ -4,13 +4,16 @@
 // grammar.js): where its scores are saved, its extra screens, and how they
 // sit in the navigation. Loaded before the core, which reads it as APP.
 window.APP = {
+  // Every word and verb form, normalised (23 Dec 2026): an accent slip that
+  // spells one of them is wrong, not "watch the accents" (core/questions.js).
+  realForms: () => ptRealForms(),
   // Saved data is stored under names starting with this (ptDrillKanaScores,
   // ptDrillSettings...) so nothing is shared with the Japanese apps on the
   // same site. Never change it: it's how your scores are found again.
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-12-21',
+  latestChangelog: '2026-12-23',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
@@ -100,3 +103,14 @@ window.APP = {
   // Shown under "Tap to hear" when the device has no Portugal voice.
   voiceNotes: { fallback: tx('voice.brazilOnly'), none: tx('voice.none') },
 };
+
+// Every Portuguese word the app knows and every form of every verb, as
+// typed answers are compared (LANG.normalise). Built once, when first needed.
+let ptRealFormsCache = null;
+function ptRealForms() {
+  if (ptRealFormsCache) return ptRealFormsCache;
+  const out = new Set(), add = s => String(s || '').split(/\s*\/\s*/).forEach(p => { const n = LANG.normalise(p); if (n) { out.add(n); out.add(n.replace(/^(o|a|os|as)\s+/, '')); } });
+  Object.values(typeof VOCAB !== 'undefined' ? VOCAB : {}).forEach(cat => (cat.items || []).forEach(i => add(i.jp)));
+  if (typeof GRAMMAR !== 'undefined') GRAMMAR.verbs.forEach(v => { add(v.inf); verbTenses(v).forEach(t => { for (let p = 0; p < 5; p++) { try { const c = conjugate(v, t, p); add(c.form); (c.alt || []).forEach(add); } catch (e) { /* a tense this verb lacks */ } } }); });
+  return (ptRealFormsCache = out);
+}

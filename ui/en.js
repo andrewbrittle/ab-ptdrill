@@ -141,6 +141,7 @@ window.UI_TEXT = {
   "typed.checkArticle": "Check the article: {w}",
   "typed.rememberArticle": "Remember the article: {w}",
   "typed.watchAccents": "Watch the accents: {w}",
+  "typed.otherWord": "{w} is a different word - the accent changes the meaning",
   "types.numbers": "Numbers",
   "types.times": "Times",
 

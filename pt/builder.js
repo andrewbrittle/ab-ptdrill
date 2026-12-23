@@ -334,13 +334,20 @@ function sbEnOf(sel) {
   } else parts = [subj, verbEn, sel.what && sel.what.en, sel.where && sel.where.en, withEn, whenEn, yet];
   return enTidy(sCap(parts.filter(Boolean).join(' '))) + '.';
 }
+// Describing words where ser and estar both fit the English (23 Dec 2026,
+// from the review: "The custard tarts are delicious" marked estão deliciosos
+// wrong - for food you're eating, estar is natural; "expensive", "lovely /
+// cute" and "boring" are the same). Either verb is right with these.
+const SB_EITHER_BE = new Set(['delicioso', 'caro', 'giro', 'aborrecido']);
+const sbEitherBe = adj => !!adj && SB_EITHER_BE.has(adj.pt);
+
 // Gentle notes in the free builder: what a teacher would point out.
 function sbNotes(sel) {
   const notes = [];
   const f = sel.form;
   if (sbMode === 'like') return sbLikeNotes(sel);
   if (sbMode === 'being') {
-    if (sel.adj && sel.verb && sel.adj.be !== sel.verb.pt) notes.push(sel.adj.be === 'estar' ? tx('sbNote.isEstar', { w: sel.adj.pt }) : tx('sbNote.isSer', { w: sel.adj.pt }));
+    if (sel.adj && sel.verb && sel.adj.be !== sel.verb.pt && !sbEitherBe(sel.adj)) notes.push(sel.adj.be === 'estar' ? tx('sbNote.isEstar', { w: sel.adj.pt }) : tx('sbNote.isSer', { w: sel.adj.pt }));
     if (f && sel.who && f.p !== sel.who.p) notes.push(tx('sbNote.wrongPerson', { form: f.pt, person: SB_PERSON_LABEL[f.p], who: sel.who.pt, right: vForm(f.verb, 'pres', sel.who.p) }));
     if (sel.agree && sel.who) { const right = sbAdjForm(sel.adj, sel.who.g, !!sel.who.pl); if (sel.agree.pt !== right) notes.push(`${sel.who.pt} → ${right}`); }
     return notes;
@@ -668,7 +675,10 @@ setBuilderLanguage({
   beforeCheck: sel => sbLikeAdopt(sel),
   // A form is right if it's the same word - and in reading, the same tense
   // too, unless the word is both (comemos: we eat / we ate).
-  formsMatch: (sf, tf, T) => sf.pt === tf.pt && (sf.tense === tf.tense || !sbReverse || sbFormAmbiguous(T.verb.pt, tf.p)),
+  formsMatch: (sf, tf, T) => (sf.pt === tf.pt || (sbMode === 'being' && sbEitherBe(T.adj) && sf.p === tf.p && sf.tense === tf.tense && ['ser', 'estar'].includes(sf.verb)))
+    && (sf.tense === tf.tense || !sbReverse || sbFormAmbiguous(T.verb.pt, tf.p)),
+  // Being, a word that takes either: the other verb is right too.
+  mark: (id, s, t) => id === 'verb' && sbMode === 'being' && s && t && sbEitherBe(sbTarget && sbTarget.sel && sbTarget.sel.adj) && ['ser', 'estar'].includes(s.pt) ? 'right' : undefined,
   // A wrong pick that comes off takes what hangs on it too.
   clearWith: { verb: ['form', 'what'], adj: ['agree'] },
   partDefs: SB_PART_DEFS,

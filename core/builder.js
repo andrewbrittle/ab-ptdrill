@@ -351,6 +351,7 @@ function sbRender() {
   // Columns
   colsEl.innerHTML = '';
   colsEl.classList.toggle('sb-rev', sbReverse);
+  colsEl.classList.toggle('sb-done', !!sbDone);   // a language can hide card aids until Check (Portuguese, 23 Dec 2026)
   if (BUILDER.drawColumns) { BUILDER.drawColumns(colsEl); return; }
   const T = sbDone && sbTarget ? sbTargetSel() : null;
   const column = (id, note, fill) => {

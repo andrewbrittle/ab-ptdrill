@@ -530,6 +530,10 @@
   .sb-rev .sb-card { display: flex; flex-direction: column; }
   .sb-rev .sb-card .ds-en { order: 1; font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
   .sb-rev .sb-card .ds-pt { order: 2; font-size: 11px; font-weight: 500; color: var(--text-dim); }
+  /* Until Check, the Portuguese under each English card is hidden (23 Dec
+     2026, from the review): the sentence is on screen, so the cards could
+     be matched to it by eye without understanding it. */
+  .sb-rev:not(.sb-done) .sb-card .ds-pt { visibility: hidden; }
   .sb-rev .sb-form { font-size: 12px; text-align: left; }
   .sbp-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 6px; }
   .sbp-title { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
@@ -542,9 +546,11 @@
   .sbp-note { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
   .sb-tip { font-size: 11px; color: var(--text-dim); text-align: center; max-width: 640px; margin: 0 auto; }
   @media (min-width: 900px) and (min-height: 520px) {
-    #screen-sb { --sbw: clamp(118px, 10.5vw, 160px); }
-    .sb-card .ds-pt { font-size: clamp(14px, 1.2vw, 18px); }
-    .sb-pt { font-size: clamp(20px, 1.8vw, 26px); }
+    /* Capped by height too (22 Dec 2026, as Japanese): a wider but no taller
+       window must never show fewer cards. */
+    #screen-sb { --sbw: clamp(118px, min(10.5vw, 15vh), 160px); }
+    .sb-card .ds-pt { font-size: clamp(14px, min(1.2vw, 1.71vh), 18px); }
+    .sb-pt { font-size: clamp(20px, min(1.8vw, 2.57vh), 26px); }
   }
   /* Phone on its side: a slimmer strip, so more of the columns show. */
   @media (max-height: 500px) {
@@ -1174,7 +1180,7 @@
 
     <div style="text-align:center; font-size:12px; color:var(--accent); margin-top:0.75rem;" data-t-html="page.any-problems"></div>
     <div style="text-align:center; font-size:11px; color:var(--text-dim); margin-top:0.5rem;" data-t="page.copyright"></div>
-    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261221.001</div>
+    <div style="text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:0.75rem;">v261223.001</div>
   </div>
 
   <div class="screen" id="screen-settings-files">
@@ -1875,45 +1881,45 @@
      publish.sh fills in the version in each ?v= from pt/VERSION (30 Nov 2026).
      (Every script tag below has one - vocab.js, grammar.js, lang/pt.js,
      and each file in core/ and pt/.) -->
-<script src="vocab.js?v=261221.001"></script>
+<script src="vocab.js?v=261223.001"></script>
 <!-- The word groups for the navigation (12 Dec 2026). -->
-<script src="pt/groups.js?v=261221.001"></script>
+<script src="pt/groups.js?v=261223.001"></script>
 <!-- Verbs, contractions and grammar notes (2026-10-11). -->
-<script src="grammar.js?v=261221.001"></script>
+<script src="grammar.js?v=261223.001"></script>
 <!-- The language module (2026-11-06): Portuguese rules - numbers and times so
      far - as a JavaScript module, handed to the app as window.LANG. Module
      scripts and "defer" scripts run in page order once the page has loaded,
      so this always runs before app.js below. -->
 <script type="module">
-import pt from './lang/pt.js?v=261221.001';
+import pt from './lang/pt.js?v=261223.001';
 window.LANG = pt;
 </script>
 <!-- The app (2026-11-07: split into the shared core and the Portuguese
      features). "defer" scripts run in this order once the page has loaded;
      core/start.js goes last because it starts the app. -->
-<script defer src="ui/en.js?v=261221.001"></script>
-<script defer src="pt/text-en.js?v=261221.001"></script>
-<script defer src="core/text.js?v=261221.001"></script>
-<script defer src="pt/app.js?v=261221.001"></script>
-<script defer src="pt/starter.js?v=261221.001"></script>
-<script defer src="core/core.js?v=261221.001"></script>
-<script defer src="core/layout.js?v=261221.001"></script>
-<script defer src="core/playthrough.js?v=261221.001"></script>
-<script defer src="core/starter.js?v=261221.001"></script>
-<script defer src="core/questions.js?v=261221.001"></script>
-<script defer src="core/pictures.js?v=261221.001"></script>
-<script defer src="pt/pictures.js?v=261221.001"></script>
-<script defer src="pt/sounds.js?v=261221.001"></script>
-<script defer src="pt/verbs.js?v=261221.001"></script>
-<script defer src="pt/grammar-screen.js?v=261221.001"></script>
-<script defer src="pt/numbers.js?v=261221.001"></script>
-<script defer src="pt/greeting.js?v=261221.001"></script>
-<script defer src="pt/sentences.js?v=261221.001"></script>
-<script defer src="pt/desk-sheets.js?v=261221.001"></script>
-<script defer src="core/builder.js?v=261221.001"></script>
-<script defer src="pt/builder.js?v=261221.001"></script>
-<script defer src="pt/reading.js?v=261221.001"></script>
-<script defer src="core/nav.js?v=261221.001"></script>
-<script defer src="core/start.js?v=261221.001"></script>
+<script defer src="ui/en.js?v=261223.001"></script>
+<script defer src="pt/text-en.js?v=261223.001"></script>
+<script defer src="core/text.js?v=261223.001"></script>
+<script defer src="pt/app.js?v=261223.001"></script>
+<script defer src="pt/starter.js?v=261223.001"></script>
+<script defer src="core/core.js?v=261223.001"></script>
+<script defer src="core/layout.js?v=261223.001"></script>
+<script defer src="core/playthrough.js?v=261223.001"></script>
+<script defer src="core/starter.js?v=261223.001"></script>
+<script defer src="core/questions.js?v=261223.001"></script>
+<script defer src="core/pictures.js?v=261223.001"></script>
+<script defer src="pt/pictures.js?v=261223.001"></script>
+<script defer src="pt/sounds.js?v=261223.001"></script>
+<script defer src="pt/verbs.js?v=261223.001"></script>
+<script defer src="pt/grammar-screen.js?v=261223.001"></script>
+<script defer src="pt/numbers.js?v=261223.001"></script>
+<script defer src="pt/greeting.js?v=261223.001"></script>
+<script defer src="pt/sentences.js?v=261223.001"></script>
+<script defer src="pt/desk-sheets.js?v=261223.001"></script>
+<script defer src="core/builder.js?v=261223.001"></script>
+<script defer src="pt/builder.js?v=261223.001"></script>
+<script defer src="pt/reading.js?v=261223.001"></script>
+<script defer src="core/nav.js?v=261223.001"></script>
+<script defer src="core/start.js?v=261223.001"></script>
 </body>
 </html>

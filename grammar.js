@@ -192,11 +192,13 @@ window.PT_DRILL_GRAMMAR = {
       { kind: 'family', pt: 'o meu primo', p: 2, en: 'my cousin', g: 'm' },
       { kind: 'family', pt: 'a minha avó', p: 2, en: 'my grandmother', g: 'f', elderly: true },
       { kind: 'family', pt: 'os meus pais', p: 4, en: 'my parents', g: 'm', pl: true },
-      { kind: 'friend', pt: 'o meu amigo', p: 2, en: 'my friend', g: 'm' },
-      { kind: 'friend', pt: 'a minha amiga', p: 2, en: 'my friend', g: 'f' },
+      // Labelled (m) / (f) (23 Dec 2026, the review): both cards said "my
+      // friend", and only the target's was right.
+      { kind: 'friend', pt: 'o meu amigo', p: 2, en: 'my friend (m)', g: 'm' },
+      { kind: 'friend', pt: 'a minha amiga', p: 2, en: 'my friend (f)', g: 'f' },
       { kind: 'friend', pt: 'os meus amigos', p: 4, en: 'my friends', g: 'm', pl: true },
-      { kind: 'colleague', pt: 'o meu colega', p: 2, en: 'my colleague', g: 'm' },
-      { kind: 'colleague', pt: 'a minha colega', p: 2, en: 'my colleague', g: 'f' },
+      { kind: 'colleague', pt: 'o meu colega', p: 2, en: 'my colleague (m)', g: 'm' },
+      { kind: 'colleague', pt: 'a minha colega', p: 2, en: 'my colleague (f)', g: 'f' },
     ],
     // WHO WITH - "com" + these (com o → com o; no contraction with com).
     companions: [

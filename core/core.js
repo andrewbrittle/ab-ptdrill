@@ -1780,7 +1780,11 @@ function drillMissed() {
   const kept = missedItems.filter(q => missedSet.has(q.char + '|' + q.answer));
   const keptKeys = new Set(kept.map(q => q.char + '|' + q.answer));
   const rebuilt = (APP.rebuildMissed ? APP.rebuildMissed(missedSet) : []).filter(q => !keptKeys.has(q.char + '|' + q.answer));
-  const again = [...rebuilt, ...kept];
+  // A type can build its retry afresh instead (type.retry - Japanese
+  // particles: the same sentence again only tests memory of the answer).
+  const retryType = kept.map(q => questionType(q)).find(t => t && t.retry);
+  const fresh = retryType ? (retryType.retry(kept.filter(q => questionType(q) === retryType)) || []) : [];
+  const again = [...rebuilt, ...kept.filter(q => !(retryType && questionType(q) === retryType)), ...fresh];
   if (!again.length) return; // never an empty drill
   // Missed flashcards come back as flashcards (a rebuilt question starts plain).
   const cardMode = (deck.find(q => q.cardMode) || {}).cardMode;

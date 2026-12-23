@@ -21,9 +21,15 @@ registerQuestionType({
   prompt: (q, charDisplay, promptEl) => {
     charDisplay.style.fontSize = q.reverse ? promptFontSize(q.char) : '72px';
     charDisplay.textContent = q.char;
-    promptEl.textContent = q.reverse ? q.howItSounds : tx('script.whatSound');
+    // Sound to letter: the hint's "not b" names the lookalike, which points
+    // straight at the letter (23 Dec 2026, the review) - so that part waits
+    // until the question is answered.
+    promptEl.textContent = q.reverse ? scriptHintBefore(q.howItSounds) : tx('script.whatSound');
   },
+  reveal: q => { if (!q.reverse) return; const el = document.getElementById('q-prompt'); if (el) el.textContent = q.howItSounds; },
 });
+// "v in "van", not b" -> "v in "van"": the warning about a lookalike is cut.
+const scriptHintBefore = h => String(h || '').split(/[;,]\s*not\b/)[0].trim();
 registerQuestionType({
   id: 'read', badge: tx('script.reading'), scoring: 'item',
   render: (q, ui) => {
