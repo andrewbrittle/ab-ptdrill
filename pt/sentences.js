@@ -125,7 +125,7 @@ function sTime(tense, filter) {
   return pool.length ? sPick(pool) : null;
 }
 function sCompanion(subj, opts = {}) {
-  const pool = SENT.companions.filter(c => c.who !== subj.pt && (!c.work || opts.work) && !(subj.kind === 'family' && c.pt === 'com a família'));
+  const pool = SENT.companions.filter(c => c.who !== subj.pt && (!c.work || opts.work) && !(subj.kind === 'family' && c.pt === 'com a família') && !(/ (pai|mãe)$/.test(subj.pt) && c.pt === 'com os meus pais'));
   if (!opts.noAlone && (subj.p === 0 || subj.p === 2) && sChance(0.2)) {
     const alone = subj.g === 'f' ? 'sozinha' : 'sozinho';
     return { pt: alone, en: subj.p === 0 ? 'on my own' : 'on ' + (subj.g === 'f' ? 'her' : 'his') + ' own' };
@@ -142,7 +142,10 @@ function sAssemble(time, subj, ptRest, enRest) {
   const ptStart = time ? time.pt + (ptS ? ' ' + ptS : '') : sCap(ptS);
   return { pt: ((ptStart ? ptStart + ' ' : '') + ptRest).replace(/^./, c => c.toUpperCase()) + '.', en: enTidy((time ? sCap(time.en) + ' ' + enS : sCap(enS)) + ' ' + enRest) + '.' };
 }
-const NIGHT_ONLY_BAD = ['beach', 'terrace', 'park', 'market'];
+const NIGHT_ONLY_BAD = ['beach', 'terrace', 'park', 'market', 'pool', 'sea', 'zoo', 'country', 'mountains', 'mall', 'store', 'canteen', 'library'];
+const WEEKDAY_PLACES = ['office', 'canteen'];
+// Going to one of these is the whole outing: no "every day", "twice a week".
+const tOften = t => /Todos|vez(es)? por semana/.test(t.pt);
 
 // --- patterns -----------------------------------------------------------------
 // Something someone does / did / will do, maybe somewhere, maybe with someone.
@@ -150,20 +153,26 @@ function sActivity(opts = {}) {
   const tense = opts.tense || sPick(['hab', 'hab', 'fut', 'past']);
   const act = sPick(SENT.activities);
   const obj = sPick(act.objs);
-  const longOk = act.verb === 'visitar' || act.verb === 'estudar';
+  // Flags are the verb's or the object's own (grammar.js, activities).
+  const flag = Object.assign({}, act, obj[4]);
   // Meals at the right time of day; rarer things not "every day".
-  const fits = t => (longOk || !t.long) &&
-    !(/jantar/.test(obj[0]) && t.morning) && !(/pequeno-almoço/.test(obj[0]) && (t.night || /tarde/.test(t.pt))) &&
-    !(act.rare && tense === 'hab' && (/Todos/.test(t.pt) || t.morning || t.night || t.weekday));
+  const fits = t => (flag.trip || !t.long) &&
+    !(/jantar/.test(obj[0]) && t.morning) && !((flag.am || /pequeno-almoço/.test(obj[0])) && (t.night || /tarde|noite/.test(t.pt))) &&
+    !(flag.once && tense === 'hab' && !/^Às vezes|vez em quando/.test(t.pt)) && !(flag.day && t.night) && !(flag.weekday && t.weekend) &&
+    !(flag.rare && tense === 'hab' && (tOften(t) || t.morning || t.night || t.weekday));
   const time = opts.noTime ? null : sTime(tense, fits);
-  const subj = opts.subj || sSubject(s => !(s.elderly && (act.verb === 'estudar' || obj[0] === 'os avós')));
-  if (subj.elderly && obj[0] === 'os avós') return null;
+  const okSubj = s => !(s.elderly && (flag.old || act.verb === 'estudar' || obj[0] === 'os avós')) && !(flag.who && s.pt === flag.who);
+  const subj = opts.subj || sSubject(okSubj);
+  if (!okSubj(subj)) return null;
   const forms = obj[2] || act.en;
   let placeKeys = obj[3] || act.places;
-  placeKeys = placeKeys.filter(k => !(time && time.night && NIGHT_ONLY_BAD.includes(k)) && !(k === 'office' && time && time.weekend));
+  placeKeys = placeKeys.filter(k => !(time && time.night && NIGHT_ONLY_BAD.includes(k)) && !(WEEKDAY_PLACES.includes(k) && time && time.weekend));
   const place = placeKeys.length && sChance(0.55) ? SENT.places[sPick(placeKeys)] : null;
-  const social = ['comer', 'beber', 'visitar', 'cozinhar', 'ver', 'fazer'].includes(act.verb);
-  const comp = social && !opts.noCompanion && sChance(0.3) ? sCompanion(subj, { work: place && place === SENT.places.office }) : null;
+  const social = ['comer', 'beber', 'visitar', 'cozinhar', 'ver', 'fazer', 'jogar', 'cantar', 'nadar', 'dançar', 'correr'].includes(act.verb);
+  // Not "visited the family with the family", nor "a friend with a friend".
+  const same = c => (/família|avós/.test(obj[0]) && /família|pais/.test(c.pt)) || (/amiga/.test(obj[0]) && /amig/.test(c.pt));
+  let comp = social && !opts.noCompanion && sChance(0.3) ? sCompanion(subj, { work: place && place === SENT.places.office, noAlone: act.verb === 'jogar' }) : null;
+  if (comp && same(comp)) comp = null;
   const vpt = tense === 'hab' ? vForm(act.verb, 'pres', subj.p) : tense === 'past' ? vForm(act.verb, 'pret', subj.p) : vForm('ir', 'pres', subj.p) + ' ' + act.verb;
   const ptRest = [vpt, obj[0], place && ptPrepJoin('em', place), comp && comp.pt].filter(Boolean).join(' ');
   const enRest = [enVerb(forms, tense, subj), obj[1], place && place.en, comp && comp.en].filter(Boolean).join(' ');
@@ -172,12 +181,13 @@ function sActivity(opts = {}) {
 // Going somewhere: ir a + place, maybe how, maybe with whom.
 function destOk(d, t, tense) {
   if (!t) return true;
-  if (t.long) return d.kind === 'city' || d.kind === 'far';
+  if (d.abroad) return !!t.long && !/semana/.test(t.pt);
+  if (t.long) return d.kind === 'city' || d.kind === 'far' || d.kind === 'nature';
   if (d.kind === 'far') return !!t.weekend && tense !== 'hab';
-  if (d.kind === 'city') return !t.night && !t.morning && (tense !== 'hab' || t.weekend || /vezes|vez em quando/.test(t.pt));
-  if (d.kind === 'work' || d.weekday) return !t.weekend && !t.night;
-  if (d.kind === 'culture' || d.kind === 'shop') return !t.night && !(tense === 'hab' && /Todos/.test(t.pt));
-  if (d.kind === 'night') return !t.morning;
+  if (d.kind === 'city' || d.kind === 'nature') return !t.night && !t.morning && (tense !== 'hab' || t.weekend || /^Às vezes|Muitas vezes|vez em quando/.test(t.pt));
+  if (d.kind === 'work' || d.weekday) return !t.weekend && !t.night && !/por semana/.test(t.pt);
+  if (d.kind === 'culture' || d.kind === 'shop') return !t.night && !(tense === 'hab' && (tOften(t) || t.morning));
+  if (d.kind === 'night') return !t.morning && !/tarde|manhã/i.test(t.pt) && !(tense === 'hab' && tOften(t));
   if (d.day) return !t.night;
   return true;
 }
@@ -188,7 +198,7 @@ function sMotion(opts = {}) {
     const d = opts.dest || sPick(SENT.destinations.filter(x => !(x.kind === 'work' && (subj.elderly || subj.pt === 'os meus pais'))));
     const time = opts.noTime ? null : sTime(tense, t => destOk(d, t, tense));
     if (!opts.noTime && !time) continue;
-    const tr = sChance(0.4) ? sPick(SENT.transport.filter(x => d.kind === 'far' ? x.flight : d.kind === 'city' ? x.trip : x.local)) : null;
+    const tr = sChance(0.4) ? sPick(SENT.transport.filter(x => d.kind === 'far' ? x.flight : d.kind === 'city' || d.kind === 'nature' ? x.trip : x.local)) : null;
     const comp = d.kind !== 'work' && !opts.noCompanion && sChance(0.3) ? sCompanion(subj) : null;
     const vpt = tense === 'past' ? vForm('ir', 'pret', subj.p) : vForm('ir', 'pres', subj.p);
     const ptRest = [vpt, ptPrepJoin('a', d), tr && tr.pt, comp && comp.pt].filter(Boolean).join(' ');
@@ -204,7 +214,7 @@ function sRoutine() {
   if (sChance(0.6)) {
     const r = sPick(SENT.reflexives);
     const tense = sPick(['hab', 'hab', 'past']);
-    const time = sTime(tense, t => !t.long && !t.night && !(t.morning && (r.inf === 'deitar' || tense === 'hab')) && !/[Vv]ezes|vez em quando|tarde/i.test(t.pt));
+    const time = sTime(tense, t => !t.long && !t.night && !(t.morning && (r.inf === 'deitar' || tense === 'hab')) && !/vez|tarde/i.test(t.pt));
     const subj = sSubject();
     let h = sPick(r.hours);
     if (r.inf === 'levantar' && time && time.weekend) h += sPick([1, 2]);
@@ -283,6 +293,8 @@ function sLikes() {
   }
   return { pt: sCap((ps ? ps + ' ' : '') + vForm('adorar', 'pres', subj.p) + ' ' + a[0]) + '!', en: sCap(subj.en) + ' ' + (he ? 'loves' : 'love') + ' ' + a[1] + '!' };
 }
+// sardinhas, cavalos: them; ténis, fazer piqueniques: it.
+const sPluralThing = pt => /s$/.test(pt.split(' ')[0]) && pt !== 'ténis';
 // Two-line exchanges, using tu (friends) as Portuguese people do.
 function sQA() {
   const me = SENT.people.find(p => p.kind === 'me');
@@ -291,6 +303,7 @@ function sQA() {
     const tense = sPick(['fut', 'past']);
     const time = sTime(tense, t => !t.long);
     const a = sActivity({ tense, subj: me, noTime: true });
+    if (!a || (time.night && (a.act.day || (a.obj[4] || {}).day || (a.obj[4] || {}).am))) return null;
     return [{ pt: '— O que ' + (tense === 'past' ? 'fizeste' : 'vais fazer') + ' ' + sLowerStart(time.pt) + '?', en: (tense === 'past' ? 'What did you do ' : 'What are you doing ') + time.en + '?' },
       { pt: '— ' + a.pt, en: a.en }];
   }
@@ -331,7 +344,7 @@ function sQA() {
   }
   if (kind === 'like') {
     const x = sPick(SENT.likes);
-    const ans = sPick([['Gosto muito!', 'Yes, I love it!'], ['Gosto, sim.', 'Yes, I do.'], ['Não, não gosto nada.', "No, I don't like it at all."], ['Mais ou menos.', 'So-so.']]);
+    const ans = sPick([['Gosto muito!', 'Yes, I love ' + (sPluralThing(x[0]) ? 'them' : 'it') + '!'], ['Gosto, sim.', 'Yes, I do.'], ['Não, não gosto nada.', "No, I don't like " + (sPluralThing(x[0]) ? 'them' : 'it') + ' at all.'], ['Mais ou menos.', 'So-so.']]);
     return [{ pt: '— Gostas de ' + x[0] + '?', en: 'Do you like ' + x[1] + '?' }, { pt: '— ' + ans[0], en: ans[1] }];
   }
   if (kind === 'from') {
@@ -447,6 +460,7 @@ function sAsk() {
   const time = sLowerStart(a.time.pt);
   const objPt = a.obj[0], objEn = a.obj[1];
   const slots = ['what', 'what', 'when', 'yes'];
+  const obj1 = objPt ? ' ' + objPt : ''; // (a verb can stand alone: nadar)
   if (a.place) slots.push('where', 'where');
   if (a.comp) slots.push('with');
   const slot = sPick(slots);
@@ -459,16 +473,16 @@ function sAsk() {
     const rest = [objPt, placePt, a.comp && a.comp.pt].filter(Boolean).join(' ');
     return [
       { pt: '— ' + sQ('o que', who, qf + ' ' + time), en: enQ(['what', enQV(who, tense, 'do'), a.time.en]) },
-      { pt: '— ' + aVerb + ' ' + rest + '.', en: enA(ans, tense, a.forms, '', ansRest) }];
+      { pt: '— ' + [aVerb, rest].filter(Boolean).join(' ') + '.', en: enA(ans, tense, a.forms, '', ansRest) }];
   }
   if (slot === 'when') return [
-    { pt: '— ' + sQ('quando', who, qVerb + ' ' + objPt), en: enQ(['when', enQV(who, tense, a.forms[0]), objEn]) },
+    { pt: '— ' + sQ('quando', who, qVerb + obj1), en: enQ(['when', enQV(who, tense, a.forms[0]), objEn]) },
     { pt: '— ' + sCap(time) + '.', en: sCap(a.time.en) + '.' }];
   if (slot === 'where') return [
-    { pt: '— ' + sQ('onde', who, qVerb + ' ' + objPt + ' ' + time), en: enQ(['where', enQV(who, tense, a.forms[0]), objEn, a.time.en]) },
+    { pt: '— ' + sQ('onde', who, qVerb + obj1 + ' ' + time), en: enQ(['where', enQV(who, tense, a.forms[0]), objEn, a.time.en]) },
     { pt: '— ' + sCap(placePt) + '.', en: sCap(a.place.en) + '.' }];
   if (slot === 'with') return [
-    { pt: '— ' + sQ('com quem', who, qVerb + ' ' + objPt + ' ' + time), en: enQ(['who', enQV(who, tense, a.forms[0]), objEn, 'with', a.time.en]) },
+    { pt: '— ' + sQ('com quem', who, qVerb + obj1 + ' ' + time), en: enQ(['who', enQV(who, tense, a.forms[0]), objEn, 'with', a.time.en]) },
     { pt: '— ' + sCap(a.comp.pt) + '.', en: sCap(a.comp.en) + '.' }];
   const shortV = sCap(tense === 'fut' ? vForm('ir', 'pres', ans.p) : tense === 'past' ? vForm(a.act.verb, 'pret', ans.p) : vForm(a.act.verb, 'pres', ans.p));
   return [
@@ -511,28 +525,157 @@ function sAlready() {
     return [{ pt: `— Já foste ${ptPrepJoin('a', d)}?`, en: `Have you been to ${d.en} yet?` },
       yes && t ? { pt: `— Já. Fui ${sLowerStart(t.pt)}.`, en: `Yes, I went ${t.en}.` } : { pt: '— Ainda não. Vou para o ano.', en: 'Not yet. I\'m going next year.' }];
   }
-  const act = sPick(SENT.activities.filter(a => !a.rare && a.verb !== 'tomar'));
+  const act = sPick(SENT.activities.filter(a => !a.rare && a.objs[0][0] && !['tomar', 'usar', 'cantar', 'ouvir'].includes(a.verb)));
   const o = sPick(act.objs);
   const forms = o[2] || act.en;
-  const t = sTime('past', x => !x.long);
+  const fl = o[4] || {};
+  const t = sTime('past', x => !x.long && !(fl.day && x.night) && !(fl.am && (x.night || /noite/.test(x.pt))) && !(/jantar/.test(o[0]) && x.morning) && !(fl.weekday && x.weekend));
   return [{ pt: `— Já ${vForm(act.verb, 'pret', 1)} ${o[0]}?`, en: `Have you ${enPP(forms)} ${o[1]} yet?` },
     yes ? { pt: `— Já. ${sCap(vForm(act.verb, 'pret', 0))} ${sLowerStart(t.pt)}.`, en: `Yes - ${t.en}.` } : { pt: '— Ainda não.', en: 'Not yet.' }];
 }
-const SENTENCE_PATTERNS = [[sAsk, 3], [sGive, 1.5], [sAlready, 1.2], [sActivity, 4], [sMotion, 3], [sQA, 4], [sRoutine, 1.5], [sJob, 1], [sDescribe, 1.5], [sWeather, 1], [sLikes, 1.5], [sOrder, 0.8], [sWhere, 0.8], [sOpening, 0.6]];
-const recentSentences = [];
+// MORE SHAPES (25 Dec 2026): feelings, wanting and having to, what's going on
+// now, first this then that, comparing, childhood, pets, prices, never, and
+// inviting. Their words are in grammar.js, after `opening`.
+const sYoung = s => !s.elderly;
+const enHe = subj => subj.p === 0 ? 'I' : subj.p === 3 ? 'we' : subj.p === 4 ? 'they' : subj.g === 'f' ? 'she' : 'he';
+// Portuguese subject and verb: "o Rui tem", or just "tenho" for eu / nós.
+const ptSV = (subj, v) => (ptSubj(subj) ? ptSubj(subj) + ' ' : '') + v;
+const sLine = (pt, en) => ({ pt: sCap(pt) + '.', en: enTidy(sCap(en)) + '.' });
+// "Tenho sede, por isso vou beber água." / "A Ana tem sono porque dormiu mal."
+function sFeel() {
+  const subj = sSubject(), ter = vForm('ter', 'pres', subj.p);
+  if (sChance(0.4)) {
+    const [f, no, inf, rest, en] = sPick(SENT.feelingWhy);
+    if (subj.elderly && /jogar|correr/.test(inf)) return null;
+    const F = SENT.feelings.find(x => x.pt === f);
+    return sLine(`${ptSV(subj, ter)} ${f} porque ${no ? no + ' ' : ''}${vForm(inf, 'pret', subj.p)}${rest ? ' ' + rest : ''}`,
+      `${subj.en} ${enBe(subj)} ${F.en} because ${enHe(subj)} ${en}`);
+  }
+  const F = sPick(SENT.feelings), [pl, plEn] = sPick(F.plans);
+  if (sChance(0.3)) return [{ pt: `— Tens ${F.pt}?`, en: `Are you ${F.en}?` }, { pt: `— Tenho, sim. Vou ${pl}.`, en: `Yes, I am. I'm going to ${plEn}.` }];
+  return sLine(`${ptSV(subj, ter)} ${F.pt}, por isso ${vForm('ir', 'pres', subj.p)} ${pl}`,
+    `${subj.en} ${enBe(subj)} ${F.en}, so ${enHe(subj)} ${enBe(subj)} going to ${plEn}`);
+}
+// "O Rui quer comprar um vestido." / "Preciso de limpar a casa."
+function sModal() {
+  const m = sPick(SENT.modals), subj = sSubject(sYoung);
+  const [w, wEn] = sPick(m.duty ? SENT.duties : SENT.wants);
+  const t = sPick(m.neg ? [['hoje', 'today'], ['esta noite', 'tonight'], ['este fim de semana', 'this weekend']] : m.duty ? [['hoje', 'today'], ['amanhã', 'tomorrow'], null] : [['este fim de semana', 'this weekend'], ['amanhã', 'tomorrow'], null]);
+  if (t && (/viajar|aprender/.test(w) || (/cedo/.test(w) && t[0] === 'hoje') || (/noite/.test(t[0]) && /piquenique|campismo|piscina|zoo|ténis|vestido/.test(w)))) return null;
+  return sLine(`${ptSV(subj, (m.neg ? 'não ' : '') + vForm(m.inf, 'pres', subj.p))} ${m.mid ? m.mid + ' ' : ''}${w}${t ? ' ' + t[0] : ''}`,
+    `${subj.en} ${m.en[subj.p === 2 ? 1 : 0]} ${wEn}${t ? ' ' + t[1] : ''}`);
+}
+// "Quero ir ao cinema, mas tenho de trabalhar."
+function sBusy() {
+  const subj = sSubject(sYoung), [w, wEn] = sPick(SENT.wants), [d, dEn] = sPick(SENT.duties);
+  if (/piano|Tailândia/.test(w) || (w === 'ir para casa' && /casa|jantar/.test(d)) || (w === 'descansar' && /ficar em casa/.test(d))) return null;
+  const he = subj.p === 2 ? 1 : 0, h = enHe(subj);
+  if (sChance(0.5)) return sLine(`${ptSV(subj, vForm('querer', 'pres', subj.p))} ${w}, mas ${vForm('ter', 'pres', subj.p)} de ${d}`, `${subj.en} ${['want to', 'wants to'][he]} ${wEn}, but ${h} ${['have to', 'has to'][he]} ${dEn}`);
+  return sLine(`${ptSV(subj, 'não ' + vForm('poder', 'pres', subj.p))} ${w} porque ${vForm('ter', 'pres', subj.p)} de ${d}`, `${subj.en} can't ${wEn} because ${h} ${['have to', 'has to'][he]} ${dEn}`);
+}
+// Right now: "Estou a ler o jornal na sala de estar." and "O que é que estás a fazer?"
+function sNow() {
+  const me = SENT.people.find(x => x.kind === 'me'), ask = sChance(0.45);
+  const subj = ask && sChance(0.5) ? me : sSubject();
+  const a = sActivity({ tense: 'fut', subj, noTime: true, noCompanion: true });
+  if (!a || /visitar|apanhar/.test(a.act.verb) || (a.obj[4] || {}).trip) return null;
+  const where = a.place ? [' ' + ptPrepJoin('em', a.place), ' ' + a.place.en] : ['', ''];
+  const obj = a.obj[0] ? [' ' + a.obj[0], ' ' + a.obj[1]] : ['', ''];
+  const pt = `${vForm('estar', 'pres', subj.p)} a ${a.act.verb}${obj[0]}${where[0]}`, en = `${enBe(subj)} ${a.forms[3]}${obj[1]}${where[1]}`;
+  if (!ask) return sLine(ptSV(subj, pt), `${subj.en} ${en}`);
+  const who = askWho(subj);
+  return [{ pt: '— ' + sQ('o que', who, vForm('estar', 'pres', who.p) + ' a fazer'), en: enTidy(`What ${who.be} ${who.en} doing?`) }, { pt: '— ' + sCap(pt) + '.', en: enTidy(sCap(`${enHe(subj)} ${en}`)) + '.' }];
+}
+// "De manhã estudei português e à tarde fui à piscina."
+function sThen() {
+  const subj = sSubject(sYoung), past = sChance(0.65);
+  const one = () => {
+    if (sChance(0.4)) {
+      const d = sPick(SENT.destinations.filter(x => ['town', 'culture', 'shop'].includes(x.kind)));
+      return { key: d.pt, pt: `${vForm('ir', past ? 'pret' : 'pres', subj.p)} ${ptPrepJoin('a', d)}`, en: past ? `went to ${d.en}` : `${enBe(subj)} going to ${d.en}` };
+    }
+    const a = sActivity({ tense: past ? 'past' : 'fut', subj, noTime: true, noCompanion: true });
+    if (!a || /jantar|pequeno|apanhar|cereais|panquecas/.test(a.act.verb + a.obj[0]) || (a.obj[4] || {}).trip || a.act.verb === 'visitar') return null;
+    return { key: a.act.verb, pt: [vForm(past ? a.act.verb : 'ir', past ? 'pret' : 'pres', subj.p), past ? '' : a.act.verb, a.obj[0]].filter(Boolean).join(' '), en: [past ? a.forms[2] : enBe(subj) + ' going to ' + a.forms[0], a.obj[1]].filter(Boolean).join(' ') };
+  };
+  const x = one(), y = one();
+  if (!x || !y || x.key === y.key) return null;
+  const S = ptSubj(subj), h = enHe(subj);
+  const k = sPick(past ? ['parts', 'first', 'after'] : ['parts', 'first']);
+  if (k === 'parts') return sLine(`${past ? 'ontem' : 'amanhã'} de manhã ${S ? S + ' ' : ''}${x.pt} e à tarde ${y.pt}`, `${past ? 'yesterday' : 'tomorrow'} morning ${subj.en} ${x.en} and in the afternoon ${h} ${y.en}`);
+  if (k === 'first') return sLine(`primeiro ${S ? S + ' ' : ''}${x.pt} e depois ${y.pt}`, `first ${subj.en} ${x.en} and then ${h} ${y.en}`);
+  return sLine(`${ptSV(subj, x.pt)} e, depois disso, ${y.pt}`, `${subj.en} ${x.en} and, after that, ${h} ${y.en}`);
+}
+// "A girafa é mais alta do que o cavalo." (do que o: than the)
+function sCompare() {
+  const [adj, en, one, list] = sPick(SENT.compare);
+  const i = Math.floor(Math.random() * (list.length - 1)), j = i + 1 + Math.floor(Math.random() * (list.length - 1 - i));
+  const [big, small] = [list[i], list[j]], art = big[0].split(' ')[0];
+  const form = one ? adj : 'mais ' + ptAgree(adj, art === 'a' ? 'f' : 'm', false);
+  // (Asked only of two of the same gender: "mais pesada" would give it away.)
+  const two = shuffle([big, small]);
+  if ((one || art === small[0].split(' ')[0]) && sChance(0.5)) return [{ pt: `— Qual é ${form}, ${two.map(x => x[0]).join(' ou ')}?`, en: `Which is ${en}, ${two.map(x => x[1]).join(' or ')}?` }, { pt: `— É ${big[0]}.`, en: sCap(big[1]) + '.' }];
+  return sLine(`${big[0]} é ${form} do que ${small[0]}`, `${big[1]} is ${en} than ${small[1]}`);
+}
+// "Quando era criança, o Rui jogava futebol na rua."
+function sChildhood() {
+  const subj = sSubject(s => s.p !== 4), [inf, rest, en] = sPick(SENT.childhood);
+  const neg = /^não /.test(inf), v = inf.replace(/^não /, '');
+  const it = (neg ? 'não ' : '') + vForm(v, 'imp', subj.p) + ' ' + rest;
+  const enV = neg ? "didn't " + en.replace(/^not /, '') : 'used to ' + en;
+  if (subj.p === 3) return sLine(`quando éramos crianças, ${it}`, `when we were children, we ${enV}`);
+  return sLine(`quando era criança, ${ptSV(subj, it)}`, `as a child, ${subj.en} ${enV}`);
+}
+// "A minha vizinha tem um gato preto."
+function sPet() {
+  const subj = sSubject(), [a, en, cols] = sPick(SENT.pets), c = sPick(cols);
+  if (sChance(0.35)) return [{ pt: '— Tens animais de estimação?', en: 'Do you have any pets?' }, sPick([{ pt: `— Tenho. Tenho um ${a} ${c}.`, en: `Yes, I have. I have ${/^[aeiou]/.test(SENT.colourEn[c]) ? 'an' : 'a'} ${SENT.colourEn[c]} ${en}.` }, { pt: `— Não, mas gostava de ter um ${a}.`, en: `No, but I'd like to have a ${en}.` }])];
+  return sLine(`${ptSV(subj, vForm('ter', 'pres', subj.p))} um ${a} ${ptAgree(c, 'm', false)}`, `${subj.en} ${subj.p === 2 ? 'has' : 'have'} ${/^[aeiou]/.test(SENT.colourEn[c]) ? 'an' : 'a'} ${SENT.colourEn[c]} ${en}`);
+}
+// "Quanto custa o vestido?" - "Custa quarenta euros."
+function sPrice() {
+  const [x, en, ps] = sPick(SENT.prices), n = sPick(ps);
+  // The dearest price is dear; the cheapest isn't.
+  const after = sChance(0.4) ? ['', ''] : n === ps[ps.length - 1] ? [' É muito caro!', " It's very expensive!"] : n === ps[0] ? [' Não é caro.', " It's not expensive."] : ['', ''];
+  return [{ pt: `— Quanto custa ${x}?`, en: `How much is ${en}?` }, { pt: `— Custa ${LANG.belowThousand(n, false)} euros.${after[0].replace('caro', ptAgree('caro', /^a /.test(x) ? 'f' : 'm', false))}`, en: `It's ${n} euros.${after[1]}` }];
+}
+// "Nunca comi sushi." / "Já alguma vez comeste sushi?" - "Não, nunca."
+function sNever() {
+  const [inf, rest, en] = sPick(SENT.never), subj = sSubject(sYoung);
+  if (sChance(0.5)) return [{ pt: `— Já alguma vez ${vForm(inf, 'pret', 1)} ${rest}?`, en: `Have you ever ${en}?` }, sPick([{ pt: '— Não, nunca.', en: 'No, never.' }, { pt: '— Já, muitas vezes!', en: 'Yes, lots of times!' }, { pt: '— Só uma vez.', en: 'Only once.' }])];
+  return sLine(`${ptSV(subj, 'nunca ' + vForm(inf, 'pret', subj.p))} ${rest}`, `${subj.en} ${subj.p === 2 ? 'has' : 'have'} never ${en}`);
+}
+// "Queres ir ao cinema amanhã?" - "Não posso, tenho de trabalhar."
+function sInvite() {
+  const [w, en] = sPick(SENT.invites);
+  const t = sPick([['amanhã', 'tomorrow'], ['no sábado', 'on Saturday'], ['no domingo', 'on Sunday'], ['este fim de semana', 'this weekend']]);
+  const [d, dEn] = sPick(SENT.duties);
+  const ans = sPick([['Quero, sim! A que horas?', "Yes, I'd love to! What time?"], ['Boa ideia!', 'Good idea!'], [`Não posso, tenho de ${d}.`, `I can't, I have to ${dEn}.`], [`Desculpa, mas tenho de ${d}.`, `Sorry, but I have to ${dEn}.`]]);
+  return [{ pt: `— Queres ${w} ${t[0]}?`, en: `Do you want to ${en} ${t[1]}?` }, { pt: '— ' + ans[0], en: ans[1] }];
+}
+// Each kind of sentence with how often it comes up. The last few kinds are
+// held back (25 Dec 2026, Andrew: "the same pattern, the same things over and
+// over"), so one shape never follows itself.
+const SENTENCE_PATTERNS = [[sAsk, 3], [sGive, 1.5], [sAlready, 1.2], [sActivity, 2.5], [sMotion, 2], [sQA, 3], [sRoutine, 1.2], [sJob, 1], [sDescribe, 1.5], [sWeather, 1], [sLikes, 1.5], [sOrder, 0.8], [sWhere, 0.8], [sOpening, 0.6],
+  [sFeel, 1.5], [sModal, 1.5], [sBusy, 1.2], [sNow, 1.5], [sThen, 1.5], [sCompare, 1.2], [sChildhood, 1.2], [sPet, 1], [sPrice, 1], [sNever, 1], [sInvite, 1.5]];
+const recentSentences = [], recentPatterns = [];
 function generateSentence() {
   if (!SENT) return null;
-  const total = SENTENCE_PATTERNS.reduce((a, p) => a + p[1], 0);
   for (let tries = 0; tries < 40; tries++) {
-    let r = Math.random() * total, fn = SENTENCE_PATTERNS[0][0];
-    for (const [f, w] of SENTENCE_PATTERNS) { if ((r -= w) < 0) { fn = f; break; } }
+    const kinds = SENTENCE_PATTERNS.filter(([f]) => !recentPatterns.includes(f));
+    const total = kinds.reduce((a, p) => a + p[1], 0);
+    let r = Math.random() * total, fn = kinds[0][0];
+    for (const [f, w] of kinds) { if ((r -= w) < 0) { fn = f; break; } }
     let out;
     try { out = fn(); } catch (e) { out = null; }
     if (!out) continue;
-    const lines = Array.isArray(out) ? out : [{ pt: out.pt, en: out.en }];
+    // "my friend (f)" is for the builder's cards; here it's just "my friend".
+    const lines = (Array.isArray(out) ? out : [out]).map(l => ({ pt: l.pt, en: l.en.replace(/ \((m|f)\)/g, '') }));
     if (recentSentences.includes(lines[0].pt)) continue;
     recentSentences.push(lines[0].pt);
-    if (recentSentences.length > 30) recentSentences.shift();
+    if (recentSentences.length > 60) recentSentences.shift();
+    recentPatterns.push(fn);
+    if (recentPatterns.length > 5) recentPatterns.shift();
     return lines;
   }
   return null;

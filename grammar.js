@@ -90,6 +90,13 @@ window.PT_DRILL_GRAMMAR = {
       forms: { pres: ['durmo', null, null, null, null] } },
     { inf: 'preferir', group: 'irr', en: ['prefer', 'prefers', 'preferred', 'preferring'], skip: ['prog'],
       forms: { pres: ['prefiro', null, null, null, null] } },
+    // Regular but for one form: no -e after "ele traduz", "ele conduz" (25 Dec 2026).
+    { inf: 'traduzir', group: 'ir', en: ['translate', 'translates', 'translated', 'translating'],
+      forms: { pres: [null, null, 'traduz', null, null] },
+      notes: { pres: 'Regular except ele/ela traduz - no e on the end.' } },
+    { inf: 'conduzir', group: 'ir', en: ['drive', 'drives', 'drove', 'driving'],
+      forms: { pres: [null, null, 'conduz', null, null] },
+      notes: { pres: 'Regular except ele/ela conduz - no e on the end.' } },
 
     // ---- Regular -ar ----
     { inf: 'falar', group: 'ar', en: ['speak', 'speaks', 'spoke', 'speaking'] },
@@ -119,12 +126,30 @@ window.PT_DRILL_GRAMMAR = {
     { inf: 'precisar', group: 'ar', en: ['need', 'needs', 'needed', 'needing'], skip: ['prog'],
       notes: { pres: 'Always precisar de: preciso de ajuda.' } },
 
+    // From the words of 25 December 2026.
+    { inf: 'ensinar', group: 'ar', en: ['teach', 'teaches', 'taught', 'teaching'] },
+    { inf: 'apagar', group: 'ar', en: ['delete', 'deletes', 'deleted', 'deleting'] },
+    { inf: 'enviar', group: 'ar', en: ['send', 'sends', 'sent', 'sending'] },
+    { inf: 'emprestar', group: 'ar', en: ['lend', 'lends', 'lent', 'lending'],
+      notes: { pres: 'emprestar is to lend; pedir emprestado is to borrow.' } },
+    { inf: 'telefonar', group: 'ar', en: ['phone', 'phones', 'phoned', 'phoning'],
+      notes: { pres: 'telefonar a someone: telefonei à minha mãe.' } },
+    { inf: 'usar', group: 'ar', en: ['use', 'uses', 'used', 'using'] },
+    { inf: 'cortar', group: 'ar', en: ['cut', 'cuts', 'cut', 'cutting'] },
+    { inf: 'dobrar', group: 'ar', en: ['fold', 'folds', 'folded', 'folding'] },
+    { inf: 'brincar', group: 'ar', en: ['play (as children do)', 'plays (as children do)', 'played (as children do)', 'playing (as children do)'],
+      notes: { pres: 'brincar is what children do; jogar is for games and sport, tocar for music.' } },
+    { inf: 'descansar', group: 'ar', en: ['rest', 'rests', 'rested', 'resting'] },
+    { inf: 'cantar', group: 'ar', en: ['sing', 'sings', 'sang', 'singing'] },
+    { inf: 'fumar', group: 'ar', en: ['smoke', 'smokes', 'smoked', 'smoking'] },
+
     // ---- Regular -er ----
     { inf: 'comer', group: 'er', en: ['eat', 'eats', 'ate', 'eating'] },
     { inf: 'beber', group: 'er', en: ['drink', 'drinks', 'drank', 'drinking'] },
     { inf: 'aprender', group: 'er', en: ['learn', 'learns', 'learnt', 'learning'] },
     { inf: 'escrever', group: 'er', en: ['write', 'writes', 'wrote', 'writing'] },
     { inf: 'perceber', group: 'er', en: ['understand', 'understands', 'understood', 'understanding'], skip: ['prog'] },
+    { inf: 'devolver', group: 'er', en: ['give back', 'gives back', 'gave back', 'giving back'] },
     { inf: 'vender', group: 'er', en: ['sell', 'sells', 'sold', 'selling'] },
 
     // ---- Regular -ir ----
@@ -191,12 +216,16 @@ window.PT_DRILL_GRAMMAR = {
       { kind: 'family', pt: 'a minha mãe', p: 2, en: 'my mother', g: 'f' },
       { kind: 'family', pt: 'o meu primo', p: 2, en: 'my cousin', g: 'm' },
       { kind: 'family', pt: 'a minha avó', p: 2, en: 'my grandmother', g: 'f', elderly: true },
+      { kind: 'family', pt: 'o meu tio', p: 2, en: 'my uncle', g: 'm' },
+      { kind: 'family', pt: 'a minha tia', p: 2, en: 'my aunt', g: 'f' },
       { kind: 'family', pt: 'os meus pais', p: 4, en: 'my parents', g: 'm', pl: true },
       // Labelled (m) / (f) (23 Dec 2026, the review): both cards said "my
       // friend", and only the target's was right.
       { kind: 'friend', pt: 'o meu amigo', p: 2, en: 'my friend (m)', g: 'm' },
       { kind: 'friend', pt: 'a minha amiga', p: 2, en: 'my friend (f)', g: 'f' },
       { kind: 'friend', pt: 'os meus amigos', p: 4, en: 'my friends', g: 'm', pl: true },
+      { kind: 'friend', pt: 'o meu vizinho', p: 2, en: 'my neighbour (m)', g: 'm' },
+      { kind: 'friend', pt: 'a minha vizinha', p: 2, en: 'my neighbour (f)', g: 'f' },
       { kind: 'colleague', pt: 'o meu colega', p: 2, en: 'my colleague (m)', g: 'm' },
       { kind: 'colleague', pt: 'a minha colega', p: 2, en: 'my colleague (f)', g: 'f' },
     ],
@@ -210,6 +239,9 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'com uma colega', en: 'with a colleague', work: true },
       { pt: 'com os meus pais', en: 'with my parents', who: 'os meus pais' },
       { pt: 'com a família', en: 'with the family' },
+      { pt: 'com o Pedro', en: 'with Pedro', who: 'o Pedro' },
+      { pt: 'com a minha tia', en: 'with my aunt', who: 'a minha tia' },
+      { pt: 'com uma amiga', en: 'with a friend (f)' },
     ],
     // WHEN, by tense: hab (habitually - present), fut (plans - present or ir +
     // infinitive), past. Flags: night, morning, weekend, weekday, long (a
@@ -228,6 +260,8 @@ window.PT_DRILL_GRAMMAR = {
         { pt: 'Às sextas-feiras', en: 'on Fridays', weekday: true },
         { pt: 'Muitas vezes', en: 'often' },
         { pt: 'De vez em quando', en: 'now and then' },
+        { pt: 'Uma vez por semana', en: 'once a week' },
+        { pt: 'Duas vezes por semana', en: 'twice a week' },
       ],
       fut: [
         { pt: 'Amanhã', en: 'tomorrow' },
@@ -238,6 +272,9 @@ window.PT_DRILL_GRAMMAR = {
         { pt: 'No domingo', en: 'on Sunday', weekend: true },
         { pt: 'Na sexta-feira', en: 'on Friday', weekday: true },
         { pt: 'Este fim de semana', en: 'this weekend', weekend: true },
+        { pt: 'Depois de amanhã', en: 'the day after tomorrow' },
+        { pt: 'Na terça-feira', en: 'on Tuesday', weekday: true },
+        { pt: 'Nas férias', en: 'in the holidays', long: true },
         { pt: 'Na próxima semana', en: 'next week', long: true },
         { pt: 'Para o ano', en: 'next year', long: true },
       ],
@@ -250,6 +287,8 @@ window.PT_DRILL_GRAMMAR = {
         { pt: 'No domingo passado', en: 'last Sunday', weekend: true },
         { pt: 'Na sexta-feira passada', en: 'last Friday', weekday: true },
         { pt: 'Há dois dias', en: 'two days ago' },
+        { pt: 'Na terça-feira passada', en: 'last Tuesday', weekday: true },
+        { pt: 'No mês passado', en: 'last month', long: true },
         { pt: 'Na semana passada', en: 'last week', long: true },
         { pt: 'No verão passado', en: 'last summer', long: true },
       ],
@@ -275,6 +314,19 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'centro comercial', art: 'o', en: 'the shopping centre', kind: 'shop' },
       { pt: 'restaurante', art: 'o', en: 'the restaurant', kind: 'night' },
       { pt: 'Baixa', art: 'a', en: 'the town centre', kind: 'town' },
+      { pt: 'piscina', art: 'a', en: 'the swimming pool', kind: 'town', day: true },
+      { pt: 'jardim zoológico', art: 'o', en: 'the zoo', kind: 'culture' },
+      { pt: 'museu de arte', art: 'o', en: 'the art museum', kind: 'culture' },
+      { pt: 'planetário', art: 'o', en: 'the planetarium', kind: 'culture' },
+      { pt: 'parque de diversões', art: 'o', en: 'the amusement park', kind: 'culture' },
+      { pt: 'grandes armazéns', art: 'os', en: 'the department store', kind: 'shop' },
+      { pt: 'bar', art: 'o', en: 'the bar', kind: 'night' },
+      { pt: 'discoteca', art: 'a', en: 'the nightclub', kind: 'night' },
+      { pt: 'concerto', art: 'um', en: 'a concert', kind: 'night' },
+      { pt: 'ópera', art: 'a', en: 'the opera', kind: 'night' },
+      // nature: a trip out of town, like a city, but with no museums in it.
+      { pt: 'campo', art: 'o', en: 'the countryside', kind: 'nature' },
+      { pt: 'montanha', art: 'a', en: 'the mountains', kind: 'nature' },
       { pt: 'Porto', art: 'o', en: 'Porto', kind: 'city' },
       { pt: 'Lisboa', art: '', en: 'Lisbon', kind: 'city' },
       { pt: 'Sintra', art: '', en: 'Sintra', kind: 'city' },
@@ -283,6 +335,16 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'Algarve', art: 'o', en: 'the Algarve', kind: 'city' },
       { pt: 'Açores', art: 'os', en: 'the Azores', kind: 'far' },
       { pt: 'Madeira', art: 'a', en: 'Madeira', kind: 'far' },
+      // abroad: only for a holiday - "next year", "last summer".
+      { pt: 'Paris', art: '', en: 'Paris', kind: 'far', abroad: true },
+      { pt: 'Nova Iorque', art: '', en: 'New York', kind: 'far', abroad: true },
+      { pt: 'Tóquio', art: '', en: 'Tokyo', kind: 'far', abroad: true },
+      { pt: 'Quioto', art: '', en: 'Kyoto', kind: 'far', abroad: true },
+      { pt: 'Canadá', art: 'o', en: 'Canada', kind: 'far', abroad: true },
+      { pt: 'Egito', art: 'o', en: 'Egypt', kind: 'far', abroad: true },
+      { pt: 'Suíça', art: 'a', en: 'Switzerland', kind: 'far', abroad: true },
+      { pt: 'Tailândia', art: 'a', en: 'Thailand', kind: 'far', abroad: true },
+      { pt: 'Índia', art: 'a', en: 'India', kind: 'far', abroad: true },
     ],
     // HOW - de + transport (no article), or a pé. local: fine in town;
     // trip: fine for cities; flight: only for 'far'.
@@ -294,6 +356,7 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'de táxi', en: 'by taxi', local: true },
       { pt: 'a pé', en: 'on foot', local: true },
       { pt: 'de bicicleta', en: 'by bike', local: true },
+      { pt: 'de mota', en: 'by motorbike', local: true, trip: true },
       { pt: 'de avião', en: 'by plane', flight: true },
     ],
     // WHERE AT (em + …) for activities.
@@ -309,42 +372,102 @@ window.PT_DRILL_GRAMMAR = {
       library: { pt: 'biblioteca', art: 'a', en: 'at the library' },
       market: { pt: 'mercado', art: 'o', en: 'at the market' },
       kitchen: { pt: 'cozinha', art: 'a', en: 'in the kitchen' },
+      living: { pt: 'sala de estar', art: 'a', en: 'in the living room' },
+      canteen: { pt: 'cantina', art: 'a', en: 'in the canteen' },
+      sea: { pt: 'mar', art: 'o', en: 'in the sea' },
+      pool: { pt: 'piscina', art: 'a', en: 'at the swimming pool' },
+      gym: { pt: 'ginásio', art: 'o', en: 'at the gym' },
+      zoo: { pt: 'jardim zoológico', art: 'o', en: 'at the zoo' },
+      country: { pt: 'campo', art: 'o', en: 'in the countryside' },
+      mountains: { pt: 'montanha', art: 'a', en: 'in the mountains' },
+      mall: { pt: 'centro comercial', art: 'o', en: 'at the shopping centre' },
+      store: { pt: 'grandes armazéns', art: 'os', en: 'at the department store' },
+      bar: { pt: 'bar', art: 'o', en: 'at the bar' },
+      club: { pt: 'discoteca', art: 'a', en: 'at the nightclub' },
     },
     // WHAT - verbs with sensible objects. en: [base, he/she, past, -ing].
     // places: where it makes sense to do it (keys of places above). An object
-    // can carry its own English forms and places: [pt, en, forms, places].
-    // rare: not something you'd do every day (no 'todos os dias').
+    // can carry its own English forms, places and flags:
+    //   [pt, en, forms, places, flags]
+    // Flags, on the verb or the object: rare (not something you'd do every
+    // day - no 'todos os dias'), once (a habit only "now and then": you don't
+    // buy a coat at weekends), day (not at night), weekday, old (not for
+    // grandmother), trip (a weekend or longer: fine with "next
+    // year"), am (a morning thing), who (never with this subject).
+    // An empty object ['', ''] is a verb that stands alone (nadar, descansar).
+    // card: the verb card's English where two verbs share a word (play).
+    // More verbs and things (25 Dec 2026), from the words added that day.
     activities: [
-      { verb: 'comer', en: ['eat', 'eats', 'ate', 'eating'], places: ['home', 'restaurant', 'terrace', 'cafe', 'beach'],
-        objs: [['bacalhau', 'salt cod'], ['sardinhas', 'sardines'], ['um pastel de nata', 'a custard tart'], ['uma francesinha', 'a francesinha'],
-          ['uma sopa', 'a soup'], ['uma salada', 'a salad'], ['peixe grelhado', 'grilled fish'], ['arroz de marisco', 'seafood rice'], ['uma tosta mista', 'a toastie'], ['fruta', 'fruit'],
-          ['uma bifana', 'a pork sandwich'], ['um caldo verde', 'a kale soup'], ['polvo', 'octopus'], ['uma maçã', 'an apple'], ['um gelado', 'an ice cream'], ['uns petiscos', 'some small plates']] },
+      { verb: 'comer', en: ['eat', 'eats', 'ate', 'eating'], places: ['home', 'restaurant', 'terrace', 'cafe', 'canteen'],
+        objs: [['bacalhau', 'salt cod', null, ['home', 'restaurant', 'canteen']], ['sardinhas', 'sardines', null, ['home', 'restaurant', 'terrace']], ['um pastel de nata', 'a custard tart', null, ['cafe', 'terrace', 'home']], ['uma francesinha', 'a francesinha', null, ['restaurant', 'cafe']],
+          ['uma sopa', 'a soup'], ['uma salada', 'a salad'], ['peixe grelhado', 'grilled fish', null, ['home', 'restaurant', 'canteen']], ['arroz de marisco', 'seafood rice', null, ['home', 'restaurant']], ['uma tosta mista', 'a toastie', null, ['cafe', 'home', 'terrace']], ['fruta', 'fruit', null, ['home', 'beach', 'park']],
+          ['uma bifana', 'a pork sandwich', null, ['cafe', 'terrace']], ['um caldo verde', 'a kale soup'], ['polvo', 'octopus', null, ['restaurant', 'home']], ['uma maçã', 'an apple', null, ['park', 'train', 'home']], ['um gelado', 'an ice cream', null, ['beach', 'terrace', 'park']], ['uns petiscos', 'some small plates', null, ['bar', 'terrace']],
+          ['uma sandes de fiambre', 'a ham sandwich', null, ['train', 'cafe', 'beach', 'home', 'park']], ['uma pizza', 'a pizza', null, ['home', 'restaurant']], ['um hambúrguer', 'a hamburger', null, ['restaurant', 'mall', 'home']], ['um bife', 'a steak', null, ['restaurant', 'home']],
+          ['uma omelete', 'an omelette', null, ['home', 'cafe', 'canteen']], ['croquetes', 'croquettes', null, ['cafe', 'home']], ['caril', 'curry', null, ['home', 'restaurant']], ['sushi', 'sushi', null, ['restaurant', 'home']],
+          ['panquecas', 'pancakes', null, ['home', 'cafe'], { am: true }], ['cereais', 'cereal', null, ['home', 'kitchen'], { am: true }], ['um iogurte', 'a yoghurt', null, ['home', 'canteen']], ['uvas', 'grapes', null, ['home', 'train', 'park']], ['melancia', 'watermelon', null, ['beach', 'home', 'terrace']],
+          ['uma banana', 'a banana', null, ['train', 'gym', 'home']], ['bolachas', 'biscuits', null, ['home', 'living', 'office']], ['um donut', 'a doughnut', null, ['cafe', 'mall']], ['esparguete', 'spaghetti', null, ['home', 'restaurant', 'canteen']], ['camarão', 'prawns', null, ['restaurant', 'terrace']], ['lulas grelhadas', 'grilled squid', null, ['restaurant', 'home']], ['batatas fritas de pacote', 'crisps', null, ['home', 'park', 'train']]] },
       { verb: 'beber', en: ['drink', 'drinks', 'drank', 'drinking'], places: ['home', 'cafe', 'terrace', 'restaurant'],
-        objs: [['um café', 'a coffee'], ['uma bica', 'an espresso'], ['um galão', 'a milky coffee'], ['um chá', 'a tea'], ['uma cerveja', 'a beer'],
-          ['um copo de vinho', 'a glass of wine'], ['vinho verde', 'vinho verde'], ['um sumo de laranja', 'an orange juice'], ['água', 'water']] },
-      { verb: 'comprar', rare: true, en: ['buy', 'buys', 'bought', 'buying'], places: ['market'],
-        objs: [['pão', 'bread'], ['fruta', 'fruit'], ['manteiga', 'butter'], ['fiambre', 'ham'], ['tomates', 'tomatoes'], ['cebolas', 'onions'], ['azeite', 'olive oil'], ['legumes', 'vegetables'], ['um bilhete', 'a ticket'], ['uma lembrança', 'a souvenir'], ['um livro', 'a book'],
-          ['uns sapatos', 'some shoes'], ['um casaco', 'a coat'], ['um guarda-chuva', 'an umbrella'], ['uns postais', 'some postcards'], ['flores', 'flowers']] },
+        objs: [['um café', 'a coffee', null, ['home', 'cafe', 'terrace', 'office']], ['uma bica', 'an espresso', null, ['cafe', 'terrace']], ['um galão', 'a milky coffee', null, ['cafe', 'terrace']], ['um chá', 'a tea', null, ['home', 'cafe', 'office']], ['uma cerveja', 'a beer', null, ['bar', 'terrace', 'home', 'restaurant']],
+          ['um copo de vinho', 'a glass of wine', null, ['restaurant', 'bar', 'home']], ['vinho verde', 'vinho verde', null, ['restaurant', 'terrace', 'home']], ['um sumo de laranja', 'an orange juice'], ['água', 'water', null, ['gym', 'home', 'office']],
+          ['um chá verde', 'a green tea', null, ['home', 'cafe', 'office']], ['um café gelado', 'an iced coffee', null, ['terrace', 'cafe', 'mall']], ['uma tisana', 'a herbal tea', null, ['home', 'living']], ['uma bebida isotónica', 'a sports drink', null, ['gym']], ['leite', 'milk', null, ['home', 'kitchen']]] },
+      { verb: 'comprar', rare: true, once: true, en: ['buy', 'buys', 'bought', 'buying'], places: ['mall', 'store'],
+        objs: [['pão', 'bread', null, ['market'], { once: false }], ['fruta', 'fruit', null, ['market'], { once: false }], ['manteiga', 'butter', null, ['market'], { once: false }], ['fiambre', 'ham', null, ['market'], { once: false }], ['tomates', 'tomatoes', null, ['market'], { once: false }], ['cebolas', 'onions', null, ['market'], { once: false }], ['azeite', 'olive oil', null, ['market'], { once: false }], ['legumes', 'vegetables', null, ['market'], { once: false }],
+          ['um bilhete', 'a ticket', null, [], { once: false }], ['uma lembrança', 'a souvenir', null, ['market']], ['um livro', 'a book'], ['uns sapatos', 'some shoes'], ['um casaco', 'a coat'], ['um guarda-chuva', 'an umbrella'], ['uns postais', 'some postcards', null, []], ['flores', 'flowers', null, ['market'], { once: false }],
+          ['uvas', 'grapes', null, ['market'], { once: false }], ['uma melancia', 'a watermelon', null, ['market'], { once: false }], ['bolachas', 'biscuits', null, [], { once: false }], ['chocolate', 'chocolate', null, [], { once: false }], ['uma prenda', 'a present'], ['um vestido', 'a dress'], ['umas calças de ganga', 'some jeans'], ['uma camisola com capuz', 'a hoodie'], ['umas meias', 'some socks'],
+          ['um cinto', 'a belt'], ['um chapéu', 'a hat', null, ['market', 'mall']], ['uma gravata', 'a tie'], ['um pijama', 'some pyjamas'], ['uma caneca', 'a mug'], ['um caderno', 'a notebook'], ['uma agenda', 'a diary'], ['um calendário', 'a calendar'], ['uma cadeira', 'a chair'], ['uma secretária', 'a desk'],
+          ['um cobertor', 'a blanket'], ['uma ventoinha', 'a fan'], ['uma planta', 'a plant', null, ['market']], ['um ursinho de peluche', 'a teddy bear'], ['uma máquina fotográfica', 'a camera'], ['uma capa do telemóvel', 'a phone case'], ['um quadro', 'a picture', null, ['market']]] },
       { verb: 'ler', en: ['read', 'reads', 'read', 'reading'], places: ['home', 'cafe', 'train', 'park', 'beach', 'library'],
-        objs: [['o jornal', 'the paper'], ['um livro', 'a book'], ['uma revista', 'a magazine'], ['as notícias', 'the news']] },
-      { verb: 'ver', en: ['watch', 'watches', 'watched', 'watching'], places: ['home'],
-        objs: [['um filme', 'a film'], ['televisão', 'TV'], ['o jogo', 'the match'], ['uma série', 'a series'], ['as notícias', 'the news']] },
+        objs: [['o jornal', 'the paper'], ['um livro', 'a book'], ['uma revista', 'a magazine'], ['as notícias', 'the news', null, ['home', 'train', 'cafe']], ['uma história', 'a story', null, ['home', 'library', 'train']], ['um relatório', 'a report', null, ['office', 'train']], ['os emails', 'the emails', null, ['office', 'train', 'cafe']]] },
+      { verb: 'ver', en: ['watch', 'watches', 'watched', 'watching'], places: ['home', 'living'],
+        objs: [['um filme', 'a film'], ['televisão', 'TV'], ['o jogo', 'the match', null, ['home', 'bar', 'cafe']], ['uma série', 'a series'], ['as notícias', 'the news'],
+          ['um filme de terror', 'a horror film'], ['um filme de ação', 'an action film'], ['um filme romântico', 'a romantic film'], ['um filme de espiões', 'a spy film'], ['um filme de fantasia', 'a fantasy film'], ['anime', 'anime'], ['um vídeo', 'a video'], ['a previsão do tempo', 'the weather forecast'],
+          ['uma peça de teatro', 'a play', ['see', 'sees', 'saw', 'seeing'], [], { rare: true }], ['um concerto', 'a concert', ['see', 'sees', 'saw', 'seeing'], [], { rare: true }], ['os elefantes', 'the elephants', ['see', 'sees', 'saw', 'seeing'], ['zoo'], { rare: true, day: true }], ['os macacos', 'the monkeys', ['see', 'sees', 'saw', 'seeing'], ['zoo'], { rare: true, day: true }]] },
       { verb: 'escrever', en: ['write', 'writes', 'wrote', 'writing'], places: ['home', 'cafe', 'train', 'office'],
-        objs: [['uma mensagem', 'a message'], ['um postal', 'a postcard'], ['um email', 'an email'], ['uma carta', 'a letter']] },
-      { verb: 'estudar', en: ['study', 'studies', 'studied', 'studying'], places: ['home', 'library', 'cafe'],
-        objs: [['português', 'Portuguese'], ['japonês', 'Japanese'], ['inglês', 'English'], ['história', 'history'], ['para o exame', 'for the exam']] },
+        objs: [['uma mensagem', 'a message'], ['um postal', 'a postcard', null, ['cafe', 'terrace', 'beach']], ['um email', 'an email'], ['uma carta', 'a letter', null, ['home', 'cafe']], ['um relatório', 'a report', null, ['office', 'home']], ['um recado', 'a note', null, ['office', 'home']], ['uma história', 'a story', null, ['home', 'library']]] },
+      { verb: 'estudar', trip: true, en: ['study', 'studies', 'studied', 'studying'], places: ['home', 'library', 'cafe'],
+        objs: [['português', 'Portuguese'], ['japonês', 'Japanese'], ['inglês', 'English'], ['história', 'history'], ['para o exame', 'for the exam', null, null, { rare: true }]] },
       { verb: 'ouvir', en: ['listen to', 'listens to', 'listened to', 'listening to'], places: ['home', 'train', 'cafe'],
-        objs: [['música', 'music'], ['a rádio', 'the radio'], ['um podcast', 'a podcast'], ['fado', 'fado']] },
+        objs: [['música', 'music'], ['a rádio', 'the radio', null, ['home', 'kitchen']], ['um podcast', 'a podcast', null, ['train', 'home', 'gym']], ['fado', 'fado'], ['música pop', 'pop music', null, ['home', 'gym', 'train']], ['um CD', 'a CD', null, ['home', 'living']]] },
       { verb: 'fazer', places: [],
-        objs: [['o jantar', 'dinner', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['compras', 'the shopping', ['do', 'does', 'did', 'doing'], ['market']],
-          ['exercício', 'some exercise', ['do', 'does', 'did', 'doing'], ['park', 'home']], ['uma caminhada', 'a walk', ['go for', 'goes for', 'went for', 'going for'], ['park', 'beach']],
-          ['um bolo', 'a cake', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['a sobremesa', 'the dessert', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['os trabalhos de casa', 'the homework', ['do', 'does', 'did', 'doing'], ['home', 'library']]] },
+        objs: [['o jantar', 'dinner', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['compras', 'the shopping', ['do', 'does', 'did', 'doing'], ['market', 'mall']],
+          ['exercício', 'some exercise', ['do', 'does', 'did', 'doing'], ['park', 'home', 'gym']], ['uma caminhada', 'a walk', ['go for', 'goes for', 'went for', 'going for'], ['park', 'beach', 'country', 'mountains']],
+          ['um bolo', 'a cake', ['make', 'makes', 'made', 'making'], ['home', 'kitchen'], { rare: true }], ['a sobremesa', 'the dessert', ['make', 'makes', 'made', 'making'], ['home', 'kitchen']], ['os trabalhos de casa', 'the homework', ['do', 'does', 'did', 'doing'], ['home', 'library']],
+          ['uma sandes', 'a sandwich', ['make', 'makes', 'made', 'making'], ['kitchen', 'home']], ['um piquenique', 'a picnic', ['have', 'has', 'had', 'having'], ['park', 'beach', 'country'], { rare: true, day: true }], ['um churrasco', 'a barbecue', ['have', 'has', 'had', 'having'], ['home', 'beach', 'country'], { rare: true }],
+          ['jogging', 'jogging', ['go', 'goes', 'went', 'going'], ['park', 'beach'], { old: true }], ['jardinagem', 'some gardening', ['do', 'does', 'did', 'doing'], ['home'], { day: true }], ['bricolage', 'some DIY', ['do', 'does', 'did', 'doing'], ['home'], { rare: true }],
+          ['campismo', 'camping', ['go', 'goes', 'went', 'going'], ['mountains', 'country'], { rare: true, trip: true, old: true }], ['esqui', 'skiing', ['go', 'goes', 'went', 'going'], ['mountains'], { rare: true, trip: true, old: true }], ['um passeio de carro', 'a drive', ['go for', 'goes for', 'went for', 'going for'], ['country', 'mountains'], { rare: true }]] },
       { verb: 'tomar', en: ['have', 'has', 'had', 'having'], places: ['home', 'cafe', 'terrace'],
-        objs: [['o pequeno-almoço', 'breakfast'], ['um café', 'a coffee'], ['um duche', 'a shower', null, ['home']], ['um chá', 'a tea'], ['o lanche', 'an afternoon snack']] },
-      { verb: 'visitar', rare: true, en: ['visit', 'visits', 'visited', 'visiting'], places: [],
-        objs: [['os avós', 'the grandparents'], ['um museu', 'a museum'], ['o castelo', 'the castle'], ['uma amiga', 'a friend'], ['a família', 'the family']] },
+        objs: [['o pequeno-almoço', 'breakfast'], ['um café', 'a coffee'], ['um duche', 'a shower', null, ['home', 'gym']], ['um banho', 'a bath', null, ['home']], ['um chá', 'a tea'], ['o lanche', 'an afternoon snack']] },
+      { verb: 'visitar', rare: true, trip: true, en: ['visit', 'visits', 'visited', 'visiting'], places: [],
+        objs: [['os avós', 'the grandparents'], ['um museu', 'a museum'], ['o castelo', 'the castle'], ['uma amiga', 'a friend'], ['a família', 'the family'], ['o jardim zoológico', 'the zoo'], ['um museu de arte', 'an art museum'], ['um templo antigo', 'an ancient temple'], ['o planetário', 'the planetarium']] },
       { verb: 'cozinhar', en: ['cook', 'cooks', 'cooked', 'cooking'], places: ['home', 'kitchen'],
-        objs: [['bacalhau', 'salt cod'], ['o jantar', 'dinner'], ['uma sopa', 'a soup'], ['arroz', 'rice'], ['polvo', 'octopus'], ['carne de porco', 'pork'], ['carne de vaca', 'beef'], ['legumes', 'vegetables']] },
+        objs: [['bacalhau', 'salt cod'], ['o jantar', 'dinner'], ['uma sopa', 'a soup'], ['arroz', 'rice'], ['polvo', 'octopus'], ['carne de porco', 'pork'], ['carne de vaca', 'beef'], ['legumes', 'vegetables'], ['massa', 'pasta'], ['caril', 'curry'], ['esparguete', 'spaghetti'], ['camarão', 'prawns'], ['um bife', 'a steak']] },
+      // jogar (games and sport) and tocar (music) are both "play".
+      { verb: 'jogar', card: 'play (a game)', en: ['play', 'plays', 'played', 'playing'], places: ['park'],
+        objs: [['ténis', 'tennis', null, ['park'], { old: true, day: true }], ['futebol', 'football', null, ['park', 'beach'], { old: true }], ['golfe', 'golf', null, [], { rare: true, day: true }], ['às cartas', 'cards', null, ['home', 'cafe', 'living']]] },
+      { verb: 'tocar', card: 'play (music)', en: ['play', 'plays', 'played', 'playing'], places: ['home', 'living'],
+        objs: [['piano', 'the piano'], ['guitarra', 'the guitar']] },
+      { verb: 'cantar', en: ['sing', 'sings', 'sang', 'singing'], places: ['home', 'bar'],
+        objs: [['fado', 'fado', null, ['bar', 'restaurant']], ['uma música', 'a song'], ['karaoke', 'karaoke', null, ['bar', 'home'], { rare: true }], ['no duche', 'in the shower', null, []]] },
+      { verb: 'apanhar', en: ['catch', 'catches', 'caught', 'catching'], places: [],
+        objs: [['o comboio', 'the train'], ['o autocarro', 'the bus'], ['o metro', 'the metro'], ['um táxi', 'a taxi', ['get', 'gets', 'got', 'getting']], ['fruta', 'fruit', ['pick', 'picks', 'picked', 'picking'], ['country'], { rare: true, day: true }], ['flores', 'flowers', ['pick', 'picks', 'picked', 'picking'], ['country'], { rare: true, day: true }]] },
+      { verb: 'limpar', en: ['clean', 'cleans', 'cleaned', 'cleaning'], places: [],
+        objs: [['a cozinha', 'the kitchen'], ['a casa', 'the house'], ['o quarto', 'the bedroom'], ['a sala de estar', 'the living room'], ['o frigorífico', 'the fridge', null, null, { rare: true }], ['as escadas', 'the stairs', null, null, { rare: true }], ['as janelas', 'the windows', null, null, { rare: true }]] },
+      { verb: 'tirar', en: ['take', 'takes', 'took', 'taking'], places: ['beach', 'park', 'zoo', 'country', 'mountains'],
+        objs: [['fotografias', 'photos'], ['uma selfie', 'a selfie', null, ['beach', 'terrace', 'restaurant', 'mountains']]] },
+      { verb: 'usar', en: ['use', 'uses', 'used', 'using'], places: ['home', 'office', 'library'],
+        objs: [['o computador', 'the computer'], ['o tablet', 'the tablet', null, ['home', 'train']], ['o dicionário', 'the dictionary'], ['o micro-ondas', 'the microwave', null, ['kitchen', 'office']], ['o cartão de crédito', 'the credit card', null, ['mall', 'store']]] },
+      { verb: 'enviar', en: ['send', 'sends', 'sent', 'sending'], places: ['office', 'home'],
+        objs: [['um email', 'an email'], ['um relatório', 'a report', null, ['office']], ['um vídeo', 'a video', null, []], ['umas fotografias', 'some photos', null, []]] },
+      { verb: 'telefonar', en: ['phone', 'phones', 'phoned', 'phoning'], places: [],
+        objs: [['ao médico', 'the doctor', null, null, { rare: true, weekday: true, day: true }], ['ao hotel', 'the hotel', null, null, { rare: true }], ['ao banco', 'the bank', null, null, { rare: true, weekday: true, day: true }], ['a uma amiga', 'a friend'], ['ao Pedro', 'Pedro', null, null, { who: 'o Pedro' }], ['à Marta', 'Marta', null, null, { who: 'a Marta' }]] },
+      { verb: 'traduzir', rare: true, en: ['translate', 'translates', 'translated', 'translating'], places: ['office', 'home', 'library'],
+        objs: [['uma carta', 'a letter'], ['um email', 'an email'], ['um relatório', 'a report'], ['uma história', 'a story']] },
+      // Verbs that stand alone.
+      { verb: 'nadar', en: ['swim', 'swims', 'swam', 'swimming'], places: ['pool', 'sea'], day: true, objs: [['', '']] },
+      { verb: 'descansar', en: ['rest', 'rests', 'rested', 'resting'], places: ['home', 'beach', 'living', 'country'], objs: [['', '']] },
+      { verb: 'dançar', en: ['dance', 'dances', 'danced', 'dancing'], places: ['club', 'home'], old: true, objs: [['', '']] },
+      { verb: 'correr', en: ['run', 'runs', 'ran', 'running'], places: ['park', 'beach', 'gym'], old: true, objs: [['', '']] },
+      { verb: 'trabalhar', en: ['work', 'works', 'worked', 'working'], places: ['office', 'home', 'library'], old: true, weekday: true, objs: [['', '']] },
     ],
     // ROUTINE CLOCKS - reflexive verbs (levantar-se, deitar-se), where the
     // pronoun goes after the verb in Portugal: levanto-me, levantamo-nos.
@@ -355,12 +478,13 @@ window.PT_DRILL_GRAMMAR = {
     // GIVING (2026-11-05) - verb + what + to whom (a + o = ao, a + a = à…).
     // en: [base, he/she, past, -ing]. The person given to comes from people.
     giving: [
-      { verb: 'dar', en: ['give', 'gives', 'gave', 'giving'], objs: [['um presente', 'a present'], ['flores', 'flowers'], ['um livro', 'a book'], ['dinheiro', 'some money'], ['um beijinho', 'a kiss']] },
-      { verb: 'oferecer', en: ['give', 'gives', 'gave', 'giving'], objs: [['um vinho do Porto', 'a bottle of port'], ['chocolates', 'chocolates'], ['uma camisola', 'a jumper'], ['um livro', 'a book']] },
-      { verb: 'mandar', en: ['send', 'sends', 'sent', 'sending'], objs: [['uma mensagem', 'a message'], ['um email', 'an email'], ['um postal', 'a postcard'], ['uma foto', 'a photo']] },
-      { verb: 'emprestar', en: ['lend', 'lends', 'lent', 'lending'], objs: [['o carro', 'the car'], ['um guarda-chuva', 'an umbrella'], ['dinheiro', 'some money'], ['um livro', 'a book']] },
-      { verb: 'mostrar', en: ['show', 'shows', 'showed', 'showing'], objs: [['as fotos', 'the photos'], ['a cidade', 'the city'], ['a casa', 'the house'], ['o bilhete', 'the ticket', 'service']] },
-      { verb: 'escrever', en: ['write', 'writes', 'wrote', 'writing'], objs: [['uma carta', 'a letter'], ['um postal', 'a postcard'], ['um email', 'an email']] },
+      { verb: 'dar', en: ['give', 'gives', 'gave', 'giving'], objs: [['uma prenda', 'a present'], ['flores', 'flowers'], ['dinheiro', 'some money'], ['um beijinho', 'a kiss'], ['bolachas', 'biscuits'], ['rebuçados', 'some sweets']] },
+      { verb: 'oferecer', en: ['give', 'gives', 'gave', 'giving'], objs: [['um vinho do Porto', 'a bottle of port'], ['chocolates', 'chocolates'], ['uma camisola', 'a jumper'], ['um livro', 'a book'], ['um chapéu', 'a hat'], ['um porta-chaves', 'a keyring'], ['uma planta', 'a plant'], ['uma caneca', 'a mug'], ['um ursinho de peluche', 'a teddy bear']] },
+      { verb: 'mandar', en: ['send', 'sends', 'sent', 'sending'], objs: [['uma mensagem', 'a message'], ['um email', 'an email'], ['um postal', 'a postcard'], ['uma foto', 'a photo'], ['um vídeo', 'a video']] },
+      { verb: 'emprestar', en: ['lend', 'lends', 'lent', 'lending'], objs: [['o carro', 'the car'], ['um guarda-chuva', 'an umbrella'], ['dinheiro', 'some money'], ['um livro', 'a book'], ['uma caneta', 'a pen'], ['o dicionário', 'the dictionary'], ['a máquina fotográfica', 'the camera']] },
+      { verb: 'devolver', en: ['return', 'returns', 'returned', 'returning'], objs: [['o livro', 'the book'], ['o dinheiro', 'the money'], ['a caneta', 'the pen'], ['o casaco', 'the coat'], ['o dicionário', 'the dictionary']] },
+      { verb: 'mostrar', en: ['show', 'shows', 'showed', 'showing'], objs: [['as fotos', 'the photos'], ['a cidade', 'the city'], ['a casa', 'the house'], ['o vestido', 'the dress'], ['o vídeo', 'the video'], ['o bilhete', 'the ticket', 'service']] },
+      { verb: 'escrever', en: ['write', 'writes', 'wrote', 'writing'], objs: [['uma carta', 'a letter'], ['um postal', 'a postcard'], ['um email', 'an email'], ['um recado', 'a note']] },
       // pedir X a alguém = ask someone for X (the English turns round).
       { verb: 'pedir', en: ['ask', 'asks', 'asked', 'asking'], askFor: true, objs: [['a conta', 'the bill', 'service'], ['ajuda', 'help', 'any'], ['informações', 'some information', 'service'], ['um conselho', 'some advice']] },
     ],
@@ -375,6 +499,7 @@ window.PT_DRILL_GRAMMAR = {
       ['triste', 'sad', 'estar'], ['atrasado', 'late', 'estar'], ['pronto', 'ready', 'estar'], ['com fome', 'hungry', 'estar'],
       ['alto', 'tall', 'ser'], ['baixo', 'short', 'ser'], ['simpático', 'friendly', 'ser'], ['divertido', 'fun', 'ser'],
       ['feliz', 'happy', 'estar'], ['calmo', 'calm', 'estar'], ['giro', 'cute', 'ser'],
+      ['enérgico', 'energetic', 'ser'], ['famoso', 'famous', 'ser'], ['animado', 'lively', 'ser'], ['sozinho', 'alone', 'estar'],
       ['português', 'Portuguese', 'ser'], ['inglês', 'English', 'ser'], ['escocês', 'Scottish', 'ser'],
     ],
     // JOBS - masculine / feminine, and where the job is (em + workplace).
@@ -387,6 +512,15 @@ window.PT_DRILL_GRAMMAR = {
       { m: 'cozinheiro', f: 'cozinheira', en: 'a cook', at: { pt: 'restaurante', art: 'um' }, atEn: 'in a restaurant' },
       { m: 'empregado de mesa', f: 'empregada de mesa', en: 'a waiter', enF: 'a waitress', at: { pt: 'café na Baixa', art: 'um' }, atEn: 'in a café downtown' },
       { m: 'farmacêutico', f: 'farmacêutica', en: 'a pharmacist', at: { pt: 'farmácia', art: 'uma' }, atEn: 'in a chemist' },
+      { m: 'arquiteto', f: 'arquiteta', en: 'an architect', at: { pt: 'escritório na Baixa', art: 'um' }, atEn: 'in an office downtown' },
+      { m: 'contabilista', f: 'contabilista', en: 'an accountant', at: { pt: 'empresa grande', art: 'uma' }, atEn: 'for a big company' },
+      { m: 'designer', f: 'designer', en: 'a designer', at: { pt: 'empresa pequena', art: 'uma' }, atEn: 'for a small company' },
+      { m: 'florista', f: 'florista', en: 'a florist', at: { pt: 'mercado', art: 'o' }, atEn: 'at the market' },
+      { m: 'empregado de loja', f: 'empregada de loja', en: 'a shop assistant', at: { pt: 'centro comercial', art: 'um' }, atEn: 'in a shopping centre' },
+      { m: 'secretário', f: 'secretária', en: 'a secretary', at: { pt: 'escola', art: 'uma' }, atEn: 'in a school' },
+      { m: 'segurança', f: 'segurança', en: 'a security guard', at: { pt: 'museu', art: 'um' }, atEn: 'at a museum' },
+      { m: 'investigador', f: 'investigadora', en: 'a researcher', at: { pt: 'universidade', art: 'uma' }, atEn: 'at a university' },
+      { m: 'funcionário público', f: 'funcionária pública', en: 'a civil servant', at: { pt: 'Lisboa', art: '' }, atEn: 'in Lisbon' },
       { m: 'gestor', f: 'gestora', en: 'a manager', at: { pt: 'banco', art: 'um' }, atEn: 'at a bank' },
     ],
     // DESCRIPTIONS - things in context, with adjectives that suit them.
@@ -436,6 +570,40 @@ window.PT_DRILL_GRAMMAR = {
         { pt: 'roupa', art: 'a', en: 'the washing', adj: [['seco', 'dry', 'estar', true], ['molhado', 'wet', 'estar', false]] },
         { pt: 'vizinhos', art: 'os', en: 'the neighbours', adj: [['simpático', 'friendly', 'ser', true], ['barulhento', 'noisy', 'ser', false]] },
       ] },
+      // More to talk about, from the words of 25 December 2026.
+      { ctx: 'animals', items: [
+        { pt: 'cavalo', art: 'o', en: 'the horse', adj: [['rápido', 'fast', 'ser', true], ['bonito', 'beautiful', 'ser', true], ['castanho', 'brown', 'ser', true], ['cansado', 'tired', 'estar', false]] },
+        { pt: 'elefante', art: 'o', en: 'the elephant', adj: [['grande', 'big', 'ser', true], ['pesado', 'heavy', 'ser', true], ['lento', 'slow', 'ser', false], ['velho', 'old', 'ser', false]] },
+        { pt: 'girafa', art: 'a', en: 'the giraffe', adj: [['alto', 'tall', 'ser', true], ['bonito', 'beautiful', 'ser', true]] },
+        { pt: 'macacos', art: 'os', en: 'the monkeys', adj: [['divertido', 'fun', 'ser', true], ['barulhento', 'noisy', 'ser', false], ['com fome', 'hungry', 'estar', false]] },
+        { pt: 'coelho', art: 'o', en: 'the rabbit', adj: [['branco', 'white', 'ser', true], ['pequeno', 'small', 'ser', true], ['cinzento', 'grey', 'ser', true]] },
+      ] },
+      { ctx: 'food', items: [
+        { pt: 'sandes', art: 'a', en: 'the sandwich', adj: [['delicioso', 'delicious', 'ser', true], ['seco', 'dry', 'estar', false], ['barato', 'cheap', 'ser', true], ['pequeno', 'small', 'ser', false]] },
+        { pt: 'pizza', art: 'a', en: 'the pizza', adj: [['delicioso', 'delicious', 'ser', true], ['frio', 'cold', 'estar', false], ['grande', 'big', 'ser', true]] },
+        { pt: 'uvas', art: 'as', en: 'the grapes', adj: [['doce', 'sweet', 'ser', true], ['barato', 'cheap', 'ser', true], ['caro', 'expensive', 'ser', false]] },
+        { pt: 'massa', art: 'a', en: 'the pasta', adj: [['quente', 'hot', 'estar', true], ['salgado', 'salty', 'estar', false], ['delicioso', 'delicious', 'ser', true]] },
+        { pt: 'caril', art: 'o', en: 'the curry', adj: [['picante', 'spicy', 'ser', false], ['delicioso', 'delicious', 'ser', true], ['quente', 'hot', 'estar', true]] },
+      ] },
+      { ctx: 'show', items: [
+        { pt: 'filme', art: 'o', en: 'the film', adj: [['interessante', 'interesting', 'ser', true], ['aborrecido', 'boring', 'ser', false], ['divertido', 'fun', 'ser', true], ['comprido', 'long', 'ser', false]] },
+        { pt: 'concerto', art: 'o', en: 'the concert', adj: [['ótimo', 'great', 'ser', true], ['animado', 'lively', 'ser', true], ['curto', 'short', 'ser', false], ['caro', 'expensive', 'ser', false]] },
+        { pt: 'ator', art: 'o', en: 'the actor', adj: [['famoso', 'famous', 'ser', true], ['ótimo', 'great', 'ser', true], ['novo', 'young', 'ser', true]] },
+        { pt: 'cadeiras', art: 'as', en: 'the chairs', adj: [['confortável', 'comfortable', 'ser', true], ['velho', 'old', 'ser', false], ['duro', 'hard', 'ser', false]] },
+      ] },
+      { ctx: 'work', items: [
+        { pt: 'entrevista', art: 'a', en: 'the interview', adj: [['difícil', 'difficult', 'ser', false], ['fácil', 'easy', 'ser', true], ['curto', 'short', 'ser', true]] },
+        { pt: 'relatório', art: 'o', en: 'the report', adj: [['comprido', 'long', 'ser', false], ['pronto', 'ready', 'estar', true], ['aborrecido', 'boring', 'ser', false]] },
+        { pt: 'escritório', art: 'o', en: 'the office', adj: [['moderno', 'modern', 'ser', true], ['vazio', 'empty', 'estar', false], ['barulhento', 'noisy', 'ser', false], ['claro', 'light', 'ser', true]] },
+        { pt: 'perguntas', art: 'as', en: 'the questions', adj: [['fácil', 'easy', 'ser', true], ['difícil', 'difficult', 'ser', false], ['interessante', 'interesting', 'ser', true]] },
+        { pt: 'exame', art: 'o', en: 'the exam', adj: [['difícil', 'difficult', 'ser', false], ['fácil', 'easy', 'ser', true]] },
+      ] },
+      { ctx: 'out', items: [
+        { pt: 'piscina', art: 'a', en: 'the swimming pool', adj: [['frio', 'cold', 'estar', false], ['cheio', 'full', 'estar', false], ['limpo', 'clean', 'estar', true], ['grande', 'big', 'ser', true]] },
+        { pt: 'discoteca', art: 'a', en: 'the nightclub', adj: [['barulhento', 'noisy', 'ser', false], ['cheio', 'full', 'estar', false], ['animado', 'lively', 'ser', true]] },
+        { pt: 'jardim zoológico', art: 'o', en: 'the zoo', adj: [['grande', 'big', 'ser', true], ['interessante', 'interesting', 'ser', true], ['fechado', 'closed', 'estar', false]] },
+        { pt: 'festa', art: 'a', en: 'the party', adj: [['animado', 'lively', 'ser', true], ['divertido', 'fun', 'ser', true], ['barulhento', 'noisy', 'ser', false]] },
+      ] },
     ],
     // Describing words that don't take "muito" (very): colours.
     noVery: ['azul', 'preto', 'castanho', 'vermelho', 'amarelo', 'roxo', 'cinzento', 'branco', 'verde', 'laranja', 'aberto', 'fechado'],
@@ -447,14 +615,21 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'Está a chover', en: "It's raining", good: false },
       { pt: 'Está muito vento', en: "It's very windy", good: false },
     ],
-    weatherGood: [['vamos à praia', "we're going to the beach"], ['vamos jantar na esplanada', "we're having dinner on the terrace"], ['vou dar um passeio', "I'm going for a walk"], ['vamos ao jardim', "we're going to the park"]],
-    weatherBad: [['fico em casa', "I'm staying at home"], ['vamos ao cinema', "we're going to the cinema"], ['vou ao museu', "I'm going to the museum"], ['vamos apanhar um táxi', "we're getting a taxi"]],
+    weatherGood: [['vamos à praia', "we're going to the beach"], ['vamos jantar na esplanada', "we're having dinner on the terrace"], ['vou dar um passeio', "I'm going for a walk"], ['vamos ao jardim', "we're going to the park"],
+      ['vamos fazer um piquenique', "we're going to have a picnic"], ['vou à piscina', "I'm going to the swimming pool"], ['vamos ao jardim zoológico', "we're going to the zoo"], ['vamos fazer um churrasco', "we're going to have a barbecue"], ['vou comprar um gelado', "I'm going to buy an ice cream"]],
+    weatherBad: [['fico em casa', "I'm staying at home"], ['vamos ao cinema', "we're going to the cinema"], ['vou ao museu', "I'm going to the museum"], ['vamos apanhar um táxi', "we're getting a taxi"],
+      ['vou ler um livro no sofá', "I'm going to read a book on the sofa"], ['não vou à praia', "I'm not going to the beach"], ['vou levar um casaco', "I'm going to take a coat"], ['vamos ver uma série', "we're going to watch a series"], ['vou fazer uma sopa', "I'm going to make a soup"]],
     // LIKES - nouns (no article: generic) and infinitives.
     likes: [
       ['bacalhau', 'salt cod'], ['sardinhas', 'sardines'], ['pastéis de nata', 'custard tarts'], ['vinho verde', 'vinho verde'],
       ['café', 'coffee'], ['chá', 'tea'], ['marisco', 'seafood'], ['futebol', 'football'], ['fado', 'fado'], ['ir à praia', 'going to the beach'],
       ['cozinhar', 'cooking'], ['viajar', 'travelling'], ['ler', 'reading'], ['acordar cedo', 'getting up early'],
       ['andar de comboio', 'travelling by train'], ['dançar', 'dancing'], ['ir ao cinema', 'going to the cinema'], ['nadar', 'swimming'],
+      ['ténis', 'tennis'], ['golfe', 'golf'], ['ciclismo', 'cycling'], ['jardinagem', 'gardening'], ['campismo', 'camping'], ['pesca', 'fishing'],
+      ['música pop', 'pop music'], ['ópera', 'opera'], ['karaoke', 'karaoke'], ['anime', 'anime'], ['filmes de terror', 'horror films'], ['filmes românticos', 'romantic films'],
+      ['sushi', 'sushi'], ['pizza', 'pizza'], ['caril', 'curry'], ['uvas', 'grapes'], ['iogurte', 'yoghurt'], ['chá verde', 'green tea'],
+      ['cavalos', 'horses'], ['coelhos', 'rabbits'], ['cobras', 'snakes'], ['pássaros', 'birds'], ['girassóis', 'sunflowers'],
+      ['cantar', 'singing'], ['tocar piano', 'playing the piano'], ['jogar às cartas', 'playing cards'], ['ver montras', 'window-shopping'], ['fazer piqueniques', 'having picnics'], ['descansar', 'resting'],
     ],
     // PREFER X TO Y - only between things of the same sort.
     prefer: [
@@ -463,6 +638,11 @@ window.PT_DRILL_GRAMMAR = {
       [['vinho tinto', 'red wine'], ['vinho branco', 'white wine'], ['cerveja', 'beer'], ['vinho verde', 'vinho verde']],
       [['o mar', 'the sea'], ['a montanha', 'the mountains'], ['o campo', 'the countryside'], ['a cidade', 'the city']],
       [['o verão', 'summer'], ['o inverno', 'winter'], ['a primavera', 'spring'], ['o outono', 'autumn']],
+      [['gatos', 'cats'], ['cães', 'dogs'], ['cavalos', 'horses'], ['coelhos', 'rabbits']],
+      [['ténis', 'tennis'], ['futebol', 'football'], ['golfe', 'golf'], ['ciclismo', 'cycling']],
+      [['sushi', 'sushi'], ['pizza', 'pizza'], ['caril', 'curry'], ['hambúrgueres', 'hamburgers']],
+      [['filmes de terror', 'horror films'], ['filmes de ação', 'action films'], ['filmes românticos', 'romantic films'], ['filmes de fantasia', 'fantasy films']],
+      [['trabalhar em casa', 'working at home'], ['trabalhar no escritório', 'working at the office']],
       [['ler', 'reading'], ['ver televisão', 'watching TV'], ['sair à noite', 'going out at night'], ['ficar em casa', 'staying in']],
     ],
     hometowns: [
@@ -482,6 +662,12 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'um copo de vinho tinto', en: 'a glass of red wine' },
       { pt: 'uma imperial', en: 'a small beer' },
       { pt: 'um prego', en: 'a steak sandwich' },
+      { pt: 'uma sandes de fiambre', en: 'a ham sandwich' },
+      { pt: 'um chá verde', en: 'a green tea' },
+      { pt: 'um café gelado', en: 'an iced coffee' },
+      { pt: 'um hambúrguer', en: 'a hamburger' },
+      { pt: 'uma omelete', en: 'an omelette' },
+      { pt: 'uma fatia de bolo de morango', en: 'a slice of strawberry cake' },
     ],
     orderFrames: [
       { pt: 'Queria {a} e {b}, se faz favor.', en: "I'd like {a} and {b}, please." },
@@ -496,8 +682,13 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'casa de banho', art: 'a', en: 'the toilet', near: true },
       { pt: 'paragem do autocarro', art: 'a', en: 'the bus stop' },
       { pt: 'mercado', art: 'o', en: 'the market' },
+      { pt: 'máquina de bilhetes', art: 'a', en: 'the ticket machine', near: true },
+      { pt: 'piscina', art: 'a', en: 'the swimming pool' },
+      { pt: 'jardim zoológico', art: 'o', en: 'the zoo' },
     ],
     directions: [
+      { pt: 'Vire à direita no cruzamento.', en: 'Turn right at the crossroads.', far: true },
+      { pt: 'Fica logo depois da passadeira.', en: "It's just after the zebra crossing.", far: true },
       { pt: 'Fica ao fundo da rua, à esquerda.', en: "It's at the end of the street, on the left." },
       { pt: 'Fica aqui perto, à direita.', en: "It's nearby, on the right." },
       { pt: 'Fica do outro lado da praça.', en: "It's on the other side of the square." },
@@ -512,7 +703,70 @@ window.PT_DRILL_GRAMMAR = {
       { pt: 'farmácia', art: 'a', en: 'the chemist' },
       { pt: 'castelo', art: 'o', en: 'the castle' },
       { pt: 'loja', art: 'a', en: 'the shop' },
+      { pt: 'piscina', art: 'a', en: 'the swimming pool' },
+      { pt: 'jardim zoológico', art: 'o', en: 'the zoo' },
+      { pt: 'cantina', art: 'a', en: 'the canteen' },
     ],
+    // FEELING (25 Dec 2026) - Portuguese "has" hunger, thirst, cold: ter + a
+    // noun. plans: [what you do about it (after ir), English base]. Used by
+    // the Feeling mode of the builder and by the sentences.
+    feelings: [
+      { pt: 'fome', en: 'hungry', plans: [['comer uma sandes', 'eat a sandwich'], ['fazer o jantar', 'make dinner'], ['comer uma sopa', 'have a soup'], ['comprar uma pizza', 'buy a pizza'], ['comer bolachas', 'eat some biscuits']] },
+      { pt: 'sede', en: 'thirsty', plans: [['beber água', 'drink some water'], ['beber um sumo de laranja', 'drink an orange juice'], ['comprar uma garrafa de água', 'buy a bottle of water'], ['pedir uma bebida', 'order a drink']] },
+      { pt: 'frio', en: 'cold', plans: [['vestir um casaco', 'put on a coat'], ['fechar a janela', 'close the window'], ['tomar um chá', 'have a tea'], ['tomar um banho quente', 'have a hot bath'], ['procurar um cobertor', 'look for a blanket']] },
+      { pt: 'calor', en: 'hot', plans: [['abrir a janela', 'open the window'], ['comer um gelado', 'eat an ice cream'], ['nadar na piscina', 'swim in the pool'], ['usar a ventoinha', 'use the fan'], ['beber um café gelado', 'drink an iced coffee']] },
+      { pt: 'sono', en: 'sleepy', plans: [['dormir', 'sleep'], ['descansar um pouco', 'rest a little'], ['beber um café', 'drink a coffee'], ['ficar em casa', 'stay at home']] },
+      { pt: 'pressa', en: 'in a hurry', plans: [['apanhar um táxi', 'get a taxi'], ['comer no comboio', 'eat on the train'], ['sair já', 'leave right now']] },
+      { pt: 'medo', en: 'scared', plans: [['telefonar a um amigo', 'phone a friend'], ['fechar a porta', 'close the door'], ['ficar aqui', 'stay here']] },
+      { pt: 'saudades de casa', en: 'homesick', plans: [['telefonar à família', 'phone the family'], ['ver umas fotografias', 'look at some photos'], ['voltar para casa', 'go back home']] },
+    ],
+    // WHY someone feels it: "tenho sono porque dormi mal".
+    //   [feeling, verb, rest in Portuguese, English after the subject]
+    feelingWhy: [
+      ['fome', 'não', 'almoçar', '', "didn't have lunch"], ['fome', '', 'trabalhar', 'muito', 'worked a lot'],
+      ['sede', '', 'correr', 'no jardim', 'ran in the park'], ['sede', '', 'comer', 'batatas fritas', 'ate chips'],
+      ['sono', '', 'dormir', 'mal', 'slept badly'], ['sono', '', 'acordar', 'muito cedo', 'woke up very early'], ['sono', '', 'trabalhar', 'até tarde', 'worked late'],
+      ['pressa', '', 'acordar', 'tarde', 'woke up late'], ['pressa', '', 'perder', 'o autocarro', 'missed the bus'],
+      ['medo', '', 'ver', 'um filme de terror', 'watched a horror film'], ['medo', '', 'ver', 'uma cobra', 'saw a snake'],
+      ['calor', '', 'jogar', 'ténis', 'played tennis'], ['frio', 'não', 'trazer', 'o casaco', "didn't bring a coat"],
+    ],
+    // WANT, HAVE TO, CAN, NEED - in front of something to do.
+    //   en: [I / we / they, he / she]
+    modals: [
+      { inf: 'querer', en: ['want to', 'wants to'] },
+      { inf: 'ter', mid: 'de', en: ['have to', 'has to'], duty: true },
+      { inf: 'precisar', mid: 'de', en: ['need to', 'needs to'], duty: true },
+      { inf: 'poder', neg: true, en: ["can't", "can't"] },
+    ],
+    // What people want to do, and what they have to do instead.
+    wants: [['ir ao cinema', 'go to the cinema'], ['ver o jogo', 'watch the match'], ['ir a um concerto', 'go to a concert'], ['comprar um vestido', 'buy a dress'], ['descansar', 'rest'], ['ir à piscina', 'go to the swimming pool'], ['jogar ténis', 'play tennis'], ['ir para casa', 'go home'],
+      ['fazer um piquenique', 'have a picnic'], ['aprender a tocar piano', 'learn to play the piano'], ['viajar para a Tailândia', 'travel to Thailand'], ['jantar no restaurante', 'have dinner at the restaurant'], ['ver um filme de terror', 'watch a horror film'], ['visitar o jardim zoológico', 'visit the zoo'], ['fazer campismo', 'go camping'], ['comer sushi', 'eat sushi']],
+    duties: [['trabalhar', 'work'], ['estudar para o exame', 'study for the exam'], ['fazer os trabalhos de casa', 'do the homework'], ['limpar a casa', 'clean the house'], ['escrever um relatório', 'write a report'], ['ir ao médico', 'go to the doctor'], ['ir ao supermercado', 'go to the supermarket'], ['telefonar ao banco', 'phone the bank'],
+      ['acordar cedo', 'get up early'], ['comprar uma prenda', 'buy a present'], ['devolver um livro', 'return a book'], ['enviar um email', 'send an email'], ['ficar em casa', 'stay at home'], ['fazer o jantar', 'make dinner']],
+    // COMPARING - mais … do que. [bigger, smaller], and what's being compared.
+    //   [adjective, English comparative, things from most to least]
+    //   maior and melhor are one word.
+    compare: [
+      ['maior', 'bigger', true, [['o elefante', 'the elephant'], ['o cavalo', 'the horse'], ['a ovelha', 'the sheep'], ['o coelho', 'the rabbit'], ['o rato', 'the mouse']]],
+      ['alto', 'taller', false, [['a girafa', 'the giraffe'], ['o cavalo', 'the horse'], ['a ovelha', 'the sheep'], ['o coelho', 'the rabbit']]],
+      ['rápido', 'faster', false, [['o avião', 'the plane'], ['o comboio', 'the train'], ['o autocarro', 'the bus'], ['a bicicleta', 'the bike']]],
+      ['caro', 'more expensive', false, [['a máquina fotográfica', 'the camera'], ['a mala', 'the suitcase'], ['o vestido', 'the dress'], ['a gravata', 'the tie'], ['a caneta', 'the pen']]],
+      ['pesado', 'heavier', false, [['o frigorífico', 'the fridge'], ['a cadeira', 'the chair'], ['o dicionário', 'the dictionary'], ['o lápis', 'the pencil']]],
+      ['frio', 'colder', false, [['a Rússia', 'Russia'], ['a Suíça', 'Switzerland'], ['a Inglaterra', 'England'], ['o Egito', 'Egypt']]],
+      ['doce', 'sweeter', false, [['o chocolate', 'chocolate'], ['a melancia', 'watermelon'], ['o iogurte', 'yoghurt']]],
+    ],
+    // WHEN I WAS LITTLE - the imperfect: [verb, rest, English after "used to"].
+    childhood: [['jogar', 'futebol na rua', 'play football in the street'], ['ter', 'um coelho', 'have a rabbit'], ['ter', 'medo de cobras', 'be scared of snakes'], ['brincar', 'com bonecas', 'play with dolls'], ['morar', 'no campo', 'live in the countryside'], ['ler', 'muitos livros', 'read a lot of books'],
+      ['tocar', 'piano', 'play the piano'], ['comer', 'muitos rebuçados', 'eat a lot of sweets'], ['ver', 'desenhos animados', 'watch cartoons'], ['querer', 'ser professor', 'want to be a teacher'], ['passar', 'as férias na praia', 'spend the holidays at the beach'], ['cantar', 'no duche', 'sing in the shower'], ['não gostar', 'de legumes', 'not like vegetables']],
+    // PETS - "o Rui tem um gato preto": [pt, en, colours].
+    pets: [['gato', 'cat', ['preto', 'branco', 'cinzento', 'laranja']], ['cão', 'dog', ['castanho', 'preto', 'branco']], ['coelho', 'rabbit', ['branco', 'cinzento', 'castanho']], ['cavalo', 'horse', ['castanho', 'preto', 'branco']], ['pássaro', 'bird', ['amarelo', 'azul', 'verde']], ['hamster', 'hamster', ['castanho', 'branco']]],
+    colourEn: { preto: 'black', branco: 'white', cinzento: 'grey', laranja: 'orange', castanho: 'brown', amarelo: 'yellow', azul: 'blue', verde: 'green' },
+    // WHAT IT COSTS: [thing, English, prices in euros].
+    prices: [['o vestido', 'the dress', [35, 40, 60]], ['o cinto', 'the belt', [12, 15, 20]], ['a gravata', 'the tie', [18, 25]], ['a caneca', 'the mug', [6, 8, 9]], ['o caderno', 'the notebook', [3, 4]], ['a cadeira', 'the chair', [45, 50, 80]], ['o chapéu', 'the hat', [14, 20]], ['a agenda', 'the diary', [9, 12]], ['o cobertor', 'the blanket', [25, 30]], ['o ursinho de peluche', 'the teddy bear', [16, 22]]],
+    // NEVER: "Nunca comi sushi" - [verb, rest, English after "have never" / tu question "ever"].
+    never: [['comer', 'sushi', 'eaten sushi'], ['ir', 'à ópera', 'been to the opera'], ['fazer', 'esqui', 'been skiing'], ['ver', 'um lobo', 'seen a wolf'], ['tocar', 'piano', 'played the piano'], ['ir', 'ao Japão', 'been to Japan'], ['beber', 'uma tisana', 'drunk a herbal tea'], ['fazer', 'campismo', 'been camping'], ['conduzir', 'um camião', 'driven a lorry'], ['ver', 'um panda', 'seen a panda'], ['cantar', 'karaoke', 'sung karaoke']],
+    // INVITING: "Queres…?" [what, English after "Do you want to"].
+    invites: [['ir ao cinema', 'go to the cinema'], ['jantar fora', 'go out for dinner'], ['ir à praia', 'go to the beach'], ['jogar às cartas', 'play cards'], ['tomar um café', 'have a coffee'], ['ir a um concerto', 'go to a concert'], ['fazer um piquenique', 'have a picnic'], ['ver um filme', 'watch a film'], ['ir às compras', 'go shopping'], ['dar um passeio', 'go for a walk']],
   },
 
   // GRAMMAR NOTES - one card each on the Grammar screen. html is shown as-is

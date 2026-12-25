@@ -9,9 +9,12 @@
 //   3. What something was like (imperfeito: era / estava), when there's a
 //      describing word for the place, the city or the train.
 //   4. Then home, and what I did there (Depois, voltei para casa e vi…).
+// Since 25 Dec 2026 that day out is one kind of passage of thirteen: the
+// others (a day at work, a shopping trip, a portrait, a postcard...) are data,
+// in passages.js, filled in by rpFromData below.
 
 // Destinations that are also places where something happens (SENT.places keys).
-const RP_DEST_PLACE = { praia: 'beach', jardim: 'park', biblioteca: 'library', mercado: 'market', restaurante: 'restaurant' };
+const RP_DEST_PLACE = { praia: 'beach', jardim: 'park', biblioteca: 'library', mercado: 'market', restaurante: 'restaurant', piscina: 'pool', 'jardim zoológico': 'zoo', campo: 'country', montanha: 'mountains', bar: 'bar', 'centro comercial': 'mall', 'grandes armazéns': 'store' };
 // What can be described: by destination, by kind of destination, by transport.
 const RP_DESCRIBE_DEST = { restaurante: 'restaurant' }, RP_DESCRIBE_KIND = { city: 'town' };
 const RP_DESCRIBE_TRANSPORT = { 'de comboio': 'comboio', 'de autocarro': 'autocarro' };
@@ -29,18 +32,105 @@ const rpOther = (list, cur, same) => sPick(list.filter(x => !same(x, cur)));
 const rpObjEn = o => o[1];
 // An activity's objects that suit a place (an object may name its own places).
 function rpActsAt(key) {
-  return SENT.activities.map(act => ({ act, objs: act.objs.filter(o => (o[3] || act.places).includes(key)) })).filter(x => x.objs.length);
+  return SENT.activities.map(act => ({ act, objs: act.objs.filter(o => o[0] && (o[3] || act.places).includes(key)) })).filter(x => x.objs.length);
 }
 const rpPast = (act, o) => (o[2] || act.en)[2];
 
+// --- passages from data (passages.js) ------------------------------------
+// The kinds seen lately are held back, so the same one never comes twice in
+// five.
+const rpRecent = [];
 function rpPassage() {
+  const kinds = ['dayout'].concat(PT_PASSAGES.map(x => x.id)).filter(k => !rpRecent.includes(k));
+  const id = sPick(kinds);
+  const out = id === 'dayout' ? rpDayOut() : rpFromData(PT_PASSAGES.find(x => x.id === id));
+  if (!out) return null;
+  rpRecent.push(id);
+  if (rpRecent.length > 5) rpRecent.shift();
+  return out;
+}
+// Who it's about, and the English words for them.
+function rpWho(kind) {
+  if (kind === 'me' || (kind === 'any' && sChance(0.5))) return { p: 0, g: 'm', pt: '', en: 'I', he: 'I', his: 'my', him: 'me' };
+  const x = sPick(SENT.people.filter(y => y.kind === 'name'));
+  return Object.assign({ p: 2, g: x.g, pt: x.pt, en: x.en }, x.g === 'f' ? { he: 'she', his: 'her', him: 'her' } : { he: 'he', his: 'his', him: 'him' });
+}
+// A pool: a name from PT_POOLS, a list, the jobs, or times of day.
+function rpPool(def, W) {
+  if (def === '@jobs') return SENT.jobs.map(j => [W.g === 'f' ? j.f : j.m, W.g === 'f' && j.enF ? j.enF : j.en]);
+  if (typeof def === 'string') return PT_POOLS[def];
+  if (def.clock) return def.clock.flatMap(h => def.min.map(m => [ptClock('a', h, m), enClock(h, m)]));
+  return def;
+}
+const rpVerb = (code, W) => {
+  const [inf, tense, p] = code.split(':'), who = p === undefined ? W.p : +p;
+  return /-se$/.test(inf) ? vReflexive(inf.slice(0, -3), tense, who) : vForm(inf, tense, who);
+};
+// Fills one text. side 0 = Portuguese, 1 = English; got = the things picked.
+function rpFill(text, side, got, W) {
+  const word = raw => {
+    const cap = /^[A-ZÁÉÍÓÚ]/.test(raw), k = cap ? raw[0].toLowerCase() + raw.slice(1) : raw;
+    let out;
+    if (raw.includes('|')) return raw.split('|')[W.p === 2 ? 1 : 0];
+    if (raw[0] === '~') { const n = raw.slice(1); return ptAgree(got[n] ? got[n][0] : n, W.g, false); }
+    const [name, part] = k.split('.');
+    if (got[name]) out = part ? got[name][2][part][side] : got[name][side];
+    else if (side === 0) {
+      if (k === 'who') out = W.pt ? W.pt + ' ' : '';
+      else if (/^(meus?|minhas?)$/.test(k)) out = W.p === 0 ? k + ' ' : '';
+      else if (k === 'lhe') out = W.p === 0 ? 'me' : 'lhe';
+      else out = rpVerb(k, W);
+    } else out = k === 'who' ? W.en : k === 'is' ? (W.p === 0 ? 'am' : 'is') : W[k];
+    if (out === undefined) throw new Error('passage: nothing for {' + raw + '}');
+    return cap ? sCap(out) : out;
+  };
+  let t = text;
+  while (/\{[^{}]+\}/.test(t)) t = t.replace(/\{([^{}]+)\}/g, (m, raw) => word(raw));
+  // A capital at the start of each sentence, wherever the name was left out.
+  t = t.replace(/\s+/g, ' ').trim().replace(/(^|[.!?] )([a-zà-ú])/g, (m, a, c) => a + c.toUpperCase());
+  return side ? enTidy(t) : t;
+}
+function rpFromData(P) {
+  const W = rpWho(P.who), got = {}, pools = {};
+  // Two things from the same pool are never the same thing.
+  Object.entries(P.pick).forEach(([k, def]) => {
+    pools[k] = rpPool(def, W);
+    const used = Object.keys(got).filter(o => P.pick[o] === def).map(o => got[o][0]);
+    got[k] = sPick(pools[k].filter(x => !used.includes(x[0])));
+  });
+  const lines = [], facts = [];
+  const en = (t, g) => rpFill(t, 1, g, W);
+  P.lines.forEach(L => {
+    if (L.maybe) { if (sChance(0.5)) return; L = L.maybe; }
+    if (L.any) L = sPick(L.any);
+    lines.push({ pt: rpFill(L[0], 0, got, W), en: en(L[1], got) });
+    const mine = [];
+    (L[2] || []).forEach(([t, f]) => {
+      if (f === '!') { mine.push({ f: en(t, got) }); return; }
+      if (!P.pick[f]) { mine.push({ t: en(t, got), f: en(f, got) }); return; }
+      const used = Object.keys(got).filter(o => P.pick[o] === P.pick[f]).map(o => got[o][0]);
+      const other = sPick(pools[f].filter(x => !used.includes(x[0])));
+      mine.push({ t: en(t, got), f: other && en(t, Object.assign({}, got, { [f]: other })) });
+    });
+    facts.push(mine);
+  });
+  // One from each line first, so the questions cover the whole piece.
+  const first = facts.filter(x => x.length).map(x => shuffle(x)[0]), rest = shuffle(facts.flatMap(x => x.slice(1)));
+  const chosen = shuffle(first).slice(0, 4);
+  while (chosen.length < 4 && rest.length) chosen.push(rest.pop());
+  const claims = chosen.map(f => { const truth = !!f.t && (!f.f || sChance(0.5)); return { en: truth ? f.t : f.f, truth }; });
+  return { title: P.id, lines, claims };
+}
+
+// --- a day out (11 Nov 2026) ----------------------------------------------
+function rpDayOut() {
   const me = SENT.people.find(x => x.kind === 'me');
   const time = sTime('past', t => !t.long && !t.night && !t.morning);
   if (!time) return null;
   const d = sPick(SENT.destinations.filter(x => (RP_DEST_PLACE[x.pt] || x.kind === 'city') && destOk(x, time, 'past')));
   if (!d) return null;
   const city = d.kind === 'city';
-  const trs = SENT.transport.filter(x => city ? x.trip : x.local);
+  const trs = SENT.transport.filter(x => city || d.kind === 'nature' ? x.trip : x.local);
   const tr = sPick(trs), comp = sCompanion(me);
   if (!tr || !comp) return null;
   const lines = [], facts = [];

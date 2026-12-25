@@ -27,6 +27,9 @@ const SB_MODES = {
   go: { label: tx('sb.going'), slots: [['who', tx('part.who')], ['verb', tx('part.goIr')], ['whereTo', tx('part.whereTo')], ['how', tx('part.how')], ['with', tx('part.with')], ['when', tx('part.when')]] },
   being: { label: tx('sb.being'), slots: [['who', tx('part.whoWhat')], ['verb', tx('part.serEstarLower')], ['adj', tx('part.adj')]] },
   give: { label: tx('sb.giving'), slots: [['who', tx('part.who')], ['verb', tx('part.verb')], ['what', tx('part.what')], ['toWhom', tx('part.toWhom')], ['when', tx('part.when')]] },
+  // Feeling (25 Dec 2026): "Tenho sede, por isso vou beber água" - ter + a noun
+  // (Portuguese has hunger, thirst, cold), then what you'll do about it.
+  feel: { label: tx('sb.feeling'), slots: [['who', tx('part.who')], ['verb', tx('part.haveTer')], ['feel', tx('part.feel')], ['plan', tx('part.plan')]] },
   like: { label: tx('sb.liking'), slots: [['who', tx('part.who')], ['not', tx('part.not')], ['verb', tx('part.verb')], ['much', tx('part.howMuch')], ['what', tx('part.what')]] },
 };
 // Already / not yet (2026-11-05, from the Japanese app's もう / まだ): já and
@@ -34,7 +37,7 @@ const SB_MODES = {
 // Já comi. / Ainda não fui ao Porto. English: "I've already eaten" /
 // "I haven't been to Porto yet".
 const SB_JA_CARDS = [{ pt: 'já', en: 'already', group: 'ja' }, { pt: 'ainda não', en: 'not yet', group: 'ja' }];
-const EN_PP = { eat: 'eaten', drink: 'drunk', see: 'seen', read: 'read', buy: 'bought', do: 'done', make: 'made', write: 'written', give: 'given', send: 'sent', lend: 'lent', show: 'shown', take: 'taken', have: 'had', go: 'been', get: 'got', go_for: 'been for' };
+const EN_PP = { eat: 'eaten', drink: 'drunk', see: 'seen', read: 'read', buy: 'bought', do: 'done', make: 'made', write: 'written', give: 'given', send: 'sent', lend: 'lent', show: 'shown', take: 'taken', have: 'had', go: 'been', get: 'got', go_for: 'been for', play: 'played', sing: 'sung', swim: 'swum', run: 'run' };
 function enPP(forms) {
   const words = forms[0].split(' ');
   if (words[0] === 'go' && words[1] === 'for') return ['been for'].concat(words.slice(2)).join(' ');
@@ -67,13 +70,29 @@ function sbWhoCard(subj) {
   if (subj.kind === 'we') return sbWhoPool()[2];
   return sbWhoPool().find(c => c.pt === subj.pt);
 }
-const sbVerbCard = act => ({ pt: act.verb, en: (act.en ? act.en[0] : 'do / make'), act });
+const sbVerbCard = act => ({ pt: act.verb, en: act.card || (act.en ? act.en[0] : 'do / make'), act });
+// A verb that stands alone (nadar, descansar) has no What.
+const sbNoWhat = act => !!act && act.objs.length === 1 && !act.objs[0][0];
 const sbGiveCard = g => ({ pt: g.verb, en: g.en[0], act: g });
 const SB_IR = { pt: 'ir', en: 'go', act: { verb: 'ir', en: ['go', 'goes', 'went', 'going'], objs: [] } };
 const sbWhatCard = o => ({ pt: o[0], en: o[1], forms: Array.isArray(o[2]) ? o[2] : null });
 const sbPlaceCard = pl => ({ pt: ptPrepJoin('em', pl), en: pl.en });
 const sbDestCard = d => ({ pt: ptPrepJoin('a', d), en: d.en });
 const sbHowCard = t => ({ pt: t.pt, en: t.en });
+// The What cards for a verb: up to 14 of its things, a fresh handful each
+// time, always with the challenge's own (25 Dec 2026: comer has over 30).
+const SB_WHAT_MAX = 14;
+function sbWhatCards(act) {
+  if (sbNoWhat(act)) return [];
+  const keep = sbCols.whatPick || (sbCols.whatPick = {});
+  if (!keep[act.verb]) {
+    const T = sbTarget && sbTarget.sel, all = act.objs.map(sbWhatCard);
+    const pick = shuffle(all.slice()).slice(0, SB_WHAT_MAX);
+    if (T && T.what && T.verb && T.verb.pt === act.verb && !pick.some(c => c.pt === T.what.pt)) pick[pick.length - 1] = all.find(c => c.pt === T.what.pt) || pick[pick.length - 1];
+    keep[act.verb] = all.filter(c => pick.some(x => x.pt === c.pt));
+  }
+  return keep[act.verb];
+}
 const sbWhenCard = (t, group) => ({ pt: sLowerStart(t.pt), en: t.en, group });
 function sbWithPool() {
   return [{ pt: 'sozinho', en: 'alone', g: 'm' }, { pt: 'sozinha', en: 'alone', g: 'f' }].concat(SENT.companions.map(c => ({ pt: c.pt, en: c.en })));
@@ -128,6 +147,15 @@ function sbAdjFormsFor(adj) {
   const out = [];
   raw.forEach(([g, pl]) => { const pt = sbAdjForm(adj, g, pl); if (!out.some(o => o.pt === pt)) out.push({ pt, g, pl }); });
   return out;
+}
+// The describing words shown for a person: all of what people are like, and
+// a handful of the jobs (there are 19), always with the challenge's own.
+function sbAdjShown(subj) {
+  const all = sbAdjCardsFor(subj);
+  if (subj.thing) return all;
+  if (!sbCols.adjPick) sbCols.adjPick = shuffle([...new Set(SENT.beingPeople.map(a => a[0]))]).slice(0, 13).concat(shuffle(SENT.jobs.map(j => j.m)).slice(0, 7));
+  const T = sbTarget && sbTarget.sel;
+  return all.filter(c => sbCols.adjPick.includes(c.pt) || (T && T.adj && T.adj.pt === c.pt) || (sbSel.adj && sbSel.adj.pt === c.pt));
 }
 const SB_BE_CARDS = [{ pt: 'ser', en: 'be - what it\'s like' }, { pt: 'estar', en: 'be - how it is now' }];
 function sbBeFormsFor(p) {
@@ -245,6 +273,58 @@ function sbLikeAdopt(S) {
   Object.assign(sbTarget, sbLikeAnswer(sbTarget.likeWho, sbTarget.likeThing, [verb, neg, much], withThing), { question: q });
 }
 
+// ==== FEELING (25 Dec 2026) ====
+// who · ter (pick the form) · the feeling · so… (what you'll do, then vou /
+// vai / vamos to match). Feelings and plans: SENT.feelings in grammar.js.
+const SB_TER = { pt: 'ter', en: 'have', act: { verb: 'ter', en: ['have', 'has', 'had', 'having'], objs: [] } };
+const sbFeelCard = f => ({ pt: f.pt, en: f.en });
+const sbPlanCard = ([pt, en]) => ({ pt, en });
+const sbAllPlans = () => SENT.feelings.flatMap(f => f.plans.map(sbPlanCard));
+const sbTerFormsFor = p => (p % 2 ? [SB_DECOY[p], p] : [p, SB_DECOY[p]]).map(q => ({ pt: vForm('ter', 'pres', q), tense: 'pres', p: q, verb: 'ter' }));
+// "vou beber água" and the person it's most often mixed up with.
+const sbPlanForm = (plan, p) => ({ pt: vForm('ir', 'pres', p) + ' ' + plan.pt, p });
+const sbPlanForms = (plan, p) => (plan.pt.length % 2 ? [SB_DECOY[p], p] : [p, SB_DECOY[p]]).map(q => sbPlanForm(plan, q));
+function sbNewTargetFeel() {
+  const who = sPick(sbWhoPool().filter(x => x.pt !== 'tu')), f = sPick(SENT.feelings), plan = sbPlanCard(sPick(f.plans));
+  const sel = { who, verb: SB_TER, form: { pt: vForm('ter', 'pres', who.p), tense: 'pres', p: who.p, verb: 'ter' }, feel: sbFeelCard(f), plan, agree: sbPlanForm(plan, who.p) };
+  return { sel, pt: sbPtOf(sel), en: sbEnOf(sel), whoOptional: who.p === 0 || who.p === 3 };
+}
+function sbFeelEn(sel, p) {
+  const subj = sel.who ? sel.who.en : (sel.form ? SB_PERSON_EN[p] : '');
+  const first = [subj, sel.form || sel.feel ? sbBe(p) : '', sel.feel ? sel.feel.en : ''].filter(Boolean).join(' ');
+  if (!sel.plan) return enTidy(sCap(first)) + '.';
+  const again = p === 2 ? (sel.who ? (sel.who.g === 'f' ? 'she' : 'he') : 'he / she') : SB_PERSON_EN[p];
+  return enTidy(sCap(`${first ? first + ', so ' : ''}${again} ${sbBe(p)} going to ${sel.plan.en}`)) + '.';
+}
+function sbFeelNotes(sel) {
+  const notes = [], f = sel.form, who = sel.who;
+  if (f && who && f.p !== who.p) notes.push(tx('sbNote.wrongPerson', { form: f.pt, person: SB_PERSON_LABEL[f.p], who: who.pt, right: vForm('ter', 'pres', who.p) }));
+  const p = who ? who.p : f ? f.p : null;
+  if (sel.agree && p !== null && sel.agree.p !== p) notes.push(tx('sbNote.wrongPerson', { form: sel.agree.pt.split(' ')[0], person: SB_PERSON_LABEL[sel.agree.p], who: who ? who.pt : SB_PERSON_LABEL[p], right: vForm('ir', 'pres', p) }));
+  return notes;
+}
+function sbFeelColumns(T, withAns) {
+  const pool = sbWhoPool(), tw = T && T.who && pool.findIndex(c => c.pt === T.who.pt) >= 3 ? T.who : null;
+  // A few plans for each feeling would be too many: a dozen, the answer among them.
+  sbCols = { who: pool.slice(0, 3).concat(withAns(pool.slice(3), tw, 6)), feel: SENT.feelings.map(sbFeelCard), plans: withAns(sbAllPlans(), T && T.plan, 12) };
+}
+
+// NOT THE SAME AGAIN (25 Dec 2026): a new challenge avoids the verb, the
+// thing, the place and the person of the last few.
+const sbRecentBits = [];
+function sbFresh(make) {
+  let best = null, bestN = 99;
+  for (let i = 0; i < 8 && bestN > 0; i++) {
+    const t = make();
+    if (!t) continue;
+    const bits = ['who', 'verb', 'what', 'whereTo', 'adj', 'feel', 'plan', 'toWhom'].filter(k => t.sel[k] && !['eu', 'ser', 'estar', 'ir', 'ter', 'gostar'].includes(t.sel[k].pt)).map(k => t.sel[k].pt);
+    const n = bits.filter(b => sbRecentBits.includes(b)).length;
+    if (n < bestN) { best = t; bestN = n; best.bits = bits; }
+  }
+  if (best) { sbRecentBits.push(...best.bits); delete best.bits; while (sbRecentBits.length > 12) sbRecentBits.shift(); }
+  return best;
+}
+
 // --- the sentence, in Portuguese and English ------------------------------
 function sbPersonOf(sel) {
   if (sel.who) return sel.who.p;
@@ -280,12 +360,17 @@ function sbChunks(sel) {
     if (id === 'verb') {
       if (ja) out.push({ slot: sbSlotIdx('when'), id: 'when', pt: sel.when.pt });
       if (sel.form) out.push({ slot, id, pt: sel.form.pt });
-      else if (sel.verb && sbMode !== 'go') out.push({ slot, id, pt: sel.verb.pt, verbOnly: true });
+      else if (sel.verb && sbMode !== 'go' && sbMode !== 'feel') out.push({ slot, id, pt: sel.verb.pt, verbOnly: true });
       return;
     }
     if (id === 'what' && sbMode === 'like') {
       if (sel.agree) out.push({ slot, id, pt: sel.agree.pt });
       else if (sel.what) out.push({ slot, id, pt: sel.what.pt, verbOnly: true });
+      return;
+    }
+    if (sbMode === 'feel' && (id === 'feel' || id === 'plan')) {
+      if (id === 'feel' && sel.feel) out.push({ slot, id, pt: sel.feel.pt + (sel.plan ? ',' : '') });
+      if (id === 'plan' && sel.plan) out.push(sel.agree ? { slot, id, pt: 'por isso ' + sel.agree.pt } : { slot, id, pt: 'por isso ' + sel.plan.pt, verbOnly: true });
       return;
     }
     if (id === 'adj') {
@@ -305,6 +390,7 @@ function sbEnOf(sel) {
   if (!Object.keys(sel).some(k => sel[k])) return '';
   const p = sbPersonOf(sel);
   if (sbMode === 'like') return sbLikeEn(sel, p);
+  if (sbMode === 'feel') return sbFeelEn(sel, p);
   if (sbMode === 'being') {
     const subj = sel.who ? sel.who.en : '';
     const adjEn = sel.adj ? (sel.adj.job ? ((sel.who && sel.who.g === 'f' && sel.adj.enF) || sel.adj.en) : sel.adj.en) : '';
@@ -346,6 +432,7 @@ function sbNotes(sel) {
   const notes = [];
   const f = sel.form;
   if (sbMode === 'like') return sbLikeNotes(sel);
+  if (sbMode === 'feel') return sbFeelNotes(sel);
   if (sbMode === 'being') {
     if (sel.adj && sel.verb && sel.adj.be !== sel.verb.pt && !sbEitherBe(sel.adj)) notes.push(sel.adj.be === 'estar' ? tx('sbNote.isEstar', { w: sel.adj.pt }) : tx('sbNote.isSer', { w: sel.adj.pt }));
     if (f && sel.who && f.p !== sel.who.p) notes.push(tx('sbNote.wrongPerson', { form: f.pt, person: SB_PERSON_LABEL[f.p], who: sel.who.pt, right: vForm(f.verb, 'pres', sel.who.p) }));
@@ -378,6 +465,7 @@ function sbNotes(sel) {
 
 // --- challenges: a sentence from the generator, as cards -----------------
 function sbNewTarget() {
+  if (sbMode === 'feel') return sbNewTargetFeel();
   if (sbMode === 'like') { for (let i = 0; i < 20; i++) { const t = sbNewTargetLike(); if (t) return t; } return null; }
   for (let i = 0; i < 40; i++) {
     let sel;
@@ -417,7 +505,8 @@ function sbNewTarget() {
       const who = sbWhoCard(a.subj);
       if (!who) continue;
       const tense = SB_TENSE_FROM_GROUP[a.tense];
-      sel = { who, verb: sbVerbCard(a.act), form: { pt: sbFormText(a.act.verb, tense, who.p), tense, p: who.p }, what: sbWhatCard(a.obj), when: sbWhenCard(a.time, a.tense) };
+      sel = { who, verb: sbVerbCard(a.act), form: { pt: sbFormText(a.act.verb, tense, who.p), tense, p: who.p }, when: sbWhenCard(a.time, a.tense) };
+      if (a.obj[0]) sel.what = sbWhatCard(a.obj);
       if (a.place) sel.where = sbPlaceCard(a.place);
       if (a.comp) sel.with = sbWithPool().find(c => c.pt === a.comp.pt) || { pt: a.comp.pt, en: a.comp.en };
     }
@@ -462,10 +551,11 @@ function sbNewAnswerTarget() {
       const a = sActivity({ subj: me, tense });
       if (!a || !a.time) continue;
       const vt = SB_TENSE_FROM_GROUP[tense];
-      sel = { who, verb: sbVerbCard(a.act), form: { pt: sbFormText(a.act.verb, vt, 0), tense: vt, p: 0 }, what: sbWhatCard(a.obj), when: sbWhenCard(a.time, tense) };
+      sel = { who, verb: sbVerbCard(a.act), form: { pt: sbFormText(a.act.verb, vt, 0), tense: vt, p: 0 }, when: sbWhenCard(a.time, tense) };
+      if (a.obj[0]) sel.what = sbWhatCard(a.obj);
       if (a.place) sel.where = sbPlaceCard(a.place);
       if (a.comp) sel.with = sbWithPool().find(c => c.pt === a.comp.pt) || { pt: a.comp.pt, en: a.comp.en };
-      slot = sPick(['what', 'what', 'when'].concat(a.place ? ['where', 'where'] : [], a.comp ? ['with'] : []));
+      slot = sPick((a.obj[0] ? ['what', 'what', 'when'] : ['when']).concat(a.place ? ['where', 'where'] : [], a.comp ? ['with'] : []));
       const qv = ptTenseForm(a.act.verb, tense, you.p), time = sLowerStart(a.time.pt), enV = enQV(you, tense, a.forms[0]);
       const obj = [a.obj[0], a.obj[1]], place = a.place ? [ptPrepJoin('em', a.place), a.place.en] : ['', ''], comp = a.comp ? [a.comp.pt, a.comp.en] : ['', ''];
       if (slot === 'what') question = { pt: sQ('o que', you, [qv, place[0], comp[0], time].filter(Boolean).join(' ')), en: enQ(['what', enV, place[1], comp[1], a.time.en]) };
@@ -506,6 +596,7 @@ function sbBuildColumns() {
     sbCols = { who: whoPool.slice(0, 3).concat(withAns(whoPool.slice(3), tw && whoPool.indexOf(whoPool.find(c => c.pt === tw.pt)) >= 3 ? tw : null, 6)), likeThings: withAns(sbLikeThings(), ans, 12) };
     return;
   }
+  if (sbMode === 'feel') { sbFeelColumns(T, withAns); return; }
   if (sbMode === 'being') {
     const { people, things } = sbBeingSubjects();
     const ans = T && T.who;
@@ -519,7 +610,7 @@ function sbBuildColumns() {
     .concat([{ group: 'ja', items: SB_JA_CARDS }]);
   sbCols = {
     who, when, with: sbWithPool(),
-    verbs: SENT.activities.map(sbVerbCard), where: Object.values(SENT.places).map(sbPlaceCard),
+    verbs: withAns(SENT.activities.map(sbVerbCard), T && sbMode === 'do' && T.verb, 12), where: withAns(Object.values(SENT.places).map(sbPlaceCard), T && T.where, 11),
     whereTo: withAns(SENT.destinations.map(sbDestCard), T && T.whereTo, 14), how: SENT.transport.map(sbHowCard),
     giveVerbs: (SENT.giving || []).map(sbGiveCard), toWhom: withAns(sbRecipients(), T && T.toWhom, 10),
   };
@@ -528,6 +619,7 @@ function sbBuildColumns() {
 const SB_PART_DEFS = [['who', tx('part.who'), 1], ['verb', tx('part.verb'), 2], ['ending', tx('part.ending'), 2], ['serestar', tx('part.serEstar'), 2],
   ['what', tx('part.what'), 3], ['whereTo', tx('part.whereTo'), 3], ['adj', tx('part.adj'), 3], ['agree', tx('part.agree'), 3],
   ['where', tx('part.where'), 4], ['how', tx('part.how'), 4], ['toWhom', tx('part.toWhom'), 4], ['with', tx('part.with'), 5], ['when', tx('part.when'), 6],
+  ['feel', tx('part.feel'), 3], ['plan', tx('part.plan'), 4],
   ['not', tx('part.not'), 2], ['much', tx('part.howMuch'), 3], ['likeDe', tx('part.likeDe'), 3]];
 
 function showBuildPage() {
@@ -576,7 +668,8 @@ registerBuilderMode(Object.assign(sbModeBase('do'), {
     });
     column('what', '', col => {
       if (!sbSel.verb) { col.insertAdjacentHTML('beforeend', `<div class="sb-hint">${tx('sbHint.verbFirstDo')}</div>`); return; }
-      sbSel.verb.act.objs.map(sbWhatCard).forEach(c => card(col, 'what', c));
+      if (sbNoWhat(sbSel.verb.act)) { col.insertAdjacentHTML('beforeend', `<div class="sb-hint">${tx('sbHint.noWhat')}</div>`); return; }
+      sbWhatCards(sbSel.verb.act).forEach(c => card(col, 'what', c));
     });
     column('where', tx('sbCol.where'), col => sbCols.where.forEach(c => card(col, 'where', c)));
     column('with', tx('sbCol.with'), col => sbCols.with.forEach(c => card(col, 'with', c)));
@@ -621,7 +714,7 @@ registerBuilderMode(Object.assign(sbModeBase('being'), {
     });
     column('adj', tx('sbCol.adj'), col => {
       if (!sbSel.who) { col.insertAdjacentHTML('beforeend', `<div class="sb-hint">${tx('sbHint.whoFirst')}</div>`); return; }
-      sbAdjCardsFor(sbSel.who).forEach(c => card(col, 'adj', c));
+      sbAdjShown(sbSel.who).forEach(c => card(col, 'adj', c));
       if (sbSel.adj) formBox(col, tx('sbForms.agree'), sbAdjFormsFor(sbSel.adj), sbSel.agree, T && T.agree, sbPickAgree);
     });
   },
@@ -649,6 +742,22 @@ registerBuilderMode(Object.assign(sbModeBase('like'), {
     });
   },
 }));
+registerBuilderMode(Object.assign(sbModeBase('feel'), {
+  // ter is given, as ir is in Going; its form is chosen, and so is vou / vai.
+  reading: false, answer: false, preset: sel => { sel.verb = SB_TER; }, fixed: ['verb'], formAlwaysChecked: true,
+  agreeSlot: 'plan', partFor: id => id === 'agree' ? 'ending' : id, endingNote: sbEndingNote,
+  onPick(id, _card, same) { if (id === 'plan' && !same) { delete sbSel.agree; if (sbResult) delete sbResult.agree; } },
+  draw(ui) {
+    const { column, card, formBox, T, p } = ui;
+    column('who', tx('sbCol.who'), col => sbCols.who.forEach(c => card(col, 'who', c)));
+    column('verb', tx('sbCol.haveTer'), col => formBox(col, tx('sbForms.pick'), sbTerFormsFor(p), sbSel.form, T && T.form, sbPickForm));
+    column('feel', tx('sbCol.feel'), col => sbCols.feel.forEach(c => card(col, 'feel', c)));
+    column('plan', tx('sbCol.plan'), col => {
+      sbCols.plans.forEach(c => card(col, 'plan', c));
+      if (sbSel.plan) formBox(col, tx('sbForms.pick'), sbPlanForms(sbSel.plan, p), sbSel.agree, T && T.agree, sbPickAgree);
+    });
+  },
+}));
 registerBuilderMode(Object.assign(sbModeBase('give'), {
   answer: false, onPick: sbVerbPicked, endingNote: sbEndingNote,
   draw(ui) {
@@ -670,7 +779,7 @@ registerBuilderMode(Object.assign(sbModeBase('give'), {
 // Portuguese's builder rules, for every mode.
 setBuilderLanguage({
   assemble: sbPtOf, chunks: sbChunks, english: sbEnOf, notes: sbNotes,
-  newTarget: () => sbAnswer ? sbNewAnswerTarget() : sbNewTarget(), buildColumns: sbBuildColumns,
+  newTarget: () => sbFresh(() => sbAnswer ? sbNewAnswerTarget() : sbNewTarget()), buildColumns: sbBuildColumns,
   answerFits: sbAnswerFits, adoptAnswer: sbAdoptAnswer,
   beforeCheck: sel => sbLikeAdopt(sel),
   // A form is right if it's the same word - and in reading, the same tense
@@ -680,6 +789,6 @@ setBuilderLanguage({
   // Being, a word that takes either: the other verb is right too.
   mark: (id, s, t) => id === 'verb' && sbMode === 'being' && s && t && sbEitherBe(sbTarget && sbTarget.sel && sbTarget.sel.adj) && ['ser', 'estar'].includes(s.pt) ? 'right' : undefined,
   // A wrong pick that comes off takes what hangs on it too.
-  clearWith: { verb: ['form', 'what'], adj: ['agree'] },
+  clearWith: { verb: ['form', 'what'], adj: ['agree'], plan: ['agree'] },
   partDefs: SB_PART_DEFS,
 });
