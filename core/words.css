@@ -1,0 +1,204 @@
+/* The styles of a word-based app - one with a words home, groups, verbs,
+   numbers and a daily greeting - on top of core/core.css. Portuguese's own
+   until 1 Jan 2027; a page links this straight after core/core.css, and its
+   own <style> then holds only its fonts and whatever it wants different.
+   (Japanese and Cyrillic differ here, so they don't load it.) */
+/* Filled like the cards (Andrew, 10 Dec: outlined they read as words on
+   the page, and Pictures looked stray under Random 20). */
+.nv-pills .level-pill { width: 100%; padding: 10px 4px; background: var(--surface); border-color: var(--border-hover); color: var(--text); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.nv-switch-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
+/* English words, so the app's own font, not the Japanese one the pills use
+   (Andrew, 10 Dec: the pills' text felt strange beside the cards). */
+.nv-switches .level-pill { padding: 6px 12px; font-size: 13px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.nv-switch-label { font-weight: 600; }
+
+/* Play through (2026-11-26) - core/playthrough.js makes the button and
+   the bar; the word being played is .play-current. */
+.play-open { display: block; margin: 0.2rem 0 0.6rem; }
+.play-on .play-open { visibility: hidden; }
+
+.nav-pills { display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
+.nav-pill {
+  padding: 5px 10px; border-radius: 99px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+/* Five tabs since 12 Dec 2026 (Sons): a little tighter on phones so Sons
+   isn't cut off at the edge. */
+@media (max-width: 440px) { .nav-pills { gap: 4px; } .nav-pill { padding: 5px 8px; font-size: 12px; } }
+@media (max-width: 380px) { .nav-pills { gap: 3px; } .nav-pill { padding: 5px 6px; font-size: 11.5px; } }
+
+#match-vocab-view, #match-theme-view, #match-random-view { display: flex; flex-direction: column; gap: 1rem; }
+
+.install-card { align-items: center; gap: 12px; cursor: default; }
+/* BUG FIX (2026-09-13): see the comment above backup-scores-card in the
+   HTML below for the full story - this switches just that one card from
+   .group-card's default horizontal row to a column, so the two buttons
+   stack under the description instead of squeezing it. */
+#backup-scores-card, #private-vocab-card { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+
+/* 2 Dec 2026 (Andrew): Random 20 / Select all are the main actions on a
+   word list - outlined in the accent; Play through is the quieter button. */
+.tile-select-actions-row .group-card { border-color: var(--accent); }
+.tile-select-actions-row .group-card .group-name { color: var(--accent); }
+.tile-select-actions-row .group-card { flex: 1; min-width: 0; padding-left: 1rem; padding-right: 1rem; }
+/* Labels carry numbers now (Select all 45 / Random 20 of 155), so they may wrap on a narrow phone rather than being cut off. */
+.tile-select-actions-row .group-name { white-space: normal; font-size: 14px; line-height: 1.25; }
+
+.group-card .toggle { margin-left: 14px; }   /* 19 Dec 2026: a long description no longer runs into the switch */
+
+/* SENTENCE BUILDER (2026-10-24) - the desk-sheet
+   columns, tappable. */
+
+.sb-prompt { font-size: 16px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.sb-en { font-size: 14px; color: var(--text-muted); font-style: italic; margin-top: 2px; line-height: 1.5; }
+.sb-chunk { display: inline-block; margin: 2px 0 4px; line-height: 1.3; border-bottom: 3px solid var(--slot); padding: 0 1px; }
+.sb-verdict { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+.sb-col { flex: 0 0 var(--sbw); }
+/* Five builder modes since Liking (1 Dec 2026): one row on a 360-412 px phone. */
+#sb-mode-row { justify-content: center; gap: 4px; flex-wrap: nowrap; }
+#sb-mode-row .level-pill:disabled { opacity: 0.35; cursor: default; }
+.sb-en-built { font-size: 16px; font-style: normal; color: var(--text); }
+.sb-en-answer { font-style: normal; color: var(--green); font-weight: 600; }
+/* Until Check, the Portuguese under each English card is hidden (23 Dec
+   2026, from the review): the sentence is on screen, so the cards could
+   be matched to it by eye without understanding it. */
+.sb-rev:not(.sb-done) .sb-card .ds-pt { visibility: hidden; }
+/* Phone on its side: a slimmer strip, so more of the columns show. */
+@media (max-height: 500px) {
+  .sb-prompt { font-size: 14px; margin-bottom: 2px; }
+  .sb-empty, .sb-verdict { font-size: 12px; padding: 0; margin-top: 2px; }
+}
+/* DESK SHEETS (2026-10-15) - on screen the pages
+   scroll sideways; printed, each .ds-page is one A4 landscape sheet. */
+.ds-btn { font-size: 13px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); border-radius: 99px; padding: 8px 18px; background: transparent; cursor: pointer; font-family: inherit; }
+.ds-btn-main { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+.ds-page-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.ds-page-title .ds-example { font-size: 13px; font-style: italic; margin-left: 14px; font-weight: 500; }
+.ds-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ds-group-head { border-radius: 6px; padding: 2px 6px; margin-top: 2px; background: color-mix(in srgb, var(--slot) 14%, transparent); border-left: 3px solid var(--slot); line-height: 1.25; }
+.ds-card { border: 1px solid var(--border); border-left: 3px solid var(--slot); border-radius: 7px; padding: 2px 4px; text-align: center; background: var(--bg); break-inside: avoid; }
+.ds-verb { background: color-mix(in srgb, var(--slot) 12%, var(--bg)); }
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  header, .ds-toolbar, #screen-desk-sheets > .nav-back, .screen:not(#screen-desk-sheets) { display: none !important; }
+  #desk-sheets { display: block !important; width: auto !important; margin: 0 !important; }
+  .ds-page { width: auto !important; height: 194mm; border: none !important; border-radius: 0; padding: 0 !important; background: #fff !important; color: #000 !important; break-after: page; page-break-after: always; overflow: hidden; }
+  .ds-num { color: #000 !important; }
+  .ds-card { background: #fff !important; border-color: #aaa !important; border-left-color: #666 !important; padding: 1px 3px !important; }
+  .ds-col { gap: 3px !important; }
+  .ds-verb, .ds-group-head { background: #f0f0f0 !important; border-left-color: #666 !important; }
+  .ds-sub, .ds-note, .ds-example, .ds-page-title span, .ds-forms { color: #444 !important; }
+  .ds-en, .ds-pt, .ds-role, .ds-page-title { color: #000 !important; }
+  .ds-en { font-size: 10.5px !important; font-weight: 600; }
+  .ds-role { font-size: 12.5px !important; }
+  .ds-note { font-size: 10.5px !important; }
+}
+
+.feedback {
+  min-height: 22px; font-size: 14px; font-weight: 500;
+  margin-top: 1rem; text-align: center;
+}
+
+/* Daily greeting (2026-10-11) */
+
+.greet-pt { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.greet-sub { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+.greet-en { font-size: 14px; color: var(--text-dim); margin-top: 1px; }
+/* Numbers & times (2026-10-11) */
+.time-tool-entry { display: flex; align-items: center; gap: 6px; margin-top: 0.6rem; font-size: 20px; color: var(--text-muted); }
+.time-tool-reset-btn { margin-left: auto; font-size: 20px; width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; }
+/* Verb group headings toggle the whole group (2026-10-16). */
+.verb-group-label { cursor: pointer; display: flex; align-items: center; gap: 6px; user-select: none; }
+.verb-group-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); margin: 0.9rem 0 0.4rem; }
+.pt-blank.filled { color: var(--accent); }
+/* Results: missed words as small cards (18 Dec 2026). */
+.missed-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+.missed-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--red); background: var(--surface2); color: var(--text); cursor: pointer; font-family: inherit; max-width: 100%; }
+.missed-chip-w { font-size: 19px; font-weight: 700; color: var(--red); word-break: keep-all; }
+.missed-chip-m { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.missed-chars { font-size: 18px; font-weight: 600; line-height: 1.6; margin-bottom: 1.5rem; color: var(--red); }
+
+/* The restore choice popup (core restoreChoice) - this page has no
+   other popups, so it's styled here by its id. */
+
+.restore-choice-card { display: flex; flex-direction: column; gap: 0.5rem; background: var(--surface); border: 1.5px solid var(--accent); box-shadow: 0 8px 32px rgba(0,0,0,0.5); border-radius: 16px; padding: 1.5rem; max-width: 420px; width: 100%; box-sizing: border-box; }
+
+/* Match mode */
+
+.match-card-select .group-name { font-size: 15px; font-weight: 700; }
+/* Reference links folded into a tile-selection screen (2026-08-31, see
+   CATEGORY_REFERENCE_LINKS) sit directly above the centre-justified "tap
+   a word to select it for drilling" line - a left-justified card with a
+   barely-there default border reads as unbalanced against that centred
+   text below it. Gold border always on here (not just :hover) rather
+   than changing alignment or anything else - the full-width highlight is
+   what restores the balance, scoped to this one container so every other
+   .vocab-ref-card (Grammar notes hub, the two notes links, etc.) keeps
+   its normal subtle-until-hovered look. */
+#vocab-tile-selection-ref-links .vocab-ref-card { border-color: var(--accent); }
+
+/* Level filter pills on Match screen */
+.level-filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* #vocab-level-filter-row specifically (Groups / Random / sections / Verbs)
+   scrolls sideways instead of wrapping, so on a narrow phone the last pill
+   never drops onto a line of its own and looks broken - same fix .nav-pills
+   uses. Every other .level-filter-row still wraps. */
+/* Wraps again (2026-10-24): with Verbs added the pills no longer fit one
+   phone-width line, and a pill hidden off the edge is easy to miss. */
+#vocab-level-filter-row, #verbs-level-row { flex-wrap: wrap; gap: 6px; }
+/* Slightly tighter than the shared .level-pill padding (18px sides), so the
+   word-list pills fit a narrow phone (Pixel 10 Pro XL) without scrolling.
+   Scoped to this row only. */
+#vocab-level-filter-row .level-pill, #verbs-level-row .level-pill { padding: 6px 14px; }
+#vocab-level-filter-row .level-pill.level-pill-icon, #verbs-level-row .level-pill.level-pill-icon { padding: 5px 10px; display: inline-flex; align-items: center; justify-content: center; }
+/* Pill-shaped search field - same 99px radius/border language as
+   .level-pill, but a text input + submit icon instead of a button. flex:1
+   so it fills the row. Border is gold permanently, not just while focused -
+   unlike every other input in the app, this is meant to read as a standing
+   feature of the page, not something that only lights up while in use. */
+.vocab-search-pill {
+  flex: 1; min-width: 0; display: flex; align-items: center;
+  border: 1px solid var(--accent); border-radius: 99px;
+  background: transparent; padding-left: 14px; padding-right: 4px;
+}
+/* font-family set explicitly, as on .nav-pill: without it a pill falls
+   through to the system font stack. */
+.level-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+/* "Back up my progress" - Settings screen (2026-09-12, replaces the old
+   hidden copy-to-clipboard debug tool). Download saves kanaScores as a
+   dated .json file; Restore reads one back in via a hidden file input
+   triggered by a visible button. See the comment above
+   downloadScoresBackup() for the full reasoning. */
+.kana-ref-card {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 4px;
+  text-align: center; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; min-width: 0;
+}
+/* (2026-10-07) Thicker "selected" edge - the 1px gold line was easy to miss.
+   1px border + 2px inset ring = 3px, the same weight Colours tiles use,
+   without the tile changing size (a wider border would reflow the grid).
+   Colours tiles already have a real 3px border, so they skip the ring. */
+.kana-ref-card.selected, .match-card-select.selected, #match-random-view .group-card.cat-tile.selected { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Rows of related words (30 Nov 2026, core ROWS): a pair of opposites
+   side by side, half the width each; three when there are three. */
+.kana-ref-char {
+  display: block; max-width: 100%; word-break: keep-all; overflow-wrap: normal;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 28px; font-weight: 600; color: var(--text);
+  line-height: 1;
+}
+/* Reading passages (2026-11-11, as the Japanese app's). */
+.rp-pt { font-size: 18px; line-height: 1.5; }
+.rp-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border, #333); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.rp-score { font-size: 15px; margin: 16px 0 14px; text-align: center; }
+#reading-body { padding-bottom: 40px; }
+#match-pictures-view { display: flex; flex-direction: column; gap: 1rem; }
+/* The picture drills' styles (copied from the Japanese page, 9 Dec 2026). */
+/* Word pictures (3 Dec 2026): a cream card, so the white-backed pictures
+   sit on the dark theme as printed cards rather than glaring squares. */
+.answer-pic { text-align: center; margin-top: 10px; }

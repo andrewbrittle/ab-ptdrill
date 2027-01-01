@@ -925,11 +925,18 @@ function isOptionalTierItem(item) {
 // getUntestedVocabItems below - those are about YOUR weak and untested words,
 // which should include anything you've genuinely been drilling.)
 function getCoreVocabPool() {
-  return getAllVocabPool().filter(item => !isOptionalTierItem(item));
+  return quickDrillPool().filter(item => !isOptionalTierItem(item));
+}
+// What the quick drills draw on: every word, or an app with lessons' taught
+// ones (core/lessons.js).
+function quickDrillPool() {
+  const all = getAllVocabPool();
+  return typeof lessonInPlay === 'function' ? all.filter(lessonInPlay) : all;
 }
 
 function startRandomMatchEverything() {
-  startVocabReadingDeck(getCoreVocabPool(), 'random-everything');
+  // Wrong answers come from every word, so two taught words still make a question.
+  startVocabReadingDeck(getCoreVocabPool(), 'random-everything', typeof lessonInPlay === 'function' ? getAllVocabPool() : undefined);
 }
 
 // The 20 lowest-scoring words that have actually been drilled at least
@@ -941,7 +948,7 @@ function startRandomMatchEverything() {
 // - sorted-and-sliced instead of randomly biased, so "weakest" is a
 // guarantee, not just a likelihood.
 function getWeakestVocabItems(n) {
-  const scored = getAllVocabPool()
+  const scored = quickDrillPool()
     .map(item => {
       const entry = kanaScores[item.jp + '|' + item.en];
       return entry ? { item, score: displayScore(entry) } : null;
@@ -957,7 +964,7 @@ function getWeakestVocabItems(n) {
 // (see selectionWeight's undefined-score floor), so its weighted draw is
 // already an unbiased random 20 among them - no separate sampling needed.
 function getUntestedVocabItems() {
-  return getAllVocabPool().filter(item => !(item.jp + '|' + item.en in kanaScores));
+  return quickDrillPool().filter(item => !(item.jp + '|' + item.en in kanaScores));
 }
 
 // Both guard against an empty pool (everything drilled at least once, for

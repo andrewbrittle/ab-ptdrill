@@ -1,14 +1,15 @@
-// Português Drill - Portuguese: the Sounds alike drill (pairs from grammar.js).
-// Split out of app.js on 2026-11-07 (refactor step 6); code unchanged.
-
-// ==== SOUNDS ALIKE (2026-10-14, from the Japanese app's small-っ drill) ====
+// The core: the Sounds alike drill. Portuguese's until 1 Jan 2027 (14 Oct 2026,
+// from the Japanese app's small-っ drill). The pairs are the app's, in
+// DRILL_GRAMMAR.soundPairs: [{ a: ['avó', 'grandmother'], b: ['avô',
+// 'grandfather'], note: '...' }].
+//
 // Pairs of real words that differ by one sound (grammar.js soundPairs).
 // Sound on: hear one, pick which - the buttons show the English, never the
 // spelling, and are always in the same order. Sound off: read the English of
 // one, pick its spelling. Scored per word ('sound|avó'), separate from vocab.
-// (Read from GRAMMAR on each call: refreshRandomView runs during init,
+// (Read on each call: refreshRandomView runs during init,
 // before a top-level const down here would exist.)
-function soundPairs() { return GRAMMAR.soundPairs || []; }
+function soundPairs() { return (window.DRILL_GRAMMAR || window.PT_DRILL_GRAMMAR || {}).soundPairs || []; }
 function soundScoreItems() {
   const out = [];
   soundPairs().forEach(p => { out.push({ jp: 'sound', en: p.a[0] }); out.push({ jp: 'sound', en: p.b[0] }); });

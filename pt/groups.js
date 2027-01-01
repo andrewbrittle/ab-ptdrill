@@ -330,7 +330,7 @@ window.PT_NAV_SECTIONS = [
       "melhor|better", "pior|worse", "doce|sweet", "salgado|salty", "ocupado|busy", "prático|convenient / handy",
       "pouco prático|inconvenient", "divertido|fun", "animado|lively", "famoso|famous", "enérgico|energetic", "sozinho / sozinha|alone",
     ] },
-    { key: "colours", label: "Colours", words: [
+    { key: "colours", label: "Colours", like: "theme-colours", words: [
       "vermelho|red", "azul|blue", "amarelo|yellow", "verde|green", "castanho|brown", "roxo|purple",
       "cor-de-rosa|pink", "laranja|orange", "preto|black", "branco|white", "cinzento|grey",
     ] },
@@ -349,21 +349,3 @@ window.PT_NAV_SECTIONS = [
     ] },
   ] },
 ];
-(function () {
-  const tagFor = {};
-  window.PT_NAV_SECTIONS.forEach(s => s.groups.forEach(g => {
-    g.words.forEach(w => { tagFor[w] = 'grp-' + g.key; });
-    const grp = { key: 'grp-' + g.key, show: 'nav', label: g.label, tagQuery: 'grp-' + g.key };
-    // Colours keeps the old Colours group's colour tiles and notes.
-    const like = { colours: 'theme-colours' }[g.key] && window.PT_DRILL_GROUPS.find(x => x.key === 'theme-colours');
-    if (like) { grp.colourTiles = like.colourTiles; grp.about = like.about; }
-    window.PT_DRILL_GROUPS.push(grp);
-  }));
-  const done = {};
-  Object.values(window.PT_DRILL_VOCAB).forEach(cat => (cat.items || []).forEach(item => {
-    const k = item.pt + '|' + item.en;
-    if (!tagFor[k] || done[k]) return;
-    done[k] = true;
-    item.tags = (item.tags || []).concat(tagFor[k]);
-  }));
-})();

@@ -33,8 +33,8 @@ window.PT_DRILL_GRAMMAR = {
     { key: 'pres', label: 'Present', hint: 'now / usually' },
     { key: 'pret', label: 'Past', hint: 'did' },
     { key: 'imp', label: 'Was / used to', hint: 'was doing / used to' },
-    { key: 'prog', label: 'Right now', hint: 'estar a …' },
-    { key: 'fut', label: 'Going to', hint: 'ir + …' },
+    { key: 'prog', label: 'Right now', hint: 'estar a …', compound: true },
+    { key: 'fut', label: 'Going to', hint: 'ir + …', compound: true },
   ],
   verbs: [
     // ---- Irregular (the ones that matter most) ----

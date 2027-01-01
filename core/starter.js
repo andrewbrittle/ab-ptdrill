@@ -47,8 +47,7 @@ const STARTER_SET = {
     note: tx('starter.note', { n: found, of: ids.length }),
     tagQuery: { any: Object.keys(STARTER_SET).map(g => 'starter-' + g) },
   };
-  const list = window.PT_DRILL_GROUPS = window.PT_DRILL_GROUPS || [];
-  const at = list.findIndex(g => g.latestWords);
-  list.splice(at + 1, 0, group);
+  const list = window.DRILL_GROUPS;
+  if (Array.isArray(list)) list.splice(list.findIndex(g => g.latestWords) + 1, 0, group);
   THEMES[group.key] = group;
 })();

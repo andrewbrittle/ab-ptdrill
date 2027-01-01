@@ -19,6 +19,7 @@
 window.DRILL_VOCAB = window.DRILL_VOCAB || window.PT_DRILL_VOCAB || window.JP_DRILL_VOCAB;
 window.DRILL_GROUPS = window.DRILL_GROUPS || window.PT_DRILL_GROUPS || window.JP_DRILL_GROUPS;
 window.DRILL_SECTIONS = window.DRILL_SECTIONS || window.PT_DRILL_SECTIONS;
+window.DRILL_NAV_SECTIONS = window.DRILL_NAV_SECTIONS || window.PT_NAV_SECTIONS || window.JP_NAV_SECTIONS;
 if (!window.DRILL_VOCAB) {
   document.body.insertAdjacentHTML('afterbegin', '<div style="margin:1rem;padding:1rem;border:1.5px solid #e5484d;border-radius:12px;color:#e5484d;font:600 15px/1.4 sans-serif;text-align:center;">' + tx('words.notLoaded') + '</div>');
   throw new Error('vocab.js did not load');
@@ -37,6 +38,31 @@ function adaptItem(item) {
   return item;
 }
 Object.keys(VOCAB).forEach(k => VOCAB[k].items.forEach(item => { adaptItem(item); item.cat = k; }));
+
+// THE WORD GROUPS (DRILL_NAV_SECTIONS: [{ title, groups: [{ key, label,
+// words: ['word|English', ...] }] }], the headings on the words page). A word
+// joins a group by being listed: it gets the tag grp-<key>, and each group
+// becomes a Group that finds that tag (show: 'nav' keeps it off the old
+// Groups pill). `like` copies another Group's colour tiles and notes. Each
+// app's groups file had its own copy of this until 1 Jan 2027.
+(function tagWordGroups() {
+  const tagFor = {}, list = window.DRILL_GROUPS = window.DRILL_GROUPS || [];
+  (window.DRILL_NAV_SECTIONS || []).forEach(s => s.groups.forEach(g => {
+    g.words.forEach(w => { tagFor[w] = 'grp-' + g.key; });
+    const grp = { key: 'grp-' + g.key, show: 'nav', label: g.label, chars: '', tagQuery: 'grp-' + g.key };
+    const like = g.like && Array.isArray(list) && list.find(x => x.key === g.like);
+    if (like) { grp.colourTiles = like.colourTiles; grp.about = like.about; }
+    if (Array.isArray(list)) list.push(grp); else list[grp.key] = grp;
+  }));
+  // First copy of a word only, so a word in two word lists is drilled once.
+  const done = {};
+  Object.values(VOCAB).forEach(cat => (cat.items || []).forEach(item => {
+    const k = item.jp + '|' + item.en;
+    if (!tagFor[k] || done[k]) return;
+    done[k] = true;
+    item.tags = item.tags.concat(tagFor[k]);
+  }));
+})();
 
 // PRIVATE VOCAB PACKS (2026-10-02) - extra categories kept OUT of the
 // published app (e.g. textbook word lists, which shouldn't sit on a public
@@ -107,7 +133,7 @@ function validatePrivateVocabPack(pack) {
 // untouched, in original insertion order, no dividers) - used for themes
 // like Days and times where the taught order IS the content and sorting
 // would actively hurt reference use.
-// Groups come from vocab.js (window.PT_DRILL_GROUPS) - moved out of the app
+// Groups come from vocab.js (window.DRILL_GROUPS) - moved out of the app
 // code 2026-10-11. THEMES keeps its old shape (key -> definition) so
 // everything that reads it is unchanged; order = the order in vocab.js.
 // A list of Groups (Portuguese, Bulgarian) or Groups already keyed by
@@ -179,7 +205,7 @@ function getThemePool(themeKey) {
     // word in the highest level (L1, L2...), tagged forward or not. An app
     // can narrow the words first (APP.latestWordsFrom - Japanese: taught).
     const core = getCoreVocabPool();
-    const taught = APP.latestWordsFrom ? APP.latestWordsFrom(core) : core;
+    const taught = APP.latestWordsFrom ? APP.latestWordsFrom(core) : typeof lessonInPlay === 'function' ? core.filter(isTaught) : core;
     const byEn = (a, b) => a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1;
     const range = appSettings.latestWordsRange || APP.latestWordsDefault || 'batch';
     if (range === 'level') {
@@ -2540,6 +2566,7 @@ function applyRestore(parsed, replace) {
     }
     saveKanaScores();
     showBackupStatus(tx(replace ? 'backup.restored' : 'backup.merged'), false);
+    if (typeof lessonsAfterRestore === 'function') lessonsAfterRestore();
   }
 }
 

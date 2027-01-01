@@ -1,8 +1,6 @@
-// Português Drill - Portuguese: the Gramática screen, grammar notes and the Tables pages.
-// Split out of app.js on 2026-11-07 (refactor step 6); code unchanged.
+// Português Drill - Portuguese: the pattern tables at the foot of the Grammar
+// page (APP.grammarTables; the page itself is core/grammar-notes.js).
 
-// ---------- Grammar screen + note / table screen ----------
-let grammarNoteBack = 'grammar';
 // ==== TABLES (2026-11-05, from the Japanese app's Tables section) ====
 // The small pattern tables you want at a glance, gathered at the bottom of
 // the Grammar page. Verb, number and time tables are built by the app's own
@@ -64,85 +62,4 @@ function ptTables() {
     { id: 'tbl-numbers', title: 'Numbers', html: nums },
     { id: 'tbl-times', title: 'Telling the time', html: times },
   ];
-}
-function showGrammarScreen() {
-  const list = document.getElementById('grammar-note-list');
-  if (list) {
-    list.innerHTML = '';
-    GRAMMAR.notes.forEach(n => {
-      const card = document.createElement('div');
-      card.className = 'vocab-ref-card';
-      card.innerHTML = `<span>${escapeHtmlText(n.title)}</span><span class="vocab-ref-arrow">→</span>`;
-      card.onclick = () => showGrammarNote(n.id);
-      list.appendChild(card);
-    });
-  }
-  const tlist = document.getElementById('grammar-table-list');
-  if (tlist) {
-    tlist.innerHTML = '';
-    ptTables().forEach(n => {
-      const card = document.createElement('div');
-      card.className = 'vocab-ref-card';
-      card.innerHTML = `<span>${escapeHtmlText(n.title)}</span><span class="vocab-ref-arrow">→</span>`;
-      card.onclick = () => showGrammarNote(n.id);
-      tlist.appendChild(card);
-    });
-  }
-  setupCatBar(document.getElementById('contraction-swatch'), getCategoryBandCounts(GRAMMAR.contractions.map(contractionItem)));
-  syncGrammarControls();
-  showScreen('grammar');
-}
-function syncGrammarControls() {
-  const typeCard = document.getElementById('grammar-type-card');
-  if (typeCard) {
-    typeCard.classList.toggle('selected', !!appSettings.grammarType);
-    typeCard.classList.toggle('disabled', !!appSettings.grammarSay);
-  }
-  const sayCard = document.getElementById('grammar-say-card');
-  if (sayCard) sayCard.classList.toggle('selected', !!appSettings.grammarSay);
-}
-function showGrammarNote(id) {
-  const n = GRAMMAR.notes.find(x => x.id === id) || ptTables().find(x => x.id === id);
-  if (!n) return;
-  grammarNoteBack = 'grammar';
-  document.getElementById('grammar-note-title').textContent = n.title;
-  document.getElementById('grammar-note-body').innerHTML = n.html;
-  const drillBtn = document.getElementById('grammar-note-drill-btn');
-  if (n.drill) {
-    drillBtn.style.display = '';
-    drillBtn.textContent = n.drill.type === 'contractions' ? tx('grammar.drillContractions') : tx('grammar.drillForms');
-    drillBtn.onclick = () => {
-      if (n.drill.type === 'contractions') startContractionDrill('grammar-note');
-      else {
-        const verbs = n.drill.verbs ? GRAMMAR.verbs.filter(v => n.drill.verbs.includes(v.inf)) : GRAMMAR.verbs;
-        startVerbDrill(verbs, n.drill.tenses, 'grammar-note');
-      }
-    };
-  } else drillBtn.style.display = 'none';
-  showScreen('grammar-note');
-}
-function showVerbTable(inf) {
-  const v = VERB_BY_INF[inf];
-  if (!v) return;
-  grammarNoteBack = 'verbs';
-  document.getElementById('grammar-note-title').textContent = v.inf + ' — ' + v.en[0];
-  let html = '';
-  verbTenses(v).forEach(t => {
-    const tense = TENSE_BY_KEY[t];
-    html += `<h3 class="gtable-head">${escapeHtmlText(tense.label)} <span>${escapeHtmlText(tense.hint)}</span></h3><table class="gtable">`;
-    GRAMMAR.persons.forEach((person, p) => {
-      const { form, alt } = conjugate(v, t, p);
-      html += `<tr class="gtable-say" data-say="${escapeHtmlText(person.pt.split('/')[0] + ' ' + form)}"><td>${escapeHtmlText(person.pt)}</td><td><b>${escapeHtmlText(form)}</b>${alt.length ? ' / ' + escapeHtmlText(alt.join(' / ')) : ''}</td><td class="gtable-en">${escapeHtmlText(verbEnglish(v, t, p))}</td></tr>`;
-    });
-    html += '</table>';
-    if (v.notes && v.notes[t]) html += `<p class="gtable-note">${escapeHtmlText(v.notes[t])}</p>`;
-  });
-  const body = document.getElementById('grammar-note-body');
-  body.innerHTML = `<p class="gtable-note">${tx('grammar.tapRow')}</p>` + html;
-  body.querySelectorAll('.gtable-say').forEach(row => { row.onclick = () => speakTarget(row.dataset.say); });
-  const drillBtn = document.getElementById('grammar-note-drill-btn');
-  drillBtn.style.display = '';
-  drillBtn.textContent = tx('grammar.drillVerb', { verb: v.inf });
-  drillBtn.onclick = () => startVerbDrill([v], currentVerbTenses(), 'verbs');
-  showScreen('grammar-note');
 }

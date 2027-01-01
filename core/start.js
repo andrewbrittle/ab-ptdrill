@@ -13,6 +13,7 @@ setMatchLevel(currentMatchLevel);
 
 syncVocabModeToggles();
 tryRestoreDrillSession();
+if (typeof updateLessonsCard === 'function') updateLessonsCard();
 // Anything the app does once the core has started (Portuguese: the daily greeting).
 (APP.onStart || []).forEach(f => f());
 

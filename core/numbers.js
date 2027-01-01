@@ -1,15 +1,15 @@
-// Português Drill - Portuguese: the Números screen - number and time challenges and look-ups
-// (the words themselves come from LANG).
-// Split out of app.js on 2026-11-07 (refactor step 6); code unchanged.
-
-// =============================================================================
-// NUMBERS & TIMES (Portuguese build, 2026-10-11)
-// The Japanese build's Numbers section, rebuilt for Portuguese: random numbers
-// and times to read (generated fresh every round, so never the same twice),
-// plus look-up tools for any number or time. No currency converter.
-// =============================================================================
-// The Portuguese for numbers (numberToWords, belowThousand, the Brazilian
-// teens, Portugal's 10 000 grouping) is in lang/pt.js (2026-11-06).
+// The core: the Numbers screen - random numbers and times to read, hear and
+// say, new every round, and look-ups for any number or time. Portuguese's
+// until 1 Jan 2027. (Japanese has its own, ja/numbers.js.)
+//
+// The words come from the language file:
+//   LANG.numberToWords(n)        0 to 999 999
+//   LANG.formatNumber(n)         as it's written in figures: 10 000
+//   LANG.timeToWords(h24, m, frame, style)   frame: none, at, until, from,
+//                                around; style: everyday or timetable
+//   LANG.numberToBrazilian(words)  Portuguese only
+//   APP.timeNote(t)              a note for a time's answer (optional)
+function otherNumberWords(words) { return LANG.numberToBrazilian ? LANG.numberToBrazilian(words) : words; }
 function pickChallengeNumber() {
   const r = Math.random();
   if (r < 0.25) return Math.floor(Math.random() * 100);           // 0-99: the building blocks
@@ -52,7 +52,6 @@ const TIME_FRAMES = {
   from: { en: 'from ', label: 'from' },
   around: { en: 'around ', label: 'around' },
 };
-// The Portuguese for times (timeToWords and its helpers) is in lang/pt.js.
 function formatTimeShown(h24, m, frame, style) {
   const mm = String(m).padStart(2, '0');
   let t;
@@ -98,7 +97,7 @@ function numbersAnswerMode() {
 }
 function numberQuestion(n) {
   const words = LANG.numberToWords(n);
-  const br = LANG.numberToBrazilian(words);
+  const br = otherNumberWords(words);
   return {
     disp: 'number',
     char: LANG.formatNumber(n),
@@ -130,7 +129,7 @@ function timeQuestion(t) {
     scoreKey: 'times-consistency',
     groupKey: 'times',
     speakAs: words,
-    note: t.style === 'everyday' && t.m > 30 && t.m % 5 === 0 ? tx('numbers.menosNote') : '',
+    note: APP.timeNote ? APP.timeNote(t) : '',
     answerMode: numbersAnswerMode(),
   };
 }
@@ -289,7 +288,7 @@ function updateNumberTool() {
   if (raw === '') { output.innerHTML = ''; return; }
   const n = Math.floor(Number(raw));
   if (!Number.isFinite(n) || n < 0 || n > 999999) { output.innerHTML = `<span class="tool-sub">${tx('numbers.enterRange')}</span>`; return; }
-  const words = LANG.numberToWords(n), br = LANG.numberToBrazilian(words);
+  const words = LANG.numberToWords(n), br = otherNumberWords(words);
   output.innerHTML = `<span class="tool-pt" data-say="${escapeHtmlText(words)}">${escapeHtmlText(words)}</span>` +
     (br !== words ? `<span class="tool-sub">${tx('tiles.brazil', { w: escapeHtmlText(br) })}</span>` : '');
   output.querySelector('.tool-pt').onclick = e => speakTarget(e.currentTarget.dataset.say);

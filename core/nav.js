@@ -138,6 +138,8 @@ function nvRenderWordsHome() {
   pill(tx('page.pictures'), () => showScreen('pictures'));
   view.appendChild(pills);
   view.appendChild(nvSwitchRow(() => nvRenderWordsHome()));
+  const from = typeof lessonSwitchRow === 'function' && lessonSwitchRow(() => nvRenderWordsHome());   // core/lessons.js
+  if (from) view.appendChild(from);
 
   view.appendChild(nvEl('div', 'grammar-page-head', tx('nv.groups')));
   const grid = nvEl('div', 'nv-grid');
@@ -235,7 +237,8 @@ function nvRenderLists() {
   view.innerHTML = '';
   const grid = nvEl('div', 'nv-grid');
   // t.style: an app can mark the card (Japanese: the list's colour and dashed edge, 19 Dec 2026).
-  (APP.nav.lists ? APP.nav.lists() : []).forEach(t => { const c = nvCard(t.label, t.sub || '', t.items || null, t.open); if (t.style) t.style(c); grid.appendChild(c); });
+  const lessons = typeof lessonCards === 'function' ? lessonCards() : [];   // core/lessons.js
+  lessons.concat(APP.nav.lists ? APP.nav.lists() : []).forEach(t => { const c = nvCard(t.label, t.sub || '', t.items || null, t.open); if (t.style) t.style(c); grid.appendChild(c); });
   view.appendChild(grid);
 }
 

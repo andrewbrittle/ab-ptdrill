@@ -97,12 +97,34 @@ window.APP = {
   // Pictures has its own page since 12 Dec 2026 (screens: pictures).
   matchViews: {},
 
+  // The core's Verbs, Grammar and Numbers pages and the daily greeting
+  // (1 Jan 2027): what's Portuguese about them. The rest is grammar.js.
+  verbs: {
+    groups: () => [['irr', tx('verbs.irregular')], ['ar', tx('verbs.regularAr')], ['er', tx('verbs.regularEr')], ['ir', tx('verbs.regularIr')]],
+    form: (v, tense, p) => ptVerbForm(v, tense, p),
+    note: (v, tense, p, form) => ptVerbNote(v, tense, p, form),
+  },
+  grammarTables: () => ptTables(),
+  timeNote: t => t.style === 'everyday' && t.m > 30 && t.m % 5 === 0 ? tx('numbers.menosNote') : '',
+  greeting: {
+    hello: h => h >= 5 && h < 12 ? { word: 'Bom dia!', en: 'Good morning' }
+      : h >= 12 && h < 20 ? { word: 'Boa tarde!', en: 'Good afternoon' }
+      : { word: 'Boa noite!', en: 'Good evening' },
+    date: now => {
+      const d = now.getDate(), day = PT_WEEKDAYS[now.getDay()], month = PT_MONTHS[now.getMonth()];
+      return { word: `Hoje é ${day}, ${LANG.numberToWords(d)} de ${month}.`, sub: `${day}, ${d} de ${month} de ${now.getFullYear()}` };
+    },
+  },
+
   // A note shown once a word is answered: an adjective's forms (16 Nov 2026).
   wordNote: item => ptAdjFormsNote(item),
 
   // Shown under "Tap to hear" when the device has no Portugal voice.
   voiceNotes: { fallback: tx('voice.brazilOnly'), none: tx('voice.none') },
 };
+
+const PT_WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const PT_MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 // Every Portuguese word the app knows and every form of every verb, as
 // typed answers are compared (LANG.normalise). Built once, when first needed.

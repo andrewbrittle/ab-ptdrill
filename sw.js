@@ -16,7 +16,7 @@
 // users always get the freshest version; the cache is only used when the
 // network request actually fails, i.e. genuinely offline.
 const CACHE_NAME = 'pt-drill-v';
-const CACHE_VERSION = CACHE_NAME + '270101-006';
+const CACHE_VERSION = CACHE_NAME + '270101-007';
 
 const PRECACHE_URLS = [
   './',
@@ -25,29 +25,33 @@ const PRECACHE_URLS = [
   './core/builder.js',
   './core/core.css',
   './core/core.js',
+  './core/grammar-notes.js',
+  './core/greeting.js',
   './core/layout.js',
   './core/nav.js',
+  './core/numbers.js',
   './core/pictures.js',
   './core/playthrough.js',
   './core/questions.js',
+  './core/sounds.js',
   './core/start.js',
   './core/starter.js',
   './core/text.js',
+  './core/typing.js',
+  './core/verbs.js',
+  './core/words.css',
   './grammar.js',
   './lang/pt.js',
   './pt/app.js',
   './pt/builder.js',
   './pt/desk-sheets.js',
-  './pt/grammar-screen.js',
-  './pt/greeting.js',
   './pt/groups.js',
-  './pt/numbers.js',
   './pt/passages.js',
   './pt/pictures.js',
   './pt/reading.js',
   './pt/sentences.js',
-  './pt/sounds.js',
   './pt/starter.js',
+  './pt/tables.js',
   './pt/text-en.js',
   './pt/verbs.js',
   './ui/en.js',
