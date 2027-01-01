@@ -232,7 +232,7 @@ function buildVerbTileGrid() {
     if (!verbs.length) return;
     const label = document.createElement('div');
     label.className = 'verb-group-label';
-    const picked = verbs.filter(v => verbSelected.has(v.inf)).length;
+    const picked = verbsPicked(verbs);
     if (picked === verbs.length) label.classList.add('all'); else if (picked) label.classList.add('some');
     label.innerHTML = `<span class="vg-tick">✓</span>${escapeHtmlText(heading)} · ${verbs.length}`;
     label.title = tx('verbs.groupToggle');
@@ -251,12 +251,12 @@ function buildVerbTileGrid() {
       tile.className = 'kana-ref-card';
       const cls = verbAverageClass(v);
       if (cls) tile.classList.add(cls);
-      if (verbSelected.has(v.inf)) tile.classList.add('selected');
+      if (verbRandomActive || verbSelected.has(v.inf)) tile.classList.add('selected');
       tile.innerHTML = `<span class="kana-ref-char" style="font-size:${tileWordFontSize(v.inf)};">${escapeHtmlText(v.inf)}</span><span class="kana-ref-rom">${escapeHtmlText(v.en[0])}</span>`;
       tile.onclick = () => {
         if (Date.now() < verbPressSuppressClickUntil) return; // the long press already opened the table
+        if (verbRandomActive) return;
         if (verbSelected.has(v.inf)) verbSelected.delete(v.inf); else verbSelected.add(v.inf);
-        verbRandomActive = false;
         tile.classList.toggle('selected', verbSelected.has(v.inf));
         syncVerbGroupHeadings();
         syncVerbControls();
@@ -270,23 +270,26 @@ function buildVerbTileGrid() {
 // Same rule as the word lists (see syncVocabDrillBtn): Select all always,
 // plus Random 10 / Random 20 by size. A drill is always up to 20 forms,
 // weakest first, from the verbs and tenses picked - the button says so.
+// While Random is on every verb is lit, as in the word lists, so the picks
+// aren't given away, and taps do nothing until it's turned off.
 let verbRandomActive = false;
+function verbsPicked(verbs) { return verbRandomActive ? verbs.length : verbs.filter(v => verbSelected.has(v.inf)).length; }
 // Tap a group heading: select the whole group, or clear it if it's all
 // selected already. Groups combine - -er then -ir gives both.
 function syncVerbGroupHeadings() {
   document.querySelectorAll('#verb-tile-grid .verb-group-label').forEach(label => {
     const group = label.dataset.group;
     const verbs = GRAMMAR.verbs.filter(v => v.group === group);
-    const picked = verbs.filter(v => verbSelected.has(v.inf)).length;
+    const picked = verbsPicked(verbs);
     label.classList.toggle('all', picked === verbs.length);
     label.classList.toggle('some', picked > 0 && picked < verbs.length);
   });
 }
 function toggleVerbGroup(group) {
+  if (verbRandomActive) return;
   const verbs = GRAMMAR.verbs.filter(v => v.group === group);
   const allOn = verbs.every(v => verbSelected.has(v.inf));
   verbs.forEach(v => { if (allOn) verbSelected.delete(v.inf); else verbSelected.add(v.inf); });
-  verbRandomActive = false;
   buildVerbTileGrid();
   syncVerbControls();
 }
@@ -353,6 +356,9 @@ function toggleGrammarType() {
   syncGrammarControls();
 }
 function drillSelectedVerbs() {
+  // Once it starts there's nothing to hide: as in the word lists, coming back
+  // shows the verbs just drilled, and Random offers new ones.
+  verbRandomActive = false;
   const verbs = GRAMMAR.verbs.filter(v => verbSelected.has(v.inf));
   startVerbDrill(verbs, currentVerbTenses(), 'verbs');
 }
