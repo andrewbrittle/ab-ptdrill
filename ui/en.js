@@ -62,7 +62,7 @@ window.UI_TEXT = {
   "nav.groups": "Groups",
   "nav.random": "Random",
   "nav.results": "Results",
-  "nav.vocab": "Vocab",
+  "nav.vocab": "Vocabulary",
 
   // ---------- Sound and install ----------
   "install.android": "In Chrome or Vivaldi, open the menu (⋮), then <strong>Install app</strong> or <strong>Add to Home screen</strong>.",
@@ -443,7 +443,7 @@ window.UI_TEXT = {
   "page.context-seen-in": "Context seen in:",
   "page.drill-again": "Drill again",
   "page.change-groups": "Change groups",
-  "page.vocab": "Vocab",
+  "page.vocab": "Vocabulary",
   "page.pick-a-word-set-or-tap": "Pick a word set, or tap the dice for a random drill.",
   "page.all-vocabulary": "All vocabulary",
   "page.20-random-words-from-everything": "20 random words from everything",

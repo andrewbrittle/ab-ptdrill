@@ -149,10 +149,10 @@ header {
 /* The "日本語" in the app's own logo/wordmark was missing this too - same
    audit that turned up the pill bug. */
 .app-heading { font-size: 19px; font-weight: 700; letter-spacing: 0.02em; color: var(--text); font-family: var(--font-word-ui); }
-.app-heading span { color: var(--accent); }
-
-/* Cancels the rule above for this one span specifically, so it isn't gold. */
-.app-heading .app-heading-tap { color: var(--text); cursor: pointer; }
+/* The language in gold, "drill" plain, in every app (1 Jan 2027, Andrew), as
+   in the kanji apps: 漢字 cards / 漢字 strokes. */
+.app-heading span:first-child { color: var(--accent); }
+.app-heading .app-heading-tap { cursor: pointer; }
 .app-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .head-btns { display: flex; gap: 8px; }
 .grammar-page-head { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 0.9rem; }
