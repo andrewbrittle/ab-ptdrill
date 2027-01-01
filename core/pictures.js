@@ -36,6 +36,13 @@ function wordPictureHtml(jp, en, cls) {
   return n ? `<span class="word-pic${cls ? ' ' + cls : ''}"><img src="images/${n}.webp" alt="" loading="lazy"></span>` : '';
 }
 
+// The picture in a held word's bubble: the one named (item.pic), or the
+// word's own.
+function peekPictureHtml(item) {
+  const pic = item.pic ? `<span class="word-pic peek"><img src="images/${item.pic}.webp" alt=""></span>` : wordPictureHtml(item.jp, item.en, 'peek');
+  return pic ? `<div class="peek-pic">${pic}</div>` : '';
+}
+
 // The picture after an answer: word questions only (not a picture card,
 // whose front already was it). A language can set its own.
 if (APP.pictures && !APP.answerPicture) {
@@ -322,7 +329,7 @@ function renderPicWordQuestion(q, ui) {
     const btn = document.createElement('button');
     btn.className = 'opt';
     const meaning = escapeHtmlText(o.en);
-    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${size(o.jp)}px">${picWordHtml(o.jp)}</span><span class="opt-en picword-en" style="display:none">${meaning}</span>`;
+    btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span class="opt-rd opt-kana" style="font-size:${size(o.jp)}px">${picWordHtml(o.jp)}</span><span class="opt-en picword-en" style="visibility:hidden">${meaning}</span>`;
     btn.dataset.value = o.value;
     btn.onclick = () => choose(btn, o.value, q.answer, q.char);
     container.appendChild(btn);
@@ -419,10 +426,7 @@ function picChoicesAfterAnswer(q, sel) {
   [...document.querySelectorAll(sel)].forEach((b, i) => {
     const o = q.options[i];
     if (!o) return;
-    b.disabled = false;
-    b.style.cursor = 'pointer';
-    b.onclick = () => { if (Date.now() < tilePeekSuppressClickUntil) return; speakTarget(o.speakAs || o.jp); };
-    attachTilePeek(b, { jp: o.jp, romaji: o.ro || '', en: o.en, speakAs: o.speakAs, keepRomaji: true });
+    wakeAnswerCard(b, { jp: o.jp, romaji: o.ro || '', en: o.en, speakAs: o.speakAs });
   });
 }
 
@@ -441,7 +445,7 @@ const PICTURE_TYPES = {
     id: 'picword', scoreKey: q => q.scoreKey,
     speechText: q => q.speakAs || q.char,
     render: (q, ui) => renderPicWordQuestion(q, ui),
-    reveal: q => { document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.display = ''; }); picChoicesAfterAnswer(q, '#q-options .opt'); },
+    reveal: q => { document.querySelectorAll('.opt .picword-en').forEach(s => { s.style.visibility = ''; }); picChoicesAfterAnswer(q, '#q-options .opt'); },
     answerHtml: (q, a) => picWordHtml(q.char),
   },
   pichear: {

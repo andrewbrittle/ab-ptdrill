@@ -13,7 +13,7 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2026-12-29',
+  latestChangelog: '2027-01-01',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.

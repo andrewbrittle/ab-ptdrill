@@ -74,6 +74,7 @@ function pickTimeFrame() {
 // afternoon and the join (at / until / from / around), alone and together.
 function timeDistractors(t) {
   const words = d => LANG.timeToWords((d.h + 24) % 24, (d.m + 60) % 60, d.frame, t.style);
+  const both = d => ({ jp: words(d), fig: formatTimeShown((d.h + 24) % 24, (d.m + 60) % 60, d.frame, t.style) });
   const dims = [
     d => ({ ...d, h: d.h + (Math.random() < 0.5 ? 1 : -1) }),
     d => ({ ...d, m: d.m + [5, -5, 10, 30][Math.floor(Math.random() * 4)] }),
@@ -86,9 +87,9 @@ function timeDistractors(t) {
     const A = fa(t), B = fb(t), AB = { ...A };
     ['h', 'm', 'frame'].forEach(k => { if (B[k] !== t[k]) AB[k] = B[k]; });
     const out = [A, B, AB].map(words);
-    if (new Set(out.concat(ans)).size === 4) return out;
+    if (new Set(out.concat(ans)).size === 4) return [A, B, AB].map(both);
   }
-  return [dims[0](t), dims[1](t), dims[3](t)].map(words);
+  return [dims[0](t), dims[1](t), dims[3](t)].map(both);
 }
 
 // ---------- Questions ----------
@@ -107,7 +108,7 @@ function numberQuestion(n) {
     answer: words,
     answerEn: String(n),
     promptHtml: tx('numbers.howNumber'),
-    options: shuffle([words, ...numberDistractors(n).map(LANG.numberToWords)]).map(f => ({ jp: f })),
+    options: shuffle([n, ...numberDistractors(n)]).map(x => ({ jp: LANG.numberToWords(x), fig: LANG.formatNumber(x) })),
     scoreKey: 'numbers-consistency',
     groupKey: 'numbers',
     speakAs: words,
@@ -125,7 +126,7 @@ function timeQuestion(t) {
     answer: words,
     answerEn: formatTimeShown(t.h, t.m, t.frame, t.style),
     promptHtml: t.style === 'timetable' ? tx('numbers.howTimetable') : tx('numbers.howTime'),
-    options: shuffle([words, ...timeDistractors(t)]).map(f => ({ jp: f })),
+    options: shuffle([{ jp: words, fig: formatTimeShown(t.h, t.m, t.frame, t.style) }, ...timeDistractors(t)]),
     scoreKey: 'times-consistency',
     groupKey: 'times',
     speakAs: words,
@@ -156,22 +157,24 @@ function buildTimeDeck() {
 // minutes, até / a partir de / por volta de); one whose Portuguese is the
 // same as the answer's (2:10 am and pm, said everyday) is never offered.
 function numberBackQuestion(n, listen) {
-  const words = LANG.numberToWords(n);
+  const words = LANG.numberToWords(n), says = {};
+  const fig = x => { const f = LANG.formatNumber(x); says[f] = LANG.numberToWords(x); return f; };
   return {
     disp: 'numback', groupKey: 'numbers', listen, char: words, words,
     answer: LANG.formatNumber(n),
-    options: shuffle([n, ...numberDistractors(n)]).map(x => LANG.formatNumber(x)),
+    options: shuffle([n, ...numberDistractors(n)]).map(fig), says,
     scoreKey: listen ? 'numbers-listen-consistency' : 'numbers-pt-consistency',
   };
 }
 function timeBackQuestion(t, listen) {
   const words = LANG.timeToWords(t.h, t.m, t.frame, t.style);
   const fig = (h, m, f) => formatTimeShown((h + 24) % 24, (m + 60) % 60, f, t.style);
+  const says = { [fig(t.h, t.m, t.frame)]: words };
   const seen = new Set([words]), fs = new Set([fig(t.h, t.m, t.frame)]), wrong = [];
   const add = (h, m, f) => {
     const w = LANG.timeToWords((h + 24) % 24, (m + 60) % 60, f, t.style), x = fig(h, m, f);
     if (seen.has(w) || fs.has(x)) return;
-    seen.add(w); fs.add(x); wrong.push(x);
+    seen.add(w); fs.add(x); wrong.push(x); says[x] = w;
   };
   const otherFrames = shuffle(Object.keys(TIME_FRAMES).filter(f => f !== t.frame));
   const tries = shuffle([[t.h + 1, t.m, t.frame], [t.h - 1, t.m, t.frame], [t.h, t.m + 5, t.frame], [t.h, t.m - 5, t.frame],
@@ -182,7 +185,7 @@ function timeBackQuestion(t, listen) {
   return {
     disp: 'timeback', groupKey: 'times', listen, char: words, words,
     answer: fig(t.h, t.m, t.frame),
-    options: shuffle([fig(t.h, t.m, t.frame), ...wrong.slice(0, 3)]),
+    options: shuffle([fig(t.h, t.m, t.frame), ...wrong.slice(0, 3)]), says,
     scoreKey: listen ? 'times-listen-consistency' : 'times-pt-consistency',
   };
 }
@@ -210,6 +213,7 @@ function startBackChallenge(kind, listen) {
   id, scoring: 'consistency', longOptions: true,
   badge: q => (id === 'numback' ? tx('numbers.badgeNumbers') : tx('numbers.badgeTimes')) + ' · ' + (q.listen ? tx('numbers.badgeListen') : tx('numbers.badgeRead')),
   speechText: q => q.words,
+  card: (q, value) => q.says && q.says[value] ? { later: q.says[value], target: true, item: { jp: q.says[value], en: value } } : null,
   render: (q, { charDisplay, container, promptEl }) => {
     const num = id === 'numback';
     if (q.listen && soundAllowed()) renderListenPrompt(q, charDisplay, num ? tx('numbers.hearNumber') : tx('numbers.hearTime'));

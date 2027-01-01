@@ -118,7 +118,13 @@ function revealQuestion(q) { const t = questionType(q); if (t && t.reveal) t.rev
 registerQuestionType({
   id: 'word', scoring: 'item', namesWord: true,
   render: (q, ui) => renderWordQuestion(q, ui),
+  card: (q, value, i) => {
+    const o = q.options[i], fromEnglish = value === o.jp && q.answer === q.char;
+    return { later: fromEnglish ? o.en : o.jp, target: !fromEnglish, item: wordForCard(o.jp, o.en) };
+  },
 });
+// Its cards: the figure each choice stands for (options: { jp, fig }).
+const figureCard = o => ({ later: o.fig || '', item: { jp: o.jp, en: o.fig || '' } });
 // Numbers and times: the prompt is the figure, with the question's own line.
 const promptFigure = (q, charDisplay, promptEl) => {
   charDisplay.style.fontSize = promptFontSize(q.char);
@@ -127,11 +133,13 @@ const promptFigure = (q, charDisplay, promptEl) => {
 };
 registerQuestionType({
   id: 'number', badge: tx('types.numbers'), scoring: 'consistency', longOptions: true,
+  card: (q, value, i) => figureCard(q.options[i]),
   render: (q, ui) => renderGrammarQuestion(q, ui.charDisplay, ui.container, ui.promptEl),
   prompt: promptFigure,
 });
 registerQuestionType({
   id: 'time', badge: tx('types.times'), scoring: 'consistency', longOptions: true,
+  card: (q, value, i) => figureCard(q.options[i]),
   render: (q, ui) => renderGrammarQuestion(q, ui.charDisplay, ui.container, ui.promptEl),
   prompt: promptFigure,
 });
@@ -193,7 +201,7 @@ function renderQuestion() {
   charDisplay.style.fontFamily = '';
   const container = document.getElementById('q-options');
   container.innerHTML = '';
-  container.classList.remove('long-options', 'pic-options');
+  container.classList.remove('long-options', 'pic-options', 'told');
   const promptEl = document.getElementById('q-prompt');
 
   // Anything without a registered type is drawn as a word, as before.
@@ -218,6 +226,49 @@ function renderQuestion() {
   // Flashcards or Study, when the question carries one (q.cardMode).
   if (q.cardMode && type.cards !== false) { renderCardQuestion(q, type, { charDisplay, container, promptEl, mode }); return; }
   type.render(q, { charDisplay, container, promptEl, mode });
+  dressAnswerCards(q, type);
+}
+
+// ---------- The answer cards, once answered (1 Jan 2027, Andrew) ----------
+// As the picture drills have done since 19 Dec: when a question has been
+// answered, every card - the right one and the wrong ones - says what it was.
+//   - a line under the word fills in with the other side of it. It's there
+//     from the start, invisible, so the cards don't change size when tapped;
+//   - tap a card to hear it;
+//   - hold a card for its bubble (the picture, the word, its reading and
+//     meaning - showTilePeekBubble in core.js), as on the word lists.
+// A question type says what each card was: card(q, value, idx) -> { later,
+// target, item }. later: the line that fills in (target: it's in the
+// language being learnt, so in its font). item: the word for the bubble and
+// the voice. Either can be left out. value is what the card answers with.
+function answerCards(q, type) {
+  if (!type || !type.card) return [];
+  return [...document.querySelectorAll('#q-options .opt')].map((btn, idx) => ({ btn, card: btn.dataset.value === undefined ? null : type.card(q, btn.dataset.value, idx) })).filter(x => x.card);
+}
+function dressAnswerCards(q, type) {
+  answerCards(q, type).forEach(({ btn, card }) => {
+    if (!card.later) return;
+    const line = document.createElement('span');
+    line.className = 'opt-later' + (card.target ? ' opt-later-word' : '');
+    line.textContent = card.later;
+    btn.appendChild(line);
+  });
+}
+function wakeAnswerCards(q, type) {
+  document.getElementById('q-options').classList.add('told');
+  answerCards(q, type).forEach(({ btn, card }) => { if (card.item) wakeAnswerCard(btn, card.item); });
+}
+function wakeAnswerCard(btn, item) {
+  btn.disabled = false;
+  btn.style.cursor = 'pointer';
+  btn.onclick = () => { if (Date.now() < tilePeekSuppressClickUntil) return; speakTarget(item.speakAs || item.jp); };
+  attachTilePeek(btn, Object.assign({ keepRomaji: true }, item));
+}
+// A word on a card, for the bubble: looked up in the lists for what the card
+// doesn't carry (how to say it, the Brazilian form, notes, opposites).
+function wordForCard(jp, en, romaji) {
+  const w = findVocabWord(jp + '|' + en) || {};
+  return { jp, en, romaji: romaji || w.romaji || '', speakAs: w.speakAs, br: w.br, note: w.note, opp: w.opp, altForm: w.altForm, altIsStandard: w.altIsStandard, altAfterAnswer: w.altAfterAnswer };
 }
 
 // ---------- Flashcards and Study (14 Nov 2026) ----------
@@ -379,6 +430,7 @@ function choose(btn, selectedVal, answer, char) {
   recordKanaResult(q, isCorrect);
   revealListenWord(q);
   revealQuestion(q);
+  wakeAnswerCards(q, type);
   // What follows "Correct!": the type can say (feedbackExtra - Japanese: the
   // hint, a kanji's example word, "Normally shown as"). Otherwise forward
   // questions name the word alongside the meaning, so a listening answer

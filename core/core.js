@@ -1133,7 +1133,7 @@ function showTilePeekBubble(tile, item) {
   const b = document.createElement('div');
   b.className = 'tile-peek-bubble';
   b.id = 'tile-peek-bubble';
-  // The word, a second line, the meaning. The second line: a language's
+  // Its picture, if it has one, the word, a second line, the meaning. The second line: a language's
   // second face first (a reading worked out by rule, LANG.reading -
   // Bulgarian's Latin spelling), then the Brazilian form where it differs,
   // then any usage note. A .peek-arrow in the bubble is pointed at the card
@@ -1146,7 +1146,8 @@ function showTilePeekBubble(tile, item) {
   else {
     const reading = LANG.reading && !item.noReading ? LANG.reading(item.jp) : '';
     const extra = [reading ? escapeHtmlText(reading) : '', item.br ? tx('tiles.brazil', { w: escapeHtmlText(item.br) }) : '', item.note ? escapeHtmlText(item.note) : ''].filter(Boolean).join(' · ');
-    b.innerHTML = `<div class="peek-jp">${escapeHtmlText(item.jp)}</div>${extra ? `<div class="peek-romaji">${extra}</div>` : ''}<div class="peek-en">${escapeHtmlText(item.en)}</div>`;
+    const pic = typeof peekPictureHtml === 'function' ? peekPictureHtml(item) : '';
+    b.innerHTML = `${pic}<div class="peek-jp">${escapeHtmlText(item.jp)}</div>${extra ? `<div class="peek-romaji">${extra}</div>` : ''}<div class="peek-en">${escapeHtmlText(item.en)}</div>`;
   }
   if (item.keepRomaji) b.classList.add('peek-keep-romaji');   // asked for after an answer: Hide romaji doesn't hide it
   document.body.appendChild(b);

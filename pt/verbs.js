@@ -388,4 +388,5 @@ registerQuestionType({
     promptEl.innerHTML = `<b>${escapeHtmlText(q.parts)}</b> — “${escapeHtmlText(q.answerEn)}”`;
   },
   reveal: q => fillContractionBlank(q),
+  card: (q, value) => { const c = GRAMMAR.contractions.find(x => x.answer === value); return c ? { later: c.parts, item: { jp: value, en: c.parts } } : null; },
 });

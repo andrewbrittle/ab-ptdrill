@@ -26,6 +26,12 @@ registerQuestionType({
     // until the question is answered.
     promptEl.textContent = q.reverse ? scriptHintBefore(q.howItSounds) : tx('script.whatSound');
   },
+  card: (q, value) => {
+    const L = APP.script.letters.find(l => q.reverse ? (l.char === value || l.lower === value) : l.sound === value);
+    if (!L) return null;   // a lookalike's sound that no letter makes
+    return { later: q.reverse ? L.sound : L.char + ' ' + (L.lower || ''), target: !q.reverse,
+      item: { jp: L.char + ' ' + (L.lower || ''), en: L.howItSounds, note: L.sound, speakAs: L.char, noReading: true } };
+  },
   reveal: q => { if (!q.reverse) return; const el = document.getElementById('q-prompt'); if (el) el.textContent = q.howItSounds; },
 });
 // "v in "van", not b" -> "v in "van"": the warning about a lookalike is cut.

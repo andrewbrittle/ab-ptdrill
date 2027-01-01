@@ -213,6 +213,7 @@ header {
   padding: 10px 14px; text-align: center; max-width: min(78vw, 320px);
   box-shadow: 0 6px 24px rgba(0,0,0,0.45);
 }
+.peek-pic { text-align: center; margin-bottom: 6px; }
 .tile-peek-bubble .peek-jp { font-family: var(--font-word); font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.25; }
 .tile-peek-bubble .peek-romaji { font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 4px; }
 .tile-peek-bubble .peek-en { font-size: 14px; color: var(--text-muted); margin-top: 3px; }
@@ -389,6 +390,13 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 .score-line .progress-label { font-size: 15px; font-weight: 700; color: var(--accent); }
 
 .progress-bar-bg { flex: 1; height: 3px; background: var(--surface2); border-radius: 99px; }
+/* The drill's score line (23 Dec 2026): right, wrong, hints, then where you
+   are in the round in the highlight colour. Drops under the bar if the
+   screen is too narrow for both. */
+#screen-drill .progress-wrap { flex-wrap: wrap; row-gap: 6px; }
+#screen-drill .progress-bar-bg { flex: 1 1 90px; }
+/* Less space above the drill's back link (23 Dec 2026). */
+main:has(> #screen-drill.visible) { padding-top: 0.75rem; }
 .progress-bar-fill { height: 3px; border-radius: 99px; background: var(--accent); transition: width 0.3s; }
 .progress-label { font-size: 12px; font-weight: 600; color: var(--text-dim); white-space: nowrap; }
 .card {
@@ -453,17 +461,21 @@ mark.seen-as-highlight {
   color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
   transition: all 0.15s; line-height: 1.35;
 }
-.opt:hover:not(:disabled) { border-color: var(--border-hover); background: var(--opt-hover-bg); }
+.options:not(.told) .opt:hover:not(:disabled) { border-color: var(--border-hover); background: var(--opt-hover-bg); }
 .opt.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); font-weight: 700; }
 .opt.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); font-weight: 700; }
 .opt:disabled { cursor: default; }
 .opt .opt-rd { display: block; font-size: 13px; font-weight: 600; opacity: 0.85; }
+/* What each card was, filled in once the question's answered (1 Jan 2027,
+   core/questions.js). Its room is kept from the start, so nothing moves. */
+.opt .opt-later { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; margin-top: 3px; opacity: 0.8; visibility: hidden; }
+.opt .opt-later-word { font-family: var(--font-word-ui); font-size: 14px; }
+.options.told .opt .opt-later { visibility: visible; }
+.options.told .opt { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* Answers in Portuguese (reversed vocab, verb forms, contractions, numbers):
    bold, full colour, sized by length - see optPtSize (2026-10-14). */
 .opt .opt-rd.opt-pt { font-weight: 700; opacity: 1; line-height: 1.25; }
-.opt .sound-spelling { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
-.opt .sound-spelling:empty { display: none; }
 
 /* SENTENCE BUILDER (2026-10-24) - the desk-sheet
    columns, tappable. */
@@ -781,20 +793,6 @@ mark.seen-as-highlight {
   transition: all 0.15s;
 }
 .btn-secondary:hover { border-color: var(--border-hover); background: var(--surface2); }
-
-/* Stats bar */
-.stats-row { display: flex; gap: 8px; }
-.stat-pill {
-  flex: 1; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 0.75rem;
-  text-align: center;
-}
-.stat-num { font-size: 20px; font-weight: 700; }
-.stat-lbl { font-size: 11px; font-weight: 600; color: var(--text-dim); margin-top: 2px; }
-.stat-num.green { color: var(--green); }
-.stat-num.red { color: var(--red); }
-.stat-num.gold { color: var(--accent); }
-.stat-num.blue { color: var(--blue); }
 
 /* Match mode */
 .match-card-select {
