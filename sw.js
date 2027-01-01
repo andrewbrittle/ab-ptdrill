@@ -16,7 +16,7 @@
 // users always get the freshest version; the cache is only used when the
 // network request actually fails, i.e. genuinely offline.
 const CACHE_NAME = 'pt-drill-v';
-const CACHE_VERSION = CACHE_NAME + '270101-008';
+const CACHE_VERSION = CACHE_NAME + '270101-009';
 
 const PRECACHE_URLS = [
   './',
@@ -39,6 +39,7 @@ const PRECACHE_URLS = [
   './core/text.js',
   './core/typing.js',
   './core/verbs.js',
+  './core/voices.js',
   './core/words.css',
   './grammar.js',
   './lang/pt.js',

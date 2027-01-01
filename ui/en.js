@@ -636,4 +636,14 @@ window.UI_TEXT = {
   "lessons.noWord": "{lesson}: word {n} is blank.",
   "lessons.noEnglish": "{lesson}: word {n}, {word}, has no English.",
   "lessons.badNote": "{lesson}: each note needs a title and some text.",
+
+  // ---------- Settings > Voices (core/voices.js, from Japanese, 1 Jan 2027) ----------
+  "page.settings-voices": "Voices",
+  "page.browsers-dont-use-the-computers-own": "Browsers don't use the computer's own voice settings, so choose here. Kept on this device only.",
+  "page.try": "Try",
+  "voices.automatic": "Automatic",
+  "voices.soundOff": "Sound is off: tap the speaker at the top to turn it on.",
+  "page.settings-voices-desc": "The {target} voice on this device",
+  "page.voice-target": "{target}",
+  "voices.tip": "If none of them sounds good, a Mac has better ones to download: System Settings > Accessibility, in the speech section, under Manage Voices. Look for Enhanced or Premium. They show up here in Chrome, not in Safari.",
 };

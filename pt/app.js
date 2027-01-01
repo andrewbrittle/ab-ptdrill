@@ -13,7 +13,7 @@ window.APP = {
   storagePrefix: 'ptDrill',
   // What's new: change this with each new entry in changelog.html - it's what
   // lights the Settings cog until Settings is opened (see core/core.js).
-  latestChangelog: '2027-01-01',
+  latestChangelog: '2027-01-01b',
   backupName: 'portuguese-drill-backup',
 
   // The word-list tab's name, and extra pills in its row of section pills.
@@ -46,6 +46,7 @@ window.APP = {
     reading: { home: 'build', pill: 'nav-build' },
     // Settings' own pages (30 Nov 2026).
     'settings-files': { home: 'settings' },
+    'settings-voices': { home: 'settings', onShow: () => voicesFill() },
     'settings-more': { home: 'settings' },
   },
 

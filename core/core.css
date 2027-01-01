@@ -986,3 +986,8 @@ mark.seen-as-highlight {
 .pic-opt-word { font-size: 15px; line-height: 1.2; }
 .pic-opt-word small { display: block; font-size: 11px; color: var(--text-muted); }
 .answer-pic:empty { display: none; }
+
+/* Settings > Voices (core/voices.js) */
+.voice-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; margin-top: 10px; }
+.voice-row label { grid-column: 1 / -1; font-size: 13px; color: var(--text-muted); }
+.voice-row select { min-width: 0; width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 15px; font-family: inherit; }

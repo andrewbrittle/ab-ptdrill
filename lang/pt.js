@@ -129,17 +129,12 @@ const ARTICLES = /^(o|a|os|as)\s+/;
 function speechParts(text) { return text.split(/\s*\/\s*/); }
 function forSpeech(text) { return text.replace(/\s*\/\s*/g, '. '); }
 
-function pickVoice(voices) {
-  const norm = v => (v.lang || '').toLowerCase().replace('_', '-');
-  const best = voices.find(v => norm(v) === 'pt-pt');
-  const other = voices.find(v => norm(v).startsWith('pt'));
-  return { voice: best || other || null, fallback: !best && !!other };
-}
+const VOICES = { want: /^pt[-_]pt/i, other: /^pt/i, prefer: /Joana|Catarina|Google/, sample: 'Esta é a voz portuguesa.' };
 
 export default {
   id: 'pt',
   code: 'pt-PT',
-  pickVoice,           // (device voices) -> { voice, fallback }: Portugal first, Brazil with a note
+  voices: VOICES,      // for core/voices.js: Portugal first, Brazil with a note
   forSpeech,           // a word as the voice is given it: two forms with a stop between
   speechParts,         // a word said in parts: "obrigado / obrigada" -> two, with a gap
   numberToWords,       // 0-999 999: "mil duzentos e cinquenta"
