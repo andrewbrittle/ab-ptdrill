@@ -1,57 +1,63 @@
-// Service worker for Português Drill - registered by the app itself (see
-// syncServiceWorkerRegistration() in core/core.js).
+// The offline worker, for every app (1 Jan 2027; each app had its own copy
+// before). Opt-in only, by the "Work offline" setting: the app registers it
+// (syncServiceWorkerRegistration() in core/core.js).
+//
+// publish.sh makes each app's sw.js from this (write_worker), filling in:
+//   __CACHE__   the app's cache name, e.g. jpl4-v - each app has its own, as
+//               they share one web address and so one store of caches. On a
+//               new version an app clears only the caches that start with
+//               its own name, never another app's. A test build has a
+//               different name (jpl4-core-v), for the same reason.
+//   the version, so a release replaces the last one's files
+//   the list of files: everything the built page loads, plus the app's other
+//               pages, icons, fonts, word sheets and pictures
 //
 // Strategy: network-first, cache-fallback, for every GET request. Online
 // users always get the freshest version; the cache is only used when the
 // network request actually fails, i.e. genuinely offline.
-//
-// CACHE_VERSION changes with every release, so old cached files get cleared
-// out: publish.sh fills in the version below from pt/VERSION (30 Nov 2026) -
-// nothing to bump here.
-//
-// The prefix is 'pt-drill-' (not the Japanese apps' 'jp-drill-') on purpose:
-// on activate this deletes every OTHER cache with its own prefix, and apps
-// published under the same github.io address share one cache store - a
-// shared prefix would let this app wipe the Japanese apps' offline copies.
-const CACHE_VERSION = 'pt-drill-v270101-004';
+const CACHE_NAME = 'pt-drill-v';
+const CACHE_VERSION = CACHE_NAME + '270101-005';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './vocab.js',
-  './grammar.js',
-  './ui/en.js',
-  './pt/text-en.js',
-  './core/core.css',
-  './core/text.js',
-  './pt/app.js',
-  './pt/starter.js',
-  './core/core.js',
-  './core/playthrough.js',
-  './core/starter.js',
-  './core/questions.js',
-  './core/pictures.js',
-  './pt/pictures.js',
-  './pt/sounds.js',
-  './pt/verbs.js',
-  './pt/grammar-screen.js',
-  './pt/numbers.js',
-  './pt/greeting.js',
-  './pt/sentences.js',
-  './pt/desk-sheets.js',
-  './core/builder.js',
-  './pt/builder.js',
-  './pt/passages.js',
-  './pt/reading.js',
-  './core/start.js',
-  './lang/pt.js',
-  './instructions.html',
-  './changelog.html',
   './manifest-pt.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
+  './core/builder.js',
+  './core/core.css',
+  './core/core.js',
+  './core/layout.js',
+  './core/nav.js',
+  './core/pictures.js',
+  './core/playthrough.js',
+  './core/questions.js',
+  './core/start.js',
+  './core/starter.js',
+  './core/text.js',
+  './grammar.js',
+  './lang/pt.js',
+  './pt/app.js',
+  './pt/builder.js',
+  './pt/desk-sheets.js',
+  './pt/grammar-screen.js',
+  './pt/greeting.js',
+  './pt/groups.js',
+  './pt/numbers.js',
+  './pt/passages.js',
+  './pt/pictures.js',
+  './pt/reading.js',
+  './pt/sentences.js',
+  './pt/sounds.js',
+  './pt/starter.js',
+  './pt/text-en.js',
+  './pt/verbs.js',
+  './ui/en.js',
+  './vocab.js',
+  './changelog.html',
+  './instructions.html',
   './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512-maskable.png',
+  './icons/icon-512.png',
   './images/adjectives/amazing.webp',
   './images/adjectives/bad.webp',
   './images/adjectives/big.webp',
@@ -222,10 +228,10 @@ const PRECACHE_URLS = [
   './images/events/ballet.webp',
   './images/events/beach-holiday.webp',
   './images/events/birthday.webp',
-  './images/events/christmas.webp',
   './images/events/christmas-eve-dinner.webp',
   './images/events/christmas-lights.webp',
   './images/events/christmas-market.webp',
+  './images/events/christmas.webp',
   './images/events/easter.webp',
   './images/events/fashion-show.webp',
   './images/events/fathers-day.webp',
@@ -260,43 +266,43 @@ const PRECACHE_URLS = [
   './images/films/romance.webp',
   './images/films/spy.webp',
   './images/flags/australia.webp',
-  './images/flags/brazil.webp',
   './images/flags/brazil-person.webp',
+  './images/flags/brazil.webp',
   './images/flags/bulgaria.webp',
   './images/flags/canada.webp',
   './images/flags/china.webp',
   './images/flags/egypt.webp',
-  './images/flags/england.webp',
   './images/flags/england-person.webp',
-  './images/flags/france.webp',
+  './images/flags/england.webp',
   './images/flags/france-person.webp',
+  './images/flags/france.webp',
   './images/flags/germany.webp',
   './images/flags/india.webp',
   './images/flags/indonesia.webp',
   './images/flags/iran.webp',
   './images/flags/ireland.webp',
   './images/flags/italy.webp',
-  './images/flags/japan.webp',
   './images/flags/japan-person.webp',
+  './images/flags/japan.webp',
   './images/flags/korea.webp',
   './images/flags/malaysia.webp',
   './images/flags/mexico.webp',
   './images/flags/philippines.webp',
   './images/flags/poland.webp',
-  './images/flags/portugal.webp',
   './images/flags/portugal-person.webp',
+  './images/flags/portugal.webp',
   './images/flags/romania.webp',
   './images/flags/russia.webp',
   './images/flags/saudi-arabia.webp',
-  './images/flags/scotland.webp',
   './images/flags/scotland-person.webp',
+  './images/flags/scotland.webp',
   './images/flags/singapore.webp',
-  './images/flags/spain.webp',
   './images/flags/spain-person.webp',
+  './images/flags/spain.webp',
   './images/flags/switzerland.webp',
   './images/flags/thailand.webp',
-  './images/flags/uk.webp',
   './images/flags/uk-person.webp',
+  './images/flags/uk.webp',
   './images/flags/usa.webp',
   './images/flags/vietnam.webp',
   './images/flags/wales.webp',
@@ -338,8 +344,8 @@ const PRECACHE_URLS = [
   './images/food/garlic.webp',
   './images/food/grapes.webp',
   './images/food/green-tea.webp',
-  './images/food/ham.webp',
   './images/food/ham-sandwich.webp',
+  './images/food/ham.webp',
   './images/food/hamburger.webp',
   './images/food/herbal-tea.webp',
   './images/food/ice-cream.webp',
@@ -358,8 +364,8 @@ const PRECACHE_URLS = [
   './images/food/pasta.webp',
   './images/food/pepper.webp',
   './images/food/pizza.webp',
-  './images/food/pork.webp',
   './images/food/pork-sandwich.webp',
+  './images/food/pork.webp',
   './images/food/port.webp',
   './images/food/potatoes.webp',
   './images/food/prawn.webp',
@@ -367,8 +373,8 @@ const PRECACHE_URLS = [
   './images/food/rice.webp',
   './images/food/roast-chestnuts.webp',
   './images/food/salad.webp',
-  './images/food/salt.webp',
   './images/food/salt-cod.webp',
+  './images/food/salt.webp',
   './images/food/sandwich.webp',
   './images/food/sardines.webp',
   './images/food/seafood.webp',
@@ -378,8 +384,8 @@ const PRECACHE_URLS = [
   './images/food/sparkling-water.webp',
   './images/food/sports-drink.webp',
   './images/food/squid.webp',
-  './images/food/steak.webp',
   './images/food/steak-sandwich.webp',
+  './images/food/steak.webp',
   './images/food/still-water.webp',
   './images/food/strawberry-shortcake.webp',
   './images/food/sugar.webp',
@@ -640,8 +646,8 @@ const PRECACHE_URLS = [
   './images/objects/reusable-bag.webp',
   './images/objects/safe.webp',
   './images/objects/scissors.webp',
-  './images/objects/shirt.webp',
   './images/objects/shirt-sleeve.webp',
+  './images/objects/shirt.webp',
   './images/objects/shoes.webp',
   './images/objects/soap.webp',
   './images/objects/socket.webp',
@@ -732,8 +738,8 @@ const PRECACHE_URLS = [
   './images/places/museum.webp',
   './images/places/newsagent.webp',
   './images/places/nightclub.webp',
-  './images/places/office.webp',
   './images/places/office-building.webp',
+  './images/places/office.webp',
   './images/places/park.webp',
   './images/places/pastry-shop.webp',
   './images/places/petrol-station.webp',
@@ -791,8 +797,8 @@ const PRECACHE_URLS = [
   './images/transport/high-speed-train.webp',
   './images/transport/lorry.webp',
   './images/transport/motorbike.webp',
-  './images/transport/plane.webp',
   './images/transport/plane-taking-off.webp',
+  './images/transport/plane.webp',
   './images/transport/ship.webp',
   './images/transport/submarine.webp',
   './images/transport/taxi.webp',
@@ -803,8 +809,8 @@ const PRECACHE_URLS = [
   './images/verbs/buy.webp',
   './images/verbs/climb.webp',
   './images/verbs/close-window.webp',
-  './images/verbs/come.webp',
   './images/verbs/come-down.webp',
+  './images/verbs/come.webp',
   './images/verbs/cross.webp',
   './images/verbs/cut.webp',
   './images/verbs/drink.webp',
@@ -817,10 +823,10 @@ const PRECACHE_URLS = [
   './images/verbs/fold.webp',
   './images/verbs/forget.webp',
   './images/verbs/get-up.webp',
-  './images/verbs/give.webp',
   './images/verbs/give-back.webp',
-  './images/verbs/go.webp',
+  './images/verbs/give.webp',
   './images/verbs/go-home.webp',
+  './images/verbs/go.webp',
   './images/verbs/help.webp',
   './images/verbs/learn.webp',
   './images/verbs/lend.webp',
@@ -862,13 +868,21 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) =>
-      // One at a time, so a single missing asset can't stop the rest caching.
+      // Cache each URL independently rather than cache.addAll(), which is
+      // all-or-nothing - if even one asset fails (a 404, not deployed yet,
+      // momentarily flaky signal), addAll rejects and NOTHING gets cached,
+      // not even index.html. That silently defeats the entire feature.
+      // Caching one at a time means a single bad asset can't take index.html
+      // down with it.
       Promise.all(
-        // cache: 'reload' (2026-10-24) - fetch past the browser's own HTTP
-        // cache. GitHub Pages lets browsers keep files for 10 minutes, so a
-        // plain add() straight after a release could store the OLD files
-        // under the new version's name.
-        PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
+        // { cache: 'reload' } (2026-10-24, from the Portuguese app): GitHub
+        // Pages lets browsers reuse a file for 10 minutes, so a plain add()
+        // straight after a release could fill the NEW cache with OLD files.
+        PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {
+          // This one asset didn't cache - the fetch handler below still
+          // opportunistically caches things as they're actually used, so
+          // partial coverage is better than none.
+        }))
       )
     )
   );
@@ -880,7 +894,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((names) => Promise.all(
         names
-          .filter((name) => name.startsWith('pt-drill-') && name !== CACHE_VERSION)
+          .filter((name) => name.startsWith(CACHE_NAME) && name !== CACHE_VERSION)
           .map((name) => caches.delete(name))
       ))
       .then(() => self.clients.claim())
@@ -899,12 +913,17 @@ const NETWORK_TIMEOUT_MS = 3000;
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Our own files are always checked with GitHub (cache: 'no-cache',
-  // 2026-10-24): GitHub Pages lets the browser reuse a file for 10 minutes
-  // without asking, which kept an old version showing after a release.
-  // When nothing has changed the check is a tiny "not modified" reply.
+  // Always check with the server (2026-10-11). A plain fetch could be
+  // answered from the browser's own HTTP cache (GitHub Pages lets it keep a
+  // file ~10 minutes), so a phone could get a new index.html with the old
+  // vocab.js. 'no-cache' revalidates every file - usually a tiny "not
+  // modified" reply - so the files always match. Navigations can't be
+  // re-made with options, so those are fetched by URL.
   const sameOrigin = new URL(event.request.url).origin === self.location.origin;
-  const networkFetch = (sameOrigin ? fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(event.request)).then((response) => {
+  const fresh = !sameOrigin ? event.request
+    : event.request.mode === 'navigate' ? new Request(event.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(event.request, { cache: 'no-cache' });
+  const networkFetch = fetch(fresh).then((response) => {
     // Only cache genuinely successful responses. Opaque cross-origin
     // responses (status 0) are also cached best-effort - the Google
     // Font request falls in this category on some browsers - since a
@@ -928,15 +947,17 @@ self.addEventListener('fetch', (event) => {
   });
 
   event.respondWith(
+    // ignoreSearch: the page asks for its scripts with ?v=<version> (publish.sh,
+    // 10 Nov 2026), the offline copies are kept without it.
     Promise.race([networkFetch, timeout]).catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       // No exact match cached - if this was a page navigation (not an
       // image/font/etc.), fall back to the cached app shell rather than
       // showing the browser's own offline error page.
+      // Nothing cached: keep waiting for the network rather than failing
+      // straight away (2026-10-25, from the Portuguese app - a slow but
+      // working connection mid-update showed "vocab.js didn't load").
       if (event.request.mode === 'navigate') return caches.match('./index.html').then((shell) => shell || networkFetch);
-      // Nothing cached for it (2026-10-25): keep waiting for the network
-      // rather than failing - a slow connection used to give "the word list
-      // didn't load" when the network was fine, just slower than 3 seconds.
       return networkFetch;
     }))
   );
